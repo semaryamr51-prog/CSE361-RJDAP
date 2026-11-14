@@ -171,6 +171,11 @@ docs/
   MESSAGE_REFERENCE.md one-page wire reference
 ```
 
+> **Current `Main1-Branch` contents:** `protocol/`, `server/`, `tests/`, `docs/`,
+> and this README. Member 3's `client/` lives on `feature/client` and is merged
+> only after approval; Member 2's server loop and Member 5's ledger are not yet
+> committed.
+
 ---
 
 ## 7. Member 4: task registry and scheduler
@@ -280,6 +285,8 @@ python -m pytest -q
 Expected on a clean checkout: all protocol + scheduler tests pass.
 
 ### Run a worker (Member 3)
+
+> Requires the `client/` directory from `feature/client` (not on this branch yet).
 
 ```bash
 python -m client.worker --worker-id 1 --server-host 127.0.0.1 --server-port 9000
