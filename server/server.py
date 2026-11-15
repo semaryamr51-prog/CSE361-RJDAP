@@ -1,21 +1,5 @@
 """
 FleetPulse-RJDAP UDP server (command hub) - Member 2.
-
-What this module does:
-  - owns the one UDP socket of the server
-  - decodes every datagram with Member 1's decode_message
-  - handles WORKER_JOIN itself (registry + JOIN_ACK)
-  - routes TASK_RESULT to Member 5's result handler and sends ACK_RESULT
-    with whatever Receipt_Status that handler decides
-  - gives Member 4 one outbound call: send_to_worker(worker_id, packet)
-  - logs every send/receive with timestamp, direction, type, ids, size, status
-
-What it deliberately does NOT do:
-  - pick tasks or touch scheduler state            (Member 4)
-  - decide if a result is new or a duplicate       (Member 5)
-
-Run from the repo root:
-  python -m server.server --host 127.0.0.1 --port 9000
 """
 
 import argparse
@@ -37,9 +21,9 @@ from server.worker_registry import (
 
 log = logging.getLogger("rjdap.server")
 
-RECV_BUFFER = 2048  # bigger than 512 on purpose so oversize datagrams are seen and rejected
+RECV_BUFFER = 2048  # bigger than 512so oversize datagrams are seen and rejected
 
-# registry result -> JOIN_ACK status byte on the wire (Member 1's codes)
+# mem. 1's codes
 JOIN_WIRE_STATUS = {ACCEPTED: JOIN_OK, REJOINED: JOIN_OK, ALREADY_REGISTERED: JOIN_ALREADY}
 
 
@@ -51,8 +35,6 @@ def type_name(code):
 
 
 class CsvEventLog:
-    """Default packet logger. Member 5's common/logger.py can replace it by
-    passing any callable that accepts one dict to RJDAPServer(event_logger=...)."""
 
     FIELDS = ["timestamp", "mono", "endpoint", "direction", "peer", "msg_type",
               "task_id", "worker_id", "attempt_num", "msg_seq", "retransmission",
@@ -110,7 +92,7 @@ class RJDAPServer:
 
         self.stats = {"rx": 0, "tx": 0, "malformed": 0, "dropped": 0, "handler_errors": 0}
 
-    # ---- hooks other members plug into ------------------------------------
+    # ---- hooks other members plug into ---
 
     def set_result_handler(self, fn):
         """Member 5. fn(msg, addr) -> decision, where msg is protocol.messages.Message
@@ -140,14 +122,14 @@ class RJDAPServer:
             self._seq = (self._seq + 1) & 0xFFFF
             return self._seq
 
-    # ---- lifecycle --------------------------------------------------------
+    # ---- lifecycle -----
 
     def bind(self):
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self._sock.bind((self.host, self.port))
         self._sock.settimeout(self.recv_timeout)
-        self.port = self._sock.getsockname()[1]  # real port if 0 was passed
+        self.port = self._sock.getsockname()[1]  #real port if 0 was passed
         log.info("FleetPulse-RJDAP server listening on %s:%d", self.host, self.port)
         return self.port
 
@@ -182,7 +164,7 @@ class RJDAPServer:
         if hasattr(self.event_logger, "close"):
             self.event_logger.close()
 
-    # ---- outbound ---------------------------------------------------------
+    # ---- outbound ------
 
     def send_to_worker(self, worker_id, packet):
         """The single outbound API. Returns True if the datagram was handed to
@@ -198,7 +180,7 @@ class RJDAPServer:
             return False
         return self._sendto(packet, info.addr, worker_id)
 
-    send_packet = send_to_worker  # name used in the plan's handoff note
+    send_packet = send_to_worker  #in plan's handoff note
 
     def _sendto(self, packet, addr, worker_id=None):
         try:
@@ -213,9 +195,7 @@ class RJDAPServer:
         self._log_out(packet, addr, "SENT")
         return True
 
-    # ---- receive loop -----------------------------------------------------
-
-    def _loop(self):
+    # ---- receive loop ----
         last_tick = time.monotonic()
         while self._running.is_set():
             try:
@@ -258,7 +238,6 @@ class RJDAPServer:
             self._handle_join(msg, addr, len(data))
             return
 
-        # everything except JOIN must come from a registered worker at its registered address
         if not self.registry.is_known_sender(h.worker_id, addr):
             self.stats["dropped"] += 1
             self._log_in(msg, addr, len(data), "UNREGISTERED_SENDER")
@@ -289,7 +268,7 @@ class RJDAPServer:
         reply = encode_message(MsgType.JOIN_ACK,
                                pack_join_ack(wire_status, self.heartbeat_interval_ms),
                                worker_id=wid, msg_seq=self.next_seq())
-        # JOIN_ACK always goes back to where the JOIN came from
+      
         self._sendto(reply, addr, wid if info is not None else None)
 
         if status in (ACCEPTED, REJOINED):
@@ -327,7 +306,7 @@ class RJDAPServer:
             return
         self._sendto(packet, addr, h.worker_id)
 
-    # ---- logging helpers --------------------------------------------------
+    # ---- logging helpers ----
 
     def _log(self, **rec):
         rec.setdefault("timestamp", "%.6f" % time.time())
