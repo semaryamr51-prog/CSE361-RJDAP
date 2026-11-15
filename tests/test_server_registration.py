@@ -1,9 +1,6 @@
 """
 Member 2 tests: registration, routing and the dispatch -> result -> ACK loop,
 using Member 1's real codec (protocol/).
-
-Run from the repo root:
-    python -m unittest tests.test_server_registration -v
 """
 
 import os
@@ -24,7 +21,6 @@ from server import worker_registry as wr
 
 
 class FakeWorker:
-    """Bare UDP socket that speaks just enough FleetPulse-RJDAP for the tests."""
 
     def __init__(self, server_addr, worker_id):
         self.server_addr = server_addr
@@ -182,7 +178,7 @@ class TestRobustness(ServerTestBase):
         self.assertTrue(any("BadChecksum" in e["status"] for e in self.events))
 
     def test_wrong_payload_size_rejected(self):
-        self.worker(1).send(MsgType.WORKER_JOIN, b"\x00")  # JOIN payload must be 3 bytes
+        self.worker(1).send(MsgType.WORKER_JOIN, b"\x00")  # JOIN payload has to be 3 bytes
         self.assertTrue(wait_until(lambda: self.server.stats["malformed"] == 1))
         self.assertEqual(len(self.server.registry), 0)
 
@@ -225,7 +221,7 @@ class TestEndToEnd(ServerTestBase):
     def test_dispatch_result_ack_exchange_with_four_workers(self):
         ledger = {}
 
-        def result_handler(msg, addr):  # stands in for Member 5
+        def result_handler(msg, addr):  #mem5
             if msg.header.task_id in ledger:
                 return ReceiptStatus.DUPLICATE
             ledger[msg.header.task_id] = msg.fields["value"]
@@ -253,7 +249,6 @@ class TestEndToEnd(ServerTestBase):
             self.assertEqual(ack.header.receipt_status, ReceiptStatus.ACCEPTED)
             self.assertEqual(ack.fields, {"acked_task_id": task_id, "acked_attempt": 1})
 
-        # a retransmitted result still gets an ACK; the verdict is Member 5's, not ours
         workers[0].send_result(100, 1, 55, retransmission=True)
         self.assertEqual(workers[0].recv().header.receipt_status, ReceiptStatus.DUPLICATE)
         self.assertEqual(len(ledger), 4)
