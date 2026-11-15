@@ -1,9 +1,6 @@
 """
-Worker registry: the one source of truth for which workers exist and where
-they live. Thread safe, because the scheduler (Member 4) can call
-send_to_worker from its own thread while the receive loop is registering.
 
-Join policy (Phase 1):
+Join policy in Phase 1):
   new valid ID                     -> ACCEPTED, added
   same ID, same address            -> ALREADY_REGISTERED (idempotent, no change)
   same ID, different address       -> ID_IN_USE, rejected, registry untouched
@@ -17,7 +14,6 @@ import threading
 import time
 from dataclasses import dataclass, field
 
-# JOIN_ACK status codes (first byte of the JOIN_ACK payload)
 ACCEPTED = 0
 ALREADY_REGISTERED = 1
 REJOINED = 2
@@ -36,7 +32,6 @@ STATUS_NAMES = {
 
 OK_STATUSES = (ACCEPTED, ALREADY_REGISTERED, REJOINED)
 
-# worker states. Phase 2 heartbeat monitor adds SUSPECT transitions.
 REGISTERED = "REGISTERED"
 ACTIVE = "ACTIVE"
 SUSPECT = "SUSPECT"
@@ -50,12 +45,12 @@ MAX_WORKER_ID = 0xFFFF
 class WorkerInfo:
     worker_id: int
     ip: str
-    port: int              # where the server sends to (listen_port from WORKER_JOIN)
-    src_port: int          # port the JOIN actually came from (normally the same)
+    port: int              #where the server sends to (listen_port from WORKER_JOIN)
+    src_port: int        
     registered_at: float
     last_seen: float
     status: str = REGISTERED
-    health: int = 0        # last health byte seen in any header (mechanism #1)
+    health: int = 0        #last health byte seen in any header
     join_count: int = 1
     packets_in: int = 0
     packets_out: int = 0
@@ -72,9 +67,7 @@ class WorkerRegistry:
     _lock: threading.RLock = field(default_factory=threading.RLock)
 
     def register(self, worker_id, addr, listen_port=0, now=None):
-        """addr = (ip, source_port) of the JOIN datagram. listen_port comes from
-        the WORKER_JOIN payload; 0 means "reply to the source port".
-        Returns (status_code, WorkerInfo or None)."""
+      
         now = time.time() if now is None else now
         ip, src_port = addr[0], addr[1]
         port = listen_port or src_port
