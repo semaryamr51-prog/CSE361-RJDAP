@@ -196,6 +196,7 @@ class RJDAPServer:
         return True
 
     # ---- receive loop ----
+    def _loop(self):
         last_tick = time.monotonic()
         while self._running.is_set():
             try:
