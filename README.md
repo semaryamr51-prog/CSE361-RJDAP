@@ -129,4 +129,4 @@ Phase 1 demonstrates worker registration, task dispatch, result collection, ackn
 
 ## Demo video
 
-Video link:
+Video link: https://drive.google.com/drive/folders/1QgLn5jLRmvCg1HSLwY1fgvhS3LumOjAD?usp=drive_link
