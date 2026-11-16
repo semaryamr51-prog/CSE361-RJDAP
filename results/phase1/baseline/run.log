@@ -1,0 +1,33 @@
+[02:22:28.564] FleetPulse-RJDAP Phase 1 baseline
+[02:22:28.564] repo=C:\Users\ao127\Desktop\Project networks\CSE361-RJDAP
+[02:22:28.564] config workers=4 tasks=1000 seed=361 timeout=300.0s out=C:\Users\ao127\Desktop\Project networks\CSE361-RJDAP\results\phase1\baseline
+[02:22:28.568] coordinator listening on 127.0.0.1:50264
+[02:22:28.569] spawn worker 1: C:\Users\ao127\AppData\Local\Python\pythoncore-3.14-64\python.exe -u -m client.worker --worker-id 1 --server-host 127.0.0.1 --server-port 50264
+[02:22:28.578] spawn worker 2: C:\Users\ao127\AppData\Local\Python\pythoncore-3.14-64\python.exe -u -m client.worker --worker-id 2 --server-host 127.0.0.1 --server-port 50264
+[02:22:28.590] spawn worker 3: C:\Users\ao127\AppData\Local\Python\pythoncore-3.14-64\python.exe -u -m client.worker --worker-id 3 --server-host 127.0.0.1 --server-port 50264
+[02:22:28.600] spawn worker 4: C:\Users\ao127\AppData\Local\Python\pythoncore-3.14-64\python.exe -u -m client.worker --worker-id 4 --server-host 127.0.0.1 --server-port 50264
+[02:22:28.727] worker 1 registered (1/4)
+[02:22:28.740] worker 2 registered (2/4)
+[02:22:28.750] worker 3 registered (3/4)
+[02:22:28.756] worker 4 registered (4/4)
+[02:22:28.756] all 4 workers registered; releasing task 1
+[02:22:29.224] 
+[02:22:29.224] all_workers_registered             PASS  (registered=[1, 2, 3, 4] expected=[1, 2, 3, 4])
+[02:22:29.224] all_workers_used                   PASS  (workers_used=[1, 2, 3, 4])
+[02:22:29.224] all_tasks_completed                PASS  (completed=1000 total=1000)
+[02:22:29.224] unique_completion_ids              PASS  (unique=1000 expected=1000)
+[02:22:29.224] ledger_registered_all              PASS  (accepted_results=1000 expected=1000)
+[02:22:29.224] one_completion_event_per_task      PASS  (completion_events=1000 expected=1000)
+[02:22:29.224] zero_duplicate_results             PASS  (duplicate_results_dropped=0)
+[02:22:29.224] zero_incorrect_results             PASS  (erroneous=0)
+[02:22:29.224] queue_exhausted                    PASS  (queue_exhausted=True)
+[02:22:29.224] scheduler_finished                 PASS  (finished=True)
+[02:22:29.224] accepted_ack_for_every_result      PASS  (accepted_acks=1000 expected=1000)
+[02:22:29.224] no_duplicate_acks_in_clean_run     PASS  (duplicate_acks=0)
+[02:22:29.224] within_timeout                     PASS  (duration=0.580s timeout=300.0s)
+[02:22:29.224] workers_stayed_alive               PASS  (worker_exits=[{'worker_id': 1, 'exit_code': 1, 'exited_before_cleanup': False}, {'worker_id': 2, 'exit_code': 1, 'exited_before_cleanup': False}, {'worker_id': 3, 'exit_code': 1, 'exited_before_cleanup': False}, {'worker_id': 4, 'exit_code': 1, 'exited_before_cleanup': False}])
+[02:22:29.224] no_runner_failure                  PASS  (none)
+[02:22:29.224] 
+[02:22:29.224] RESULT: PASS in 0.580s
+[02:22:29.224] evidence: C:\Users\ao127\Desktop\Project networks\CSE361-RJDAP\results\phase1\baseline\summary.json
+[02:22:29.224] merged events: 4008 rows -> C:\Users\ao127\Desktop\Project networks\CSE361-RJDAP\results\phase1\baseline\events.csv

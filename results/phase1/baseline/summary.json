@@ -1,0 +1,208 @@
+{
+  "protocol": "FleetPulse-RJDAP",
+  "phase": 1,
+  "scenario": "clean baseline (LAN / loopback)",
+  "generated_at": "2026-11-16T00:22:29.223445+00:00",
+  "started_at": "2026-11-16T00:22:28.564134+00:00",
+  "result": "PASS",
+  "config": {
+    "host": "127.0.0.1",
+    "port": 50264,
+    "workers": 4,
+    "tasks": 1000,
+    "seed": 361,
+    "timeout_s": 300.0
+  },
+  "duration_s": 0.58,
+  "checks": {
+    "all_workers_registered": {
+      "ok": true,
+      "detail": "registered=[1, 2, 3, 4] expected=[1, 2, 3, 4]"
+    },
+    "all_workers_used": {
+      "ok": true,
+      "detail": "workers_used=[1, 2, 3, 4]"
+    },
+    "all_tasks_completed": {
+      "ok": true,
+      "detail": "completed=1000 total=1000"
+    },
+    "unique_completion_ids": {
+      "ok": true,
+      "detail": "unique=1000 expected=1000"
+    },
+    "ledger_registered_all": {
+      "ok": true,
+      "detail": "accepted_results=1000 expected=1000"
+    },
+    "one_completion_event_per_task": {
+      "ok": true,
+      "detail": "completion_events=1000 expected=1000"
+    },
+    "zero_duplicate_results": {
+      "ok": true,
+      "detail": "duplicate_results_dropped=0"
+    },
+    "zero_incorrect_results": {
+      "ok": true,
+      "detail": "erroneous=0"
+    },
+    "queue_exhausted": {
+      "ok": true,
+      "detail": "queue_exhausted=True"
+    },
+    "scheduler_finished": {
+      "ok": true,
+      "detail": "finished=True"
+    },
+    "accepted_ack_for_every_result": {
+      "ok": true,
+      "detail": "accepted_acks=1000 expected=1000"
+    },
+    "no_duplicate_acks_in_clean_run": {
+      "ok": true,
+      "detail": "duplicate_acks=0"
+    },
+    "within_timeout": {
+      "ok": true,
+      "detail": "duration=0.580s timeout=300.0s"
+    },
+    "workers_stayed_alive": {
+      "ok": true,
+      "detail": "worker_exits=[{'worker_id': 1, 'exit_code': 1, 'exited_before_cleanup': False}, {'worker_id': 2, 'exit_code': 1, 'exited_before_cleanup': False}, {'worker_id': 3, 'exit_code': 1, 'exited_before_cleanup': False}, {'worker_id': 4, 'exit_code': 1, 'exited_before_cleanup': False}]"
+    },
+    "no_runner_failure": {
+      "ok": true,
+      "detail": "none"
+    }
+  },
+  "scheduler": {
+    "total": 1000,
+    "dispatched": 1000,
+    "active": 0,
+    "completed": 1000,
+    "erroneous": 0,
+    "completed_unique_ids": 1000,
+    "in_progress_ids": [],
+    "queue_exhausted": true,
+    "finished": true,
+    "workers_used": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "per_worker_dispatches": {
+      "1": 250,
+      "2": 250,
+      "3": 250,
+      "4": 250
+    },
+    "per_worker_completions": {
+      "1": 250,
+      "2": 250,
+      "3": 250,
+      "4": 250
+    },
+    "elapsed_s": 0.33306969999102876
+  },
+  "ledger": {
+    "accepted_results": 1000,
+    "completion_events": 1000,
+    "duplicate_results_dropped": 0,
+    "conflicts": 0,
+    "stale_results": 0,
+    "rejected_results": 0,
+    "correct_results": 1000,
+    "incorrect_results": 0
+  },
+  "server_stats": {
+    "rx": 1004,
+    "tx": 2004,
+    "malformed": 0,
+    "dropped": 0,
+    "handler_errors": 0
+  },
+  "registered_workers": [
+    {
+      "worker_id": 1,
+      "ip": "127.0.0.1",
+      "port": 50265,
+      "src_port": 50265,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1794788548.7273078,
+      "last_seen": 1794788549.0889583,
+      "join_count": 1,
+      "packets_in": 250,
+      "packets_out": 501
+    },
+    {
+      "worker_id": 2,
+      "ip": "127.0.0.1",
+      "port": 50266,
+      "src_port": 50266,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1794788548.7404974,
+      "last_seen": 1794788549.089187,
+      "join_count": 1,
+      "packets_in": 250,
+      "packets_out": 501
+    },
+    {
+      "worker_id": 3,
+      "ip": "127.0.0.1",
+      "port": 50267,
+      "src_port": 50267,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1794788548.7489395,
+      "last_seen": 1794788549.089409,
+      "join_count": 1,
+      "packets_in": 250,
+      "packets_out": 501
+    },
+    {
+      "worker_id": 4,
+      "ip": "127.0.0.1",
+      "port": 50268,
+      "src_port": 50268,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1794788548.7564867,
+      "last_seen": 1794788549.0896337,
+      "join_count": 1,
+      "packets_in": 250,
+      "packets_out": 501
+    }
+  ],
+  "worker_processes": [
+    {
+      "worker_id": 1,
+      "exit_code": 1,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 2,
+      "exit_code": 1,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 3,
+      "exit_code": 1,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 4,
+      "exit_code": 1,
+      "exited_before_cleanup": false
+    }
+  ],
+  "artifacts": {
+    "run_log": "results\\phase1\\baseline\\run.log",
+    "events_csv": "results\\phase1\\baseline\\events.csv",
+    "events_server_csv": "results\\phase1\\baseline\\events_server.csv",
+    "summary_json": "results\\phase1\\baseline\\summary.json"
+  }
+}
