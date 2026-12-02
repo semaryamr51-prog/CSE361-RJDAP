@@ -1,29 +1,3 @@
-#!/usr/bin/env python3
-"""Member 5 - automated Phase 1 baseline (FleetPulse-RJDAP).
-
-Starts one coordinator in-process, launches four workers as subprocesses, waits
-for all four registrations, runs the deterministic 1,000-task queue, enforces a
-maximum duration, cleans up every process, and writes PASS/FAIL evidence.
-
-The coordinator is built in-process so the server transport (Member 2), the
-scheduler (Member 4) and the result ledger (Member 5) share one object graph.
-Workers stay separate processes, exactly as they will run in the demo.
-
-Usage (from the repository root):
-
-    python experiments/run_baseline.py
-    python experiments/run_baseline.py --tasks 1000 --workers 4 --timeout 300
-    python experiments/run_baseline.py --out results/phase1/baseline
-
-Artifacts written to --out:
-
-    run.log            runner messages + captured worker stderr/stdout
-    events_server.csv  coordinator packet/event log
-    events.csv         merged time-ordered event log
-    summary.json       machine-readable PASS/FAIL evidence
-    worker_1.log ...   each worker's stdout/stderr
-"""
-
 from __future__ import annotations
 
 import argparse

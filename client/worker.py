@@ -1,5 +1,3 @@
-"""UDP worker client for FleetPulse-RJDAP."""
-
 import argparse
 import logging
 import socket

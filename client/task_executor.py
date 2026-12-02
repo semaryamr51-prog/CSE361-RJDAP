@@ -1,5 +1,3 @@
-"""Execute RJDAP task operations."""
-
 import hashlib
 from protocol.messages import OP_HASH_SCAN, OP_SUM_RANGE
 

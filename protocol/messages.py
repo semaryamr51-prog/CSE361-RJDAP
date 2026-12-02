@@ -1,34 +1,3 @@
-"""
-FleetPulse-RJDAP v1 - message payloads + the public API every module uses (Member 1)
-
-PUBLIC API (what Members 2-5 import):
-
-    from protocol.messages import (
-        encode_message, decode_message, Message,
-        pack_join, pack_join_ack, pack_heartbeat, pack_dispatch,
-        pack_result, pack_ack, pack_error,
-    )
-    from protocol.header import MsgType, ReceiptStatus, pack_health, ProtocolError
-
-    packet = encode_message(MsgType.TASK_DISPATCH, pack_dispatch(OP_SUM_RANGE, 1, 1000),
-                            task_id=7, worker_id=2, attempt_num=1)
-    msg = decode_message(packet)          # raises ProtocolError on bad input
-    msg.header.task_id, msg.fields        # parsed payload as a dict
-
-Payload layouts (all big-endian, after the 24-byte header):
-
-WORKER_JOIN     "!HB"    listen_port(H)  capabilities(B)
-JOIN_ACK        "!BH"    status(B: 0=OK 1=ALREADY_JOINED 2=REJECTED)  heartbeat_interval_ms(H)
-HEARTBEAT       "!II"    uptime_ms(I)  tasks_completed(I)        (health byte is in header)
-TASK_DISPATCH   "!BQQQ"  op(B)  arg1(Q)  arg2(Q)  arg3(Q)
-                           op 1 SUM_RANGE : sum of integers arg1..arg2 inclusive (arg3 unused = 0)
-                           op 2 HASH_SCAN : count n in arg1..arg2 where first 4 bytes of
-                                            SHA-256(str(n)) interpreted as big-endian uint32 < arg3
-TASK_RESULT     "!BQI"   status(B: 0=OK 1=FAILED)  value(Q)  exec_time_us(I)
-ACK_RESULT      "!IB"    acked_task_id(I)  acked_attempt(B)      (verdict is Receipt_Status in header)
-ERROR           "!B"+txt code(B) + optional UTF-8 text (<= 200 bytes)
-"""
-
 import struct
 from dataclasses import dataclass, field
 
@@ -69,7 +38,6 @@ _NAMES = {
 }
 
 
-# ---------------------------------------------------------------- payload packers
 def pack_join(listen_port: int, capabilities: int = 0) -> bytes:
     return struct.pack("!HB", listen_port, capabilities)
 
@@ -98,8 +66,6 @@ def pack_error(code: int, text: str = "") -> bytes:
     raw = text.encode("utf-8")[:200]
     return struct.pack("!B", code) + raw
 
-
-# ---------------------------------------------------------------- message object
 @dataclass
 class Message:
     header: Header
@@ -122,7 +88,6 @@ def _parse_payload(msg_type: MsgType, payload: bytes) -> dict:
     return dict(zip(_NAMES[msg_type], struct.unpack(fmt, payload)))
 
 
-# ---------------------------------------------------------------- encode / decode
 def encode_message(msg_type, payload: bytes = b"", *, task_id: int = 0, worker_id: int = 0,
                    attempt_num: int = 0, msg_seq: int = 0, flags: int = 0,
                    frag_index: int = 0, frag_count: int = 1, health: int = 0,

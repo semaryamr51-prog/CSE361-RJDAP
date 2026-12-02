@@ -1,22 +1,3 @@
-"""Member 5 - shared, crash-friendly packet/event logger (Phase 1).
-
-The server already calls its event logger with a dict per packet.  This module
-provides the same callable interface with one stable CSV schema, so the server,
-the result manager and the baseline runner all emit the same columns.
-
-Design choices:
-
-* one file per process (server, worker 1..4), merged later by
-  ``merge_event_logs`` - a single file written by five processes is not safe;
-* flush after every row, so a crash still leaves usable evidence;
-* wall-clock ``timestamp`` for cross-process ordering and ``mono`` for
-  per-process durations (monotonic clocks are not comparable across processes).
-
-Columns match Member 2's server logger:
-    timestamp, mono, endpoint, direction, peer, msg_type, task_id, worker_id,
-    attempt_num, msg_seq, retransmission, receipt_status, size, status
-"""
-
 from __future__ import annotations
 
 import csv
@@ -40,14 +21,6 @@ def _peer_text(peer) -> str:
 
 
 class CsvEventLogger:
-    """Callable CSV logger with the shared fleet event schema.
-
-    Usage::
-
-        logger = CsvEventLogger("results/phase1/baseline/events_server.csv")
-        server = RJDAPServer(event_logger=logger)
-        logger.close()
-    """
 
     def __init__(self, path: str = None, endpoint: str = "server", append: bool = True):
         self.path = path

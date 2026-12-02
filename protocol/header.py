@@ -1,36 +1,8 @@
-"""
-FleetPulse-RJDAP v1 - wire header (Member 1)
-
-Single source of truth for the 24-byte binary header used by every module.
-All multi-byte fields are BIG-ENDIAN (network byte order), unsigned.
-
-Offset Size Field             struct  Range / meaning
------- ---- ----------------- ------- ---------------------------------------
-  0     2   Protocol_ID       H       always 0xF1EE (identifies FleetPulse)
-  2     1   Version           B       1
-  3     1   Msg_Type          B       see MsgType
-  4     4   Task_ID           I       0..2^32-1   (0 = not task related)
-  8     2   Worker_ID         H       0..65535    (0 = server / unassigned)
- 10     1   Attempt_Num       B       0..255      (1,2,3.. for tasks; 0 otherwise)
- 11     1   Flags             B       bit0 = RETRANSMISSION, others reserved (0)
- 12     1   Frag_Index        B       0-based fragment number
- 13     1   Frag_Count        B       total fragments (>= 1; 1 = not fragmented)
- 14     1   Health            B       compact worker health byte (mechanism #1)
- 15     1   Receipt_Status    B       ACK receipt code        (mechanism #2)
- 16     2   Payload_Length    H       0..488
- 18     2   Msg_Seq           H       per-sender counter, wraps at 65536
- 20     4   Payload_Checksum  I       CRC32 of the payload bytes only
------- ---- ----------------- ------- ---------------------------------------
-Total header = 24 bytes.  Max body = 512 - 24 = 488 bytes.
-struct format string: "!HBBIH6BHHI"
-"""
-
 import struct
 import zlib
 from dataclasses import dataclass
 from enum import IntEnum
 
-# ---------------------------------------------------------------- constants
 PROTOCOL_NAME = "FleetPulse-RJDAP"
 PROTOCOL_ID = 0xF1EE
 PROTOCOL_VERSION = 1
@@ -57,8 +29,7 @@ class MsgType(IntEnum):
 
 
 class ReceiptStatus(IntEnum):
-    """Original mechanism #2: tells the worker WHY/HOW its result was received,
-    so it knows whether to stop retrying (all codes except 255 mean 'stop')."""
+
     NONE = 0           # field unused (non-ACK messages)
     ACCEPTED = 1       # first valid result for this Task_ID -> registered
     DUPLICATE = 2      # already registered earlier -> ignored, stop retrying
@@ -67,7 +38,6 @@ class ReceiptStatus(IntEnum):
     REJECTED = 5       # unknown task/worker or invalid result
 
 
-# ---------------------------------------------------------------- errors
 class ProtocolError(ValueError):
     """Base class: any malformed / invalid packet."""
 
@@ -100,13 +70,7 @@ class BadField(ProtocolError):
     pass
 
 
-# ---------------------------------------------------------------- health byte
-# Original mechanism #1: one byte that summarises a worker's state so the
-# server can do load-aware decisions without extra messages.
-#   bits 7-4 : load level 0..15  (0 idle ... 15 saturated)
-#   bit  3   : BUSY      (currently computing a task)
-#   bit  2   : BACKLOG   (has unacknowledged results waiting for ACK)
-#   bits 1-0 : reserved (0)
+
 def pack_health(load_level: int = 0, busy: bool = False, backlog: bool = False) -> int:
     if not 0 <= load_level <= 15:
         raise BadField(f"load_level must be 0..15, got {load_level}")
@@ -121,7 +85,6 @@ def unpack_health(health: int) -> dict:
     }
 
 
-# ---------------------------------------------------------------- header
 @dataclass
 class Header:
     msg_type: int

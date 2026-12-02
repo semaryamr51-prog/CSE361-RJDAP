@@ -1,4 +1,3 @@
-"""Prints an annotated worked example (used in Mini-RFC Section 3).  python3 -m protocol.example"""
 from .header import HEADER_SIZE, decode_header
 from .messages import OP_SUM_RANGE, encode_message, pack_dispatch
 from .header import MsgType

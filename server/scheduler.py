@@ -1,14 +1,4 @@
-"""Member 4 - Baseline sequential scheduler (Phase 1).
 
-Policy (documented in README): exactly ONE task is outstanding globally. Task
-N+1 is released only after Member 5 reports task N as accepted. Successive
-tasks go round-robin over the registered workers (1,2,3,4,1,2,...).
-
-The scheduler does NOT own transport: it calls the injected ``send`` function
-(Member 2's ``send_to_worker(worker_id, packet_bytes)``) with a packet built by
-the injected ``encode`` function (Member 1's codec wrapper). ``next_dispatch()``
-returns ``(worker_id, task_id, attempt_num, payload_bytes)`` or ``None``.
-"""
 import threading
 import time
 from collections import Counter
@@ -22,12 +12,7 @@ SendFn = Callable[[int, bytes], None]
 
 
 def protocol_encoder() -> EncodeFn:
-    """Convenience adapter for Member 1's frozen codec.
 
-    Returns an ``encode`` callable with the signature the scheduler expects, so
-    the wire header is built by ``protocol.messages.encode_message`` and never
-    duplicated here. Member 2 can pass ``protocol_encoder()`` straight in.
-    """
     from protocol.header import MsgType
     from protocol.messages import encode_message
 

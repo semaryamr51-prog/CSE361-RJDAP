@@ -1,6 +1,3 @@
-"""
-FleetPulse-RJDAP UDP server (command hub) - Member 2.
-"""
 
 import argparse
 import csv

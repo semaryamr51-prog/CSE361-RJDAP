@@ -1,15 +1,3 @@
-"""
-
-Join policy in Phase 1):
-  new valid ID                     -> ACCEPTED, added
-  same ID, same address            -> ALREADY_REGISTERED (idempotent, no change)
-  same ID, different address       -> ID_IN_USE, rejected, registry untouched
-                                      (unless the old entry is OFFLINE, then the
-                                       worker is treated as restarted and REJOINED)
-  ID 0 or out of range             -> INVALID_ID
-  registry full                    -> REGISTRY_FULL
-"""
-
 import threading
 import time
 from dataclasses import dataclass, field

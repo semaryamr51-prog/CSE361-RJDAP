@@ -1,25 +1,3 @@
-"""Member 5 - idempotent result ledger and result validation (Phase 1).
-
-The server (Member 2) decodes a datagram and calls ``handle_result(msg, addr)``.
-That method returns a ``ReceiptStatus`` value; Member 2 puts it in the
-``Receipt_Status`` header field of ``ACK_RESULT``.  The server never decides
-whether a result is new or a duplicate.
-
-Guarantee: **exactly-once result registration**, not exactly-once computation.
-A task may be executed more than once by a worker, but its first valid result is
-registered once and every later result for the same Task_ID is acknowledged as
-DUPLICATE (or CONFLICT / STALE_ATTEMPT) without touching the completion count.
-
-Validation performed here (the codec has already checked length + CRC32):
-
-* message type is TASK_RESULT and the payload has the frozen "!BQI" shape;
-* Task_ID, Worker_ID and Attempt_Num are valid for a task result;
-* the Task_ID exists in Member 4's task registry;
-* the task is still in progress and the sender is the worker it was assigned to;
-* the worker reported RESULT_OK (not RESULT_FAILED);
-* the result value fits the protocol's unsigned 64-bit field;
-* the receipt verdict is derived from the ledger, never from transport state.
-"""
 
 from __future__ import annotations
 

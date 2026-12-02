@@ -1,17 +1,4 @@
-"""Member 4 - Task registry and deterministic workload (Phase 1).
 
-Workload: every task asks a worker to compute the sum of the integers in
-[start, end] (inclusive). Inputs are generated from a fixed seed, so every run
-is identical and the expected answer is known in closed form.
-
-The payload is packed with Member 1's *frozen* TASK_DISPATCH layout
-(``protocol.messages.pack_dispatch``): ``"!BQQQ"`` = op, arg1, arg2, arg3.
-For ``OP_SUM_RANGE`` arg1/arg2 are the inclusive range and arg3 is unused (0).
-That makes the body 25 bytes, well under the 488-byte ceiling.
-
-The result value itself is a u64 carried inside Member 1's TASK_RESULT payload
-(``pack_result(status, value, exec_time_us)``), not a bare u64 datagram.
-"""
 import enum
 import random
 import struct
