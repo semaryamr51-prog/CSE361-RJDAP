@@ -33,3 +33,14 @@ Payloads: JOIN "!HB" | JOIN_ACK "!BH" | HEARTBEAT "!II" | DISPATCH "!BQQQ" | RES
 ## Ops (TASK_DISPATCH)
 op 1 SUM_RANGE: sum of ints arg1..arg2 inclusive.
 op 2 HASH_SCAN: count n in arg1..arg2 with first 4 bytes of SHA-256(str(n)) (big-endian uint32) < arg3.
+
+## Phase 2: fragmentation rules (everyone)
+- Send with `fragment_message(...)` (returns a LIST of datagrams; usually 1). Send each one with sock.sendto.
+- Receive with ONE `Reassembler` per socket: `msg = reasm.add(data, source=addr)`.
+  It returns None until a message is complete, then the full Message (exactly once). Wrap in try/except ProtocolError.
+- All fragments of one message share task_id/worker_id/attempt_num/msg_seq. Frag_Index is 0-based.
+- RETRY RULE: when you retransmit (ACK timeout, task timeout) use a NEW msg_seq and retransmission=True.
+  Reusing the old msg_seq makes the receiver drop it as a duplicate and no ACK is ever sent.
+- Missing fragment => partial message is dropped after 2 s; your normal retry resends the whole message.
+- Call `reasm.expire()` now and then (add() does it automatically).
+- Decode a capture: `python3 -m tools.packet_decoder --pcap capture.pcapng --port 9000`
