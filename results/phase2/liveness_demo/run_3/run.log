@@ -1,0 +1,25 @@
+[21:18:51.545] server on 127.0.0.1:42089 heartbeat=500ms suspect=1.5s offline=3.0s run=3
+[21:18:51.546] spawned worker 1 pid=617
+[21:18:51.554] spawned worker 2 pid=618
+[21:18:51.558] spawned worker 3 pid=619
+[21:18:51.561] spawned worker 4 pid=620
+[21:18:51.712] all 4 workers registered
+[21:18:51.712] normal operation for 5.0s (no task traffic, heartbeats only)
+[21:18:56.712] states before kill: {1: 'ACTIVE', 2: 'ACTIVE', 3: 'ACTIVE', 4: 'ACTIVE'}
+[21:18:56.713] dispatched long HASH_SCAN task 1 to worker 1 (sent=True)
+[21:18:57.713] worker 1 still executing task 1: True
+[21:18:57.714] HARD KILL worker 1 pid=617 exit=-9
+[21:19:00.728] OFFLINE event for worker 1, 2972 ms after the kill
+[21:19:04.286] four_workers_active_before_kill            ok
+[21:19:04.286] no_false_suspect_or_offline_before_kill    ok
+[21:19:04.286] worker1_killed_while_busy                  ok
+[21:19:04.286] worker1_offline                            ok
+[21:19:04.286] exactly_one_offline_notification           ok
+[21:19:04.286] detection_within_bounds                    ok
+[21:19:04.286] survivors_still_active                     ok
+[21:19:04.286] survivors_never_suspected                  ok
+[21:19:04.286] results_from_survivors_after_offline       ok
+[21:19:04.286] acks_to_survivors_after_offline            ok
+[21:19:04.286] no_runner_failure                          ok
+[21:19:04.286] detection latency: 2971.8 ms
+[21:19:04.286] RESULT: PASS

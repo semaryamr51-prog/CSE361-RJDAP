@@ -3,6 +3,7 @@ import argparse
 import csv
 import logging
 import os
+import queue
 import socket
 import threading
 import time
@@ -13,7 +14,7 @@ from protocol.messages import (
     pack_ack, pack_join_ack,
 )
 from server.worker_registry import (
-    ACCEPTED, ALREADY_REGISTERED, OFFLINE, REJOINED, STATUS_NAMES, WorkerRegistry,
+    ACCEPTED, ALREADY_REGISTERED, OFFLINE, REJOINED, SENDER_OK, STATUS_NAMES, WorkerRegistry,
 )
 
 log = logging.getLogger("rjdap.server")
@@ -68,13 +69,20 @@ class CsvEventLog:
 
 class RJDAPServer:
     def __init__(self, host="127.0.0.1", port=9000, registry=None,
-                 event_logger=None, recv_timeout=0.5, heartbeat_interval_ms=500):
+                 event_logger=None, recv_timeout=0.5, heartbeat_interval_ms=500,
+                 outbound_delay_ms=0):
         self.host = host
         self.port = port
-        self.registry = registry or WorkerRegistry()
+        # `registry or ...` would be wrong: an empty registry has len 0 and is falsy
+        self.registry = registry if registry is not None else WorkerRegistry()
         self.event_logger = event_logger or CsvEventLog()
         self.recv_timeout = recv_timeout
         self.heartbeat_interval_ms = heartbeat_interval_ms
+        # app level fallback for the delayed ACK test on machines without netem.
+        # the official run uses Linux netem (experiments/netem_server_delay.sh).
+        self.outbound_delay = max(0, outbound_delay_ms) / 1000.0
+        self._delay_q = None
+        self._delay_thread = None
 
         self._sock = None
         self._thread = None
@@ -86,6 +94,7 @@ class RJDAPServer:
         self._handlers = {}
         self._join_listeners = []
         self._tick_listeners = []
+        self._stop_listeners = []
 
         self.stats = {"rx": 0, "tx": 0, "malformed": 0, "dropped": 0, "handler_errors": 0}
 
@@ -113,6 +122,10 @@ class RJDAPServer:
         The Phase 2 heartbeat monitor hangs off this."""
         self._tick_listeners.append(fn)
 
+    def add_stop_listener(self, fn):
+        """fn() is called when the server stops (the liveness monitor uses it)."""
+        self._stop_listeners.append(fn)
+
     def next_seq(self):
         """Server-side Msg_Seq counter, wraps at 65536. Member 4 can use it too."""
         with self._send_lock:
@@ -135,6 +148,7 @@ class RJDAPServer:
         if self._sock is None:
             self.bind()
         self._running.set()
+        self._start_delay_thread()
         self._thread = threading.Thread(target=self._loop, name="rjdap-server", daemon=True)
         self._thread.start()
         return self
@@ -144,6 +158,7 @@ class RJDAPServer:
         if self._sock is None:
             self.bind()
         self._running.set()
+        self._start_delay_thread()
         try:
             self._loop()
         except KeyboardInterrupt:
@@ -153,8 +168,17 @@ class RJDAPServer:
 
     def stop(self):
         self._running.clear()
+        for fn in self._stop_listeners:
+            try:
+                fn()
+            except Exception:
+                log.exception("stop listener failed")
         if self._thread and self._thread is not threading.current_thread():
             self._thread.join(timeout=2)
+        if self._delay_thread:
+            self._delay_q.put(None)
+            self._delay_thread.join(timeout=2)
+            self._delay_thread = None
         if self._sock:
             self._sock.close()
             self._sock = None
@@ -180,6 +204,36 @@ class RJDAPServer:
     send_packet = send_to_worker  #in plan's handoff note
 
     def _sendto(self, packet, addr, worker_id=None):
+        if self._delay_q is not None:
+            self._delay_q.put((time.monotonic() + self.outbound_delay, packet, addr, worker_id))
+            return True
+        return self._sendto_now(packet, addr, worker_id)
+
+    def _start_delay_thread(self):
+        if self.outbound_delay <= 0 or self._delay_thread is not None:
+            return
+        self._delay_q = queue.Queue()
+        self._delay_thread = threading.Thread(target=self._delay_loop,
+                                              name="rjdap-outbound-delay", daemon=True)
+        self._delay_thread.start()
+        log.info("app level outbound delay %.0f ms (use netem for the official test)",
+                 self.outbound_delay * 1000)
+
+    def _delay_loop(self):
+        # constant delay, so FIFO order is also due-time order
+        while True:
+            item = self._delay_q.get()
+            if item is None:
+                return
+            due, packet, addr, worker_id = item
+            wait = due - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            if self._sock is None:
+                return
+            self._sendto_now(packet, addr, worker_id)
+
+    def _sendto_now(self, packet, addr, worker_id=None):
         try:
             with self._send_lock:
                 self._sock.sendto(packet, addr)
@@ -236,9 +290,12 @@ class RJDAPServer:
             self._handle_join(msg, addr, len(data))
             return
 
-        if not self.registry.is_known_sender(h.worker_id, addr):
+        verdict = self.registry.sender_status(h.worker_id, addr)
+        if verdict != SENDER_OK:
+            # unknown id, wrong address for that id, or a worker we already declared
+            # OFFLINE (it has to send WORKER_JOIN again to come back)
             self.stats["dropped"] += 1
-            self._log_in(msg, addr, len(data), "UNREGISTERED_SENDER")
+            self._log_in(msg, addr, len(data), verdict)
             return
 
         self.registry.touch(h.worker_id, health=h.health)
@@ -342,7 +399,16 @@ def main():
     p.add_argument("--port", type=int, default=9000)
     p.add_argument("--max-workers", type=int, default=16)
     p.add_argument("--heartbeat-ms", type=int, default=500)
+    p.add_argument("--suspect-misses", type=int, default=3,
+                   help="missed heartbeat intervals before SUSPECT")
+    p.add_argument("--offline-misses", type=int, default=6,
+                   help="missed heartbeat intervals before OFFLINE")
+    p.add_argument("--no-liveness", action="store_true",
+                   help="disable the heartbeat monitor")
+    p.add_argument("--outbound-delay-ms", type=int, default=0,
+                   help="app level delay on every server send (netem fallback)")
     p.add_argument("--log-file", default="results/server_events.csv")
+    p.add_argument("--transitions-file", default="results/worker_transitions.csv")
     p.add_argument("-v", "--verbose", action="store_true")
     args = p.parse_args()
 
@@ -351,7 +417,17 @@ def main():
     srv = RJDAPServer(args.host, args.port,
                       registry=WorkerRegistry(max_workers=args.max_workers),
                       event_logger=CsvEventLog(args.log_file),
-                      heartbeat_interval_ms=args.heartbeat_ms)
+                      heartbeat_interval_ms=args.heartbeat_ms,
+                      outbound_delay_ms=args.outbound_delay_ms)
+    if not args.no_liveness:
+        from server.heartbeat_monitor import HeartbeatMonitor, TransitionLog
+        monitor = HeartbeatMonitor(srv.registry, interval_ms=args.heartbeat_ms,
+                                   suspect_misses=args.suspect_misses,
+                                   offline_misses=args.offline_misses,
+                                   transition_log=TransitionLog(args.transitions_file))
+        monitor.attach(srv)
+        monitor.add_offline_listener(lambda wid: log.warning("worker %d is OFFLINE", wid))
+        monitor.start()
     srv.serve_forever()
 
 
