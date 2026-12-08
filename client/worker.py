@@ -22,7 +22,8 @@ LOG = logging.getLogger("rjdap.worker")
 
 class WorkerClient:
     def __init__(self, worker_id: int, server_host: str = "127.0.0.1",
-                 server_port: int = 9000, listen_port: int = 0):
+                 server_port: int = 9000, listen_port: int = 0,
+                 retransmit_interval_s: float = 0.25):
         if not 1 <= worker_id <= 65535:
             raise ValueError("worker_id must be in 1..65535")
         if not 1 <= server_port <= 65535:
@@ -38,6 +39,7 @@ class WorkerClient:
         self._seq = 0
         self._results = {}
         self._pending_acks = {}
+        self.retransmit_interval_s = retransmit_interval_s
         self.execution_counts = {}
         self.tasks_completed = 0
 
@@ -51,6 +53,15 @@ class WorkerClient:
         LOG.info("TX %-14s worker=%s task=%s attempt=%s bytes=%s",
                  MsgType(msg_type).name, self.worker_id, header_fields.get("task_id", 0),
                  header_fields.get("attempt_num", 0), len(packet))
+
+    def _send_result(self, task_id: int, attempt: int, cached) -> None:
+        status, value, elapsed_us = cached
+        self._send(
+            MsgType.TASK_RESULT,
+            pack_result(status, value, elapsed_us),
+            task_id=task_id,
+            attempt_num=attempt,
+        )
 
     def send_join(self) -> None:
         self._send(MsgType.WORKER_JOIN, pack_join(self.listen_port, capabilities=0))
@@ -89,27 +100,38 @@ class WorkerClient:
         else:
             LOG.info("Duplicate dispatch for task %s: reusing cached result", header.task_id)
 
-        status, value, elapsed_us = cached
-        self._pending_acks[header.task_id] = header.attempt_num
-        self._send(
-            MsgType.TASK_RESULT,
-            pack_result(status, value, elapsed_us),
-            task_id=header.task_id,
-            attempt_num=header.attempt_num,
-        )
+        self._pending_acks[header.task_id] = {
+            "attempt": header.attempt_num,
+            "result": cached,
+            "next_send": time.monotonic() + self.retransmit_interval_s,
+        }
+        self._send_result(header.task_id, header.attempt_num, cached)
 
     def _on_ack(self, message) -> None:
         task_id = message.fields["acked_task_id"]
         attempt = message.fields["acked_attempt"]
-        expected = self._pending_acks.get(task_id)
-        if expected != attempt or message.header.task_id != task_id:
+        pending = self._pending_acks.get(task_id)
+        if pending is None or pending["attempt"] != attempt or message.header.task_id != task_id:
             LOG.warning("Ignoring unmatched ACK for task=%s attempt=%s", task_id, attempt)
             return
         status = message.header.receipt_status
         LOG.info("ACK task=%s attempt=%s receipt_status=%s", task_id, attempt,
                  ReceiptStatus(status).name if status in ReceiptStatus._value2member_map_
                  else status)
+        if status == ReceiptStatus.NONE:
+            pending["next_send"] = time.monotonic()
+            return
         self._pending_acks.pop(task_id, None)
+
+    def retransmit_pending(self, now: float = None) -> int:
+        now = time.monotonic() if now is None else now
+        count = 0
+        for task_id, pending in list(self._pending_acks.items()):
+            if now >= pending["next_send"]:
+                self._send_result(task_id, pending["attempt"], pending["result"])
+                pending["next_send"] = now + self.retransmit_interval_s
+                count += 1
+        return count
 
     def _process(self, packet: bytes, source: tuple) -> None:
         if source != self.server_address:
@@ -146,6 +168,7 @@ class WorkerClient:
         join_deadline = time.monotonic() + join_timeout_seconds
         try:
             while not stop_event.is_set():
+                self.retransmit_pending()
                 if not self.registered and time.monotonic() >= join_deadline:
                     raise TimeoutError("Registration timed out waiting for JOIN_ACK")
                 try:
