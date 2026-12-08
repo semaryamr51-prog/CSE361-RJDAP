@@ -1,14 +1,13 @@
-
 import threading
 import time
 from collections import Counter
 from typing import Callable, List, Optional, Tuple
 
+from server.reassignment import ReassignmentManager, TimeoutConfig
 from server.task_manager import TaskManager
 
-# encode(task_id, worker_id, attempt_num, payload_bytes) -> bytes (TASK_DISPATCH packet)
 EncodeFn = Callable[[int, int, int, bytes], bytes]
-SendFn = Callable[[int, bytes], None]
+SendFn = Callable[[int, bytes], Optional[bool]]
 
 
 def protocol_encoder() -> EncodeFn:
@@ -32,108 +31,228 @@ class Scheduler:
     def __init__(self, tasks: Optional[TaskManager] = None,
                  send: Optional[SendFn] = None,
                  encode: Optional[EncodeFn] = None,
-                 logger=None):
+                 logger=None,
+                 config=None,
+                 clock: Optional[Callable[[], float]] = None):
         self.tasks = tasks or TaskManager()
         self._send = send
         self._encode = encode
         self._log = logger
         self._lock = threading.RLock()
+        self.cfg = (config if isinstance(config, TimeoutConfig)
+                    else TimeoutConfig.from_dict(config))
+        self._clock = clock or time.monotonic
+        self.reassignment = ReassignmentManager(self.cfg, clock=self._clock)
         self._workers: List[int] = []
+        self._online = set()
         self._rr = 0
-        self._outstanding: Optional[int] = None
         self.per_worker_dispatches = Counter()
         self.per_worker_completions = Counter()
+        self._worker_idle_since = {}
+        self._worker_idle_total = Counter()
+        self._retried_same_worker = 0
         self.start_time: Optional[float] = None
         self.end_time: Optional[float] = None
         self.finished = threading.Event()
 
-    # -- worker pool (fed by Member 2 on successful WORKER_JOIN) ----------
     def add_worker(self, worker_id: int) -> None:
         with self._lock:
             if worker_id not in self._workers:
                 self._workers.append(worker_id)
                 self._workers.sort()
+            self._online.add(worker_id)
 
     def registered_workers(self) -> List[int]:
         with self._lock:
             return list(self._workers)
 
-    def _pick_worker(self) -> Optional[int]:
-        if not self._workers:
-            return None
-        w = self._workers[self._rr % len(self._workers)]
-        self._rr += 1
-        return w
-
-    # -- dispatch ----------------------------------------------------------
-    def next_dispatch(self) -> Optional[Tuple[int, int, int, bytes]]:
-        """Select the next task + worker and mark it IN_PROGRESS.
-
-        Returns ``(worker_id, task_id, attempt_num, payload_bytes)`` or ``None``
-        if nothing can be released now (a task is outstanding, there are no
-        workers, or the queue is exhausted)."""
+    def online_workers(self) -> List[int]:
         with self._lock:
-            if self._outstanding is not None or not self._workers:
-                return None
+            return sorted(self._online)
+
+    def _pick_worker(self, exclude=()) -> Optional[int]:
+        candidates = sorted(w for w in self._online if w not in set(exclude))
+        if not candidates:
+            candidates = sorted(self._online)
+        if not candidates:
+            return None
+        worker = candidates[self._rr % len(candidates)]
+        self._rr += 1
+        return worker
+
+    def _prepare_items(self, limit=None) -> list:
+        items = []
+        while self.reassignment.inflight_count() < self.cfg.max_outstanding:
+            if limit is not None and len(items) >= limit:
+                break
+            if self.finished.is_set() or not self._online:
+                break
             task = self.tasks.take_next_pending()
             if task is None:
-                return None
-            worker = self._pick_worker()
-            assert worker is not None, "worker pool was checked non-empty"
-            self.tasks.mark_in_progress(task.task_id, worker)
-            self._outstanding = task.task_id
+                break
+            prev_worker = task.prev_workers[-1] if task.prev_workers else None
+            reason = task.requeue_reason
+            exclude = (prev_worker,) if reason and prev_worker is not None else ()
+            worker = self._pick_worker(exclude)
+            if worker is None:
+                break
+            task = self.tasks.mark_in_progress(task.task_id, worker)
+            now = self._clock()
+            if task.first_dispatch_ts is None:
+                task.first_dispatch_ts = now
+            self.reassignment.track(task.task_id, worker, task.attempt_num, now)
+            if reason:
+                different = self.reassignment.note_redispatch(
+                    task.task_id, prev_worker, worker)
+                task.reassigned = different
+                task.requeue_reason = None
+                if not different:
+                    self._retried_same_worker += 1
             self.per_worker_dispatches[worker] += 1
+            if worker in self._worker_idle_since:
+                idle_end = self._worker_idle_since.pop(worker)
+                self._worker_idle_total[worker] += max(0.0, now - idle_end)
             if self.start_time is None:
-                self.start_time = time.monotonic()
-            return worker, task.task_id, task.attempt_num, task.encode_payload()
+                self.start_time = now
+            items.append((worker, task.task_id, task.attempt_num, task.encode_payload()))
+        return items
+
+    def next_dispatch(self) -> Optional[Tuple[int, int, int, bytes]]:
+        with self._lock:
+            items = self._prepare_items(limit=1)
+        return items[0] if items else None
+
+    def _transmit(self, item) -> None:
+        worker, task_id, attempt, payload = item
+        packet = self._encode(task_id, worker, attempt, payload) if self._encode else payload
+        ok = True
+        if self._send is not None:
+            result = self._send(worker, packet)
+            ok = result is not False
+        if self._log:
+            self._log("DISPATCH task=%s worker=%s attempt=%s" % (task_id, worker, attempt))
+        if not ok:
+            self._send_failed(task_id, worker, attempt)
 
     def dispatch_next(self) -> bool:
-        """next_dispatch() + hand the packet to Member 2's transport."""
         item = self.next_dispatch()
         if item is None:
             return False
-        worker, task_id, attempt, payload = item
-        if self._send and self._encode:
-            self._send(worker, self._encode(task_id, worker, attempt, payload))
-        if self._log:
-            self._log(f"DISPATCH task={task_id} worker={worker} attempt={attempt}")
+        self._transmit(item)
         return True
 
-    # -- completion (called by Member 5 after the ledger accepts a result) --
-    def mark_completed(self, task_id: int, result: int) -> bool:
-        """Advance only on first accepted completion. Repeats return False and
-        change nothing. Alias: record_completion."""
+    def _send_failed(self, task_id: int, worker_id: int, attempt: int) -> None:
         with self._lock:
-            t = self.tasks.get(task_id)
-            worker = t.worker_id if t else None
-            if not self.tasks.mark_done(task_id, result):
+            now = self._clock()
+            inf = self.reassignment.inflight.get(task_id)
+            if inf is None or inf.worker_id != worker_id or inf.attempt != attempt:
+                return
+            self.reassignment.send_failures += 1
+            self.reassignment.release(task_id, now)
+            self._fail_or_requeue(inf, "send_failed", now)
+            self._check_finished(now)
+
+    def _fail_or_requeue(self, inf, reason: str, now: float) -> None:
+        task = self.tasks.get(inf.task_id)
+        if task is None:
+            return
+        if task.attempt_num >= self.cfg.max_attempts:
+            self.tasks.mark_failed(inf.task_id, reason)
+        else:
+            self.tasks.requeue(inf.task_id, inf.worker_id, reason, now)
+
+    def check_timeouts(self, now: Optional[float] = None) -> int:
+        now = self._clock() if now is None else now
+        with self._lock:
+            expired = self.reassignment.expired(now)
+            for inf in expired:
+                self.reassignment.release(inf.task_id, now)
+                self.reassignment.timeouts += 1
+                self._fail_or_requeue(inf, "timeout", now)
+            self._check_finished(now)
+            items = [] if self.finished.is_set() else self._prepare_items()
+        for item in items:
+            self._transmit(item)
+        return len(expired)
+
+    def worker_offline(self, worker_id: int, last_heartbeat=None) -> int:
+        with self._lock:
+            now = self._clock()
+            self._online.discard(worker_id)
+            moved = self.reassignment.for_worker(worker_id)
+            for inf in moved:
+                self.reassignment.release(inf.task_id, now)
+                self.reassignment.offline_requeues += 1
+                self._fail_or_requeue(inf, "worker_offline", now)
+            self._check_finished(now)
+            items = [] if self.finished.is_set() else self._prepare_items()
+        for item in items:
+            self._transmit(item)
+        return len(moved)
+
+    def mark_completed(self, task_id: int, result: int,
+                       worker_id: Optional[int] = None,
+                       attempt_num: Optional[int] = None) -> bool:
+        with self._lock:
+            task = self.tasks.get(task_id)
+            if task is None:
                 return False
-            if worker is not None:
-                self.per_worker_completions[worker] += 1
-            if self._outstanding == task_id:
-                self._outstanding = None
-            if self.tasks.counters()["completed"] == self.tasks.total:
-                self.end_time = time.monotonic()
-                self.finished.set()
-        if not self.finished.is_set():
-            self.dispatch_next()   # release the next task
+            now = self._clock()
+            inf = self.reassignment.inflight.get(task_id)
+            current = inf is not None and (attempt_num is None or attempt_num == inf.attempt)
+            if not current and attempt_num is not None:
+                self.reassignment.late_old_attempt_accepted += 1
+            if not self.tasks.mark_done(task_id, result):
+                self.reassignment.stale_duplicates_ignored += 1
+                return False
+            self.reassignment.release(task_id, now, sample_ok=current)
+            by_worker = worker_id if worker_id is not None else (
+                inf.worker_id if inf is not None else task.worker_id)
+            task.done_ts = now
+            task.done_by_worker = by_worker
+            if by_worker is not None:
+                self.per_worker_completions[by_worker] += 1
+                self._worker_idle_since[by_worker] = now
+            self._check_finished(now)
+            finished = self.finished.is_set()
+        if not finished:
+            self.dispatch_next()
         return True
 
     record_completion = mark_completed
 
-    # -- status export -----------------------------------------------------
+    def _check_finished(self, now: float) -> None:
+        if self.tasks.terminal_count == self.tasks.total and not self.finished.is_set():
+            if self.end_time is None:
+                self.end_time = now
+            self.finished.set()
+
     def status(self) -> dict:
         with self._lock:
             c = self.tasks.counters()
             c.update({
                 "completed_unique_ids": len(self.tasks.completed_ids()),
                 "in_progress_ids": self.tasks.in_progress_ids(),
+                "failed_ids": self.tasks.failed_ids(),
                 "queue_exhausted": self.tasks.queue_exhausted(),
                 "finished": self.finished.is_set(),
                 "workers_used": sorted(self.per_worker_completions),
+                "online_workers": sorted(self._online),
                 "per_worker_dispatches": dict(self.per_worker_dispatches),
                 "per_worker_completions": dict(self.per_worker_completions),
+                "reassigned_task_count": self.reassignment.reassigned_task_count,
+                "reassignment_dispatches": self.reassignment.reassignment_dispatches,
+                "retried_same_worker": self._retried_same_worker,
+                "timeouts": self.reassignment.timeouts,
+                "offline_requeues": self.reassignment.offline_requeues,
+                "send_failures": self.reassignment.send_failures,
+                "late_old_attempt_accepted": self.reassignment.late_old_attempt_accepted,
+                "stale_duplicates_ignored": self.reassignment.stale_duplicates_ignored,
+                "srtt_s": self.reassignment.srtt_s,
+                "worker_idle_time_ms": sum(self._worker_idle_total.values()) * 1000.0,
+                "duplicate_results_dropped": 0,
+                "max_outstanding": self.cfg.max_outstanding,
                 "elapsed_s": (None if self.start_time is None else
-                              (self.end_time or time.monotonic()) - self.start_time),
+                              (self.end_time or self._clock()) - self.start_time),
             })
             return c
