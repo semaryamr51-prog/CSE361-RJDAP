@@ -8,7 +8,7 @@ import time
 EVENT_FIELDS = [
     "timestamp", "mono", "endpoint", "direction", "peer", "msg_type",
     "task_id", "worker_id", "attempt_num", "msg_seq", "retransmission",
-    "receipt_status", "size", "status",
+    "receipt_status", "size", "status", "scenario", "run_id", "verdict",
 ]
 
 _EMPTY = {name: "" for name in EVENT_FIELDS}
@@ -22,9 +22,12 @@ def _peer_text(peer) -> str:
 
 class CsvEventLogger:
 
-    def __init__(self, path: str = None, endpoint: str = "server", append: bool = True):
+    def __init__(self, path: str = None, endpoint: str = "server", append: bool = True,
+                 scenario: str = "", run_id: str = ""):
         self.path = path
         self.endpoint = endpoint
+        self.scenario = scenario
+        self.run_id = run_id
         self._lock = threading.Lock()
         self._fh = None
         self._writer = None
@@ -51,6 +54,9 @@ class CsvEventLogger:
         row["mono"] = row.get("mono") or "%.6f" % time.monotonic()
         row["peer"] = _peer_text(row.get("peer"))
         row["retransmission"] = int(bool(row.get("retransmission")))
+        row["scenario"] = row.get("scenario") or self.scenario
+        row["run_id"] = row.get("run_id") or self.run_id
+        row["verdict"] = row.get("verdict") or ""
         with self._lock:
             self._writer.writerow({name: row.get(name, "") for name in EVENT_FIELDS})
             self._fh.flush()
@@ -91,7 +97,8 @@ def _msg_type_name(value) -> str:
 
 
 def log_message(logger, msg, direction: str, peer=None, size: int = 0,
-                status: str = "", endpoint: str = None) -> None:
+                status: str = "", endpoint: str = None, scenario: str = "",
+                run_id: str = "", verdict: str = "") -> None:
     """Convenience adapter from Member 1's ``Message`` to the shared schema."""
     if logger is None:
         return
@@ -113,6 +120,9 @@ def log_message(logger, msg, direction: str, peer=None, size: int = 0,
         "receipt_status": h.receipt_status,
         "size": size,
         "status": status,
+        "scenario": scenario,
+        "run_id": run_id,
+        "verdict": verdict,
     }
     logger(record)
 

@@ -9,11 +9,12 @@ from typing import Callable, Dict, Optional
 
 from protocol.header import MsgType, ReceiptStatus
 from protocol.messages import RESULT_OK
+from server.duplicate_detector import DuplicateDetector, ResultDecision
 from server.task_manager import TaskState
 
 UINT64_MAX = (1 << 64) - 1
 RESULT_PAYLOAD_FMT = "!BQI"
-RESULT_PAYLOAD_SIZE = struct.calcsize(RESULT_PAYLOAD_FMT)  # 13 bytes
+RESULT_PAYLOAD_SIZE = struct.calcsize(RESULT_PAYLOAD_FMT)
 
 
 @dataclass
@@ -42,23 +43,6 @@ class ResultRecord:
         }
 
 
-@dataclass
-class ResultDecision:
-    """Rich decision object used by tests and the baseline runner.
-
-    ``receipt`` is the value Member 2 needs for the ACK header.  The other
-    fields make the decision auditable without re-parsing packets.
-    """
-
-    receipt: ReceiptStatus
-    newly_completed: bool = False
-    reason: str = ""
-    value: Optional[int] = None
-    expected: Optional[int] = None
-    correct: Optional[bool] = None
-    record: Optional[ResultRecord] = None
-
-
 class ResultManager:
     """Validate results and register the first accepted result per Task_ID.
 
@@ -71,11 +55,16 @@ class ResultManager:
     """
 
     def __init__(self, tasks, on_completed: Optional[Callable[[int, int], bool]] = None,
-                 logger=None, clock: Callable[[], float] = time.time):
+                 logger=None, clock: Callable[[], float] = time.time,
+                 detector: Optional[DuplicateDetector] = None,
+                 scenario: str = "", run_id: str = ""):
         self.tasks = tasks
         self._on_completed = on_completed
         self._logger = logger
         self._clock = clock
+        self._detector = detector or DuplicateDetector()
+        self._scenario = scenario
+        self._run_id = run_id
         self._lock = threading.RLock()
         self._records: Dict[int, ResultRecord] = {}
         self._duplicate_arrivals = 0
@@ -84,7 +73,7 @@ class ResultManager:
         self._rejected = 0
         self._completion_events = 0
 
-    # ---------------------------------------------------------------- logging
+
     def _log(self, msg: str, **fields) -> None:
         if self._logger is None:
             return
@@ -95,51 +84,39 @@ class ResultManager:
             "direction": "DECIDE",
             "msg_type": "TASK_RESULT",
             "status": msg,
+            "scenario": self._scenario,
+            "run_id": self._run_id,
         }
         record.update(fields)
         try:
             self._logger(record)
         except Exception:
-            # Logging must never take down the result path.
+
             pass
 
-    # ---------------------------------------------------------------- helpers
-    def _reject(self, reason: str, value=None, expected=None) -> ResultDecision:
+
+    def _reject(self, reason: str, value=None, expected=None, task_id=None,
+                worker_id=None, attempt_num=None) -> ResultDecision:
         self._rejected += 1
-        self._log("REJECTED", status=reason)
+        self._log("REJECTED", status=reason, task_id=task_id, worker_id=worker_id,
+                  attempt_num=attempt_num, verdict="REJECTED")
         return ResultDecision(ReceiptStatus.REJECTED, reason=reason,
                               value=value, expected=expected)
 
-    def _duplicate_decision(self, existing: ResultRecord, value: int,
-                            attempt_num: int) -> ResultDecision:
-        """Classify a repeat for an already-registered Task_ID."""
-        existing.duplicates += 1
-        self._duplicate_arrivals += 1
-        if attempt_num < existing.attempt_num:
-            self._stale += 1
-            self._log("STALE_ATTEMPT", task_id=existing.task_id,
-                      worker_id=existing.worker_id, attempt_num=attempt_num,
-                      receipt_status=int(ReceiptStatus.STALE_ATTEMPT))
-            return ResultDecision(ReceiptStatus.STALE_ATTEMPT,
-                                  reason="attempt is older than the accepted attempt",
-                                  value=value, record=existing)
-        if value != existing.value:
+    def _apply_decision_counters(self, decision: ResultDecision, existing: Optional[ResultRecord]) -> None:
+        if decision.receipt == ReceiptStatus.ACCEPTED:
+            return
+        if decision.duplicate and existing is not None:
+            existing.duplicates += 1
+            self._duplicate_arrivals += 1
+        if decision.conflict:
             self._conflicts += 1
-            self._log("CONFLICT", task_id=existing.task_id,
-                      worker_id=existing.worker_id, attempt_num=attempt_num,
-                      receipt_status=int(ReceiptStatus.CONFLICT))
-            return ResultDecision(ReceiptStatus.CONFLICT,
-                                  reason="same Task_ID with a different value",
-                                  value=value, record=existing)
-        self._log("DUPLICATE", task_id=existing.task_id,
-                  worker_id=existing.worker_id, attempt_num=attempt_num,
-                  receipt_status=int(ReceiptStatus.DUPLICATE))
-        return ResultDecision(ReceiptStatus.DUPLICATE,
-                              reason="result already registered",
-                              value=value, expected=existing.value,
-                              correct=existing.correct, record=existing)
+        if decision.stale:
+            self._stale += 1
+        if decision.receipt == ReceiptStatus.REJECTED:
+            self._rejected += 1
 
-    # ---------------------------------------------------------------- public
+
     def process(self, msg, addr=None) -> ResultDecision:
         """Validate one decoded TASK_RESULT and decide its receipt status."""
         h = getattr(msg, "header", None)
@@ -159,87 +136,85 @@ class ResultManager:
         attempt_num = int(h.attempt_num)
 
         if task_id == 0:
-            return self._reject("Task_ID must be non-zero")
+            return self._reject("Task_ID must be non-zero", task_id=task_id,
+                                worker_id=worker_id, attempt_num=attempt_num)
         if worker_id == 0:
-            return self._reject("Worker_ID must be non-zero")
+            return self._reject("Worker_ID must be non-zero", task_id=task_id,
+                                worker_id=worker_id, attempt_num=attempt_num)
         if attempt_num == 0:
-            return self._reject("Attempt_Num must be >= 1")
+            return self._reject("Attempt_Num must be >= 1", task_id=task_id,
+                                worker_id=worker_id, attempt_num=attempt_num)
         if len(getattr(msg, "payload", b"")) != RESULT_PAYLOAD_SIZE:
-            return self._reject("TASK_RESULT payload must be %d bytes" % RESULT_PAYLOAD_SIZE)
+            return self._reject("TASK_RESULT payload must be %d bytes" % RESULT_PAYLOAD_SIZE,
+                                task_id=task_id, worker_id=worker_id,
+                                attempt_num=attempt_num)
 
         for key in ("status", "value", "exec_time_us"):
             if key not in fields:
-                return self._reject("missing TASK_RESULT field: %s" % key)
+                return self._reject("missing TASK_RESULT field: %s" % key,
+                                    task_id=task_id, worker_id=worker_id,
+                                    attempt_num=attempt_num)
 
         result_status = int(fields["status"])
         value = int(fields["value"])
         exec_time_us = int(fields["exec_time_us"])
         if result_status != RESULT_OK:
-            return self._reject("worker reported RESULT_FAILED", value=value)
+            return self._reject("worker reported RESULT_FAILED", value=value,
+                                task_id=task_id, worker_id=worker_id,
+                                attempt_num=attempt_num)
         if not 0 <= value <= UINT64_MAX:
-            return self._reject("result value does not fit unsigned 64-bit", value=value)
+            return self._reject("result value does not fit unsigned 64-bit", value=value,
+                                task_id=task_id, worker_id=worker_id,
+                                attempt_num=attempt_num)
         if not 0 <= exec_time_us <= 0xFFFFFFFF:
-            return self._reject("exec_time_us does not fit unsigned 32-bit")
+            return self._reject("exec_time_us does not fit unsigned 32-bit",
+                                task_id=task_id, worker_id=worker_id,
+                                attempt_num=attempt_num)
 
         task = self.tasks.get(task_id)
-        if task is None:
-            return self._reject("unknown Task_ID")
-
-        expected = task.expected
-        correct = expected is None or value == expected
+        expected = getattr(task, "expected", None)
+        correct = (expected is None or value == expected)
 
         with self._lock:
             existing = self._records.get(task_id)
-            if existing is not None:
-                return self._duplicate_decision(existing, value, attempt_num)
+            decision = self._detector.classify(
+                task=task, existing=existing, task_id=task_id, worker_id=worker_id,
+                attempt_num=attempt_num, value=value, expected=expected,
+                correct=correct)
 
-            # A task the scheduler already marked DONE but that is not in this
-            # ledger is still a repeat from the caller's point of view.
-            if task.state == TaskState.DONE:
-                self._duplicate_arrivals += 1
-                self._log("DUPLICATE", task_id=task_id, worker_id=worker_id,
+            if decision.receipt != ReceiptStatus.ACCEPTED:
+                self._apply_decision_counters(decision, existing)
+                self._log(decision.receipt.name, task_id=task_id, worker_id=worker_id,
                           attempt_num=attempt_num,
-                          receipt_status=int(ReceiptStatus.DUPLICATE))
-                return ResultDecision(ReceiptStatus.DUPLICATE,
-                                      reason="task already DONE in the scheduler",
-                                      value=value, expected=task.result,
-                                      correct=correct)
+                          receipt_status=int(decision.receipt),
+                          verdict=decision.receipt.name,
+                          status=decision.reason)
+                return decision
 
-            if attempt_num < task.attempt_num:
-                self._stale += 1
-                self._log("STALE_ATTEMPT", task_id=task_id, worker_id=worker_id,
-                          attempt_num=attempt_num,
-                          receipt_status=int(ReceiptStatus.STALE_ATTEMPT))
-                return ResultDecision(ReceiptStatus.STALE_ATTEMPT,
-                                      reason="result is from an older attempt",
-                                      value=value, expected=expected)
-            if attempt_num > task.attempt_num:
-                return self._reject("Attempt_Num is ahead of the scheduler", value=value,
-                                    expected=expected)
-            if task.worker_id is not None and task.worker_id != worker_id:
-                return self._reject("Worker_ID does not match the assigned worker",
-                                    value=value, expected=expected)
 
-            # Notify the scheduler exactly once.  Do it before publishing the
-            # ledger record while holding the lock, so a concurrent duplicate
-            # cannot slip through between the two operations.
             if self._on_completed is not None:
                 try:
                     accepted = self._on_completed(task_id, value)
                 except Exception as exc:
                     self._log("CALLBACK_ERROR", task_id=task_id, worker_id=worker_id,
-                              attempt_num=attempt_num, status=repr(exc))
+                              attempt_num=attempt_num, status=repr(exc),
+                              verdict="CALLBACK_ERROR")
                     return self._reject("completion callback failed: %r" % (exc,),
-                                        value=value, expected=expected)
+                                        value=value, expected=expected,
+                                        task_id=task_id, worker_id=worker_id,
+                                        attempt_num=attempt_num)
                 if accepted is False:
+                    dup = ResultDecision(ReceiptStatus.DUPLICATE, duplicate=True,
+                                         reason="scheduler already completed this task",
+                                         value=value, expected=expected,
+                                         correct=correct)
+
                     self._duplicate_arrivals += 1
                     self._log("DUPLICATE", task_id=task_id, worker_id=worker_id,
                               attempt_num=attempt_num,
-                              receipt_status=int(ReceiptStatus.DUPLICATE))
-                    return ResultDecision(ReceiptStatus.DUPLICATE,
-                                          reason="scheduler already completed this task",
-                                          value=value, expected=expected,
-                                          correct=correct)
+                              receipt_status=int(ReceiptStatus.DUPLICATE),
+                              verdict="DUPLICATE", status=dup.reason)
+                    return dup
 
             record = ResultRecord(
                 task_id=task_id,
@@ -252,12 +227,12 @@ class ResultManager:
             )
             self._records[task_id] = record
             self._completion_events += 1
+            decision.record = record
             self._log("ACCEPTED", task_id=task_id, worker_id=worker_id,
                       attempt_num=attempt_num, size=RESULT_PAYLOAD_SIZE,
-                      receipt_status=int(ReceiptStatus.ACCEPTED))
-            return ResultDecision(ReceiptStatus.ACCEPTED, newly_completed=True,
-                                  reason="first valid result registered", value=value,
-                                  expected=expected, correct=correct, record=record)
+                      receipt_status=int(ReceiptStatus.ACCEPTED),
+                      verdict="ACCEPTED", status=decision.reason)
+            return decision
 
     def handle_result(self, msg, addr=None) -> ReceiptStatus:
         """Member 2's result-handler callback.
@@ -267,12 +242,12 @@ class ResultManager:
         """
         try:
             return self.process(msg, addr).receipt
-        except Exception as exc:  # pragma: no cover - defensive last resort
+        except Exception as exc:
             self._log("HANDLER_ERROR", status=repr(exc))
             self._rejected += 1
             return ReceiptStatus.REJECTED
 
-    # ---------------------------------------------------------------- queries
+
     def get(self, task_id: int) -> Optional[ResultRecord]:
         with self._lock:
             return self._records.get(task_id)

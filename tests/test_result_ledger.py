@@ -75,7 +75,7 @@ def test_scheduler_notified_exactly_once_and_next_task_released():
     assert accepted.receipt == ReceiptStatus.ACCEPTED
     assert duplicate.receipt == ReceiptStatus.DUPLICATE
     assert scheduler.status()["completed"] == 1
-    assert len(sent) == 2  # initial dispatch + the next task released by mark_completed
+    assert len(sent) == 2
     assert ledger.stats()["completion_events"] == 1
 
 
@@ -106,7 +106,7 @@ def test_failed_result_is_not_registered():
 
 def test_stale_attempt_rejected_after_reassignment():
     tasks, task = one_task()
-    tasks.mark_in_progress(task.task_id, 2)  # attempts bump to 2, same task
+    tasks.mark_in_progress(task.task_id, 2)
     ledger = ResultManager(tasks)
     decision = ledger.process(result_message(task.task_id, 2, 1, task.expected))
     assert decision.receipt == ReceiptStatus.STALE_ATTEMPT
@@ -169,12 +169,12 @@ def test_logger_writes_shared_schema_and_merges(tmp_path):
     second = tmp_path / "worker_1.csv"
     merged = tmp_path / "events.csv"
 
-    with CsvEventLogger(str(first)) as log:
+    with CsvEventLogger(str(first), scenario="baseline", run_id="run-1") as log:
         log.event("RX", "TASK_RESULT", "RECEIVED", task_id=1, worker_id=1,
-                  attempt_num=1, size=37, timestamp="100.1")
+                  attempt_num=1, size=37, timestamp="100.1", verdict="ACCEPTED")
     with CsvEventLogger(str(second), endpoint="worker_1") as log:
         log.event("TX", "TASK_RESULT", "SENT", task_id=1, worker_id=1,
-                  attempt_num=1, size=37, timestamp="100.0")
+                  attempt_num=1, size=37, timestamp="100.0", scenario="baseline", run_id="run-1")
 
     count = merge_event_logs([str(first), str(second)], str(merged))
     assert count == 2
@@ -184,6 +184,9 @@ def test_logger_writes_shared_schema_and_merges(tmp_path):
     assert [r["direction"] for r in rows] == ["TX", "RX"]
     assert rows[0]["endpoint"] == "worker_1"
     assert rows[1]["msg_type"] == "TASK_RESULT"
+    assert rows[1]["scenario"] == "baseline"
+    assert rows[1]["run_id"] == "run-1"
+    assert rows[1]["verdict"] == "ACCEPTED"
 
 
 def test_unknown_task_does_not_create_completion():

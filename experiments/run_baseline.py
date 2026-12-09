@@ -13,18 +13,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from common.logger import CsvEventLogger, merge_event_logs  # noqa: E402
-from protocol.header import ReceiptStatus  # noqa: E402
-from server.result_manager import ResultManager  # noqa: E402
-from server.scheduler import Scheduler, protocol_encoder  # noqa: E402
-from server.server import RJDAPServer  # noqa: E402
-from server.task_manager import TaskManager, generate_workload  # noqa: E402
+from common.logger import CsvEventLogger, merge_event_logs
+from protocol.header import ReceiptStatus
+from server.result_manager import ResultManager
+from server.scheduler import Scheduler, protocol_encoder
+from server.server import RJDAPServer
+from server.task_manager import TaskManager, generate_workload
 
 DEFAULT_OUT = "results/phase1/baseline"
 
 
 def parse_args(argv=None):
-    p = argparse.ArgumentParser(description="Run the FleetPulse-RJDAP Phase 1 baseline")
+    p = argparse.ArgumentParser(description="Run the FleetPulse-RJDAP Phase 1/2 baseline")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=0,
                    help="coordinator port; 0 lets the OS choose a free port")
@@ -36,6 +36,10 @@ def parse_args(argv=None):
     p.add_argument("--out", default=DEFAULT_OUT)
     p.add_argument("--python", default=sys.executable,
                    help="interpreter used for worker subprocesses")
+    p.add_argument("--scenario", default="baseline",
+                   help="scenario label for logs/metrics (baseline|worker_crash|loss_10|ack_delay_150ms)")
+    p.add_argument("--run-id", default="",
+                   help="run identifier for logs/metrics; defaults to UTC timestamp")
     p.add_argument("--keep-running", action="store_true",
                    help="do not stop workers on success (debug only)")
     return p.parse_args(argv)
@@ -98,6 +102,7 @@ def terminate_workers(run_log: RunLog, workers, keep_running: bool = False) -> l
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(args.out)
     if not out.is_absolute():
         out = REPO_ROOT / out
@@ -110,24 +115,25 @@ def main(argv=None) -> int:
 
     started_at = time.monotonic()
     started_iso = datetime.now(timezone.utc).isoformat()
-    run_log("FleetPulse-RJDAP Phase 1 baseline")
+    run_log("FleetPulse-RJDAP Phase 2 baseline runner")
     run_log("repo=%s" % REPO_ROOT)
-    run_log("config workers=%d tasks=%d seed=%d timeout=%.1fs out=%s"
-            % (args.workers, args.tasks, args.seed, args.timeout, out))
+    run_log("config scenario=%s run_id=%s workers=%d tasks=%d seed=%d timeout=%.1fs out=%s"
+            % (args.scenario, run_id, args.workers, args.tasks, args.seed, args.timeout, out))
 
-    event_logger = CsvEventLogger(str(server_log_path), endpoint="server")
+    event_logger = CsvEventLogger(str(server_log_path), endpoint="server",
+                                  scenario=args.scenario, run_id=run_id)
     tasks = TaskManager(generate_workload(args.tasks, args.seed))
     server = RJDAPServer(args.host, args.port, event_logger=event_logger,
                          recv_timeout=0.05)
-    # WorkerRegistry defines __len__, so an empty registry is falsy and the
-    # server would silently construct its own.  Always use server.registry.
+
+
     server.registry.max_workers = max(16, args.workers)
     registry = server.registry
 
     scheduler = Scheduler(tasks, send=server.send_to_worker,
                           encode=protocol_encoder())
     ledger = ResultManager(tasks, on_completed=scheduler.mark_completed,
-                           logger=event_logger)
+                           logger=event_logger, scenario=args.scenario, run_id=run_id)
     server.set_result_handler(ledger.handle_result)
 
     joined = []
@@ -187,7 +193,7 @@ def main(argv=None) -> int:
                 next_report = now + 2.0
             time.sleep(0.05)
 
-    except Exception as exc:  # keep evidence even when setup fails
+    except Exception as exc:
         failure = "runner error: %r" % (exc,)
         run_log(failure)
     finally:
@@ -278,10 +284,29 @@ def main(argv=None) -> int:
     }
 
     passed = failure is None and all(c["ok"] for c in checks.values())
+    metrics = {
+        "scenario": args.scenario,
+        "run_id": run_id,
+        "total_completion_time": round(duration, 6),
+        "reassigned_task_count": int(scheduler_status.get("reassigned_task_count", 0) or 0),
+        "duplicate_results_dropped": int(ledger_stats.get("duplicate_results_dropped", 0)),
+        "worker_idle_time_ms": 0,
+        "worker_idle_time_ms_note": "not measured by baseline runner; requires M2/M4 per-worker busy/idle timestamps",
+        "total_tasks": args.tasks,
+        "workers": args.workers,
+        "result": "PASS" if passed else "FAIL",
+    }
+    metrics_path = out / "metrics.csv"
+    with open(metrics_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(metrics.keys()))
+        w.writeheader()
+        w.writerow(metrics)
+
     summary = {
         "protocol": "FleetPulse-RJDAP",
-        "phase": 1,
-        "scenario": "clean baseline (LAN / loopback)",
+        "phase": 2,
+        "scenario": args.scenario,
+        "run_id": run_id,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "started_at": started_iso,
         "result": "PASS" if passed else "FAIL",
@@ -300,11 +325,13 @@ def main(argv=None) -> int:
         "server_stats": server.stats,
         "registered_workers": registry.snapshot(),
         "worker_processes": outcome,
+        "metrics": metrics,
         "artifacts": {
             "run_log": str((out / "run.log").relative_to(REPO_ROOT)),
             "events_csv": str(merged_path.relative_to(REPO_ROOT)),
             "events_server_csv": str(server_log_path.relative_to(REPO_ROOT)),
             "summary_json": str((out / "summary.json").relative_to(REPO_ROOT)),
+            "metrics_csv": str(metrics_path.relative_to(REPO_ROOT)),
         },
     }
 
@@ -319,6 +346,7 @@ def main(argv=None) -> int:
     run_log("")
     run_log("RESULT: %s in %.3fs" % (summary["result"], duration))
     run_log("evidence: %s" % summary_path)
+    run_log("metrics: %s" % metrics_path)
     run_log("merged events: %d rows -> %s" % (merged_rows, merged_path))
     run_log.close()
     return 0 if passed else 1

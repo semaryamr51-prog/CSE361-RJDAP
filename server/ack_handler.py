@@ -4,7 +4,7 @@ from __future__ import annotations
 from protocol.header import MsgType, ReceiptStatus
 from protocol.messages import encode_message, pack_ack
 
-ACK_PAYLOAD_SIZE = 5  # struct.calcsize("!IB")
+ACK_PAYLOAD_SIZE = 5
 
 
 def build_ack_packet(task_id: int, worker_id: int, attempt_num: int,
