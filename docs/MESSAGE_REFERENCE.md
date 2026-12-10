@@ -44,3 +44,5 @@ op 2 HASH_SCAN: count n in arg1..arg2 with first 4 bytes of SHA-256(str(n)) (big
 - Missing fragment => partial message is dropped after 2 s; your normal retry resends the whole message.
 - Call `reasm.expire()` now and then (add() does it automatically).
 - Decode a capture: `python3 -m tools.packet_decoder --pcap capture.pcapng --port 9000`
+- Only variable-length types (ERROR) can be fragmented. Fixed-layout types (JOIN, JOIN_ACK, HEARTBEAT,
+  TASK_DISPATCH, TASK_RESULT, ACK_RESULT) fit in one datagram; a fragmented one is rejected.

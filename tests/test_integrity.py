@@ -8,6 +8,13 @@ from protocol.header import (BadChecksum, BadField, HEADER_SIZE, MsgType, Protoc
 from protocol.messages import decode_message
 
 
+# these tests use oversized TASK_DISPATCH / TASK_RESULT blobs as generic carriers, so they opt in
+# to free-form payloads explicitly (the strict default rejects them - see test_review_fixes.py)
+def R(**kw):
+    return Reassembler(raw_types=(MsgType.TASK_DISPATCH, MsgType.TASK_RESULT), **kw)
+
+
+
 def make():
     data = bytes(range(256)) * 5                    # 1280 bytes -> 3 fragments
     return data, fragment_message(MsgType.TASK_DISPATCH, data, task_id=3, worker_id=1,
@@ -27,7 +34,7 @@ class Integrity(unittest.TestCase):
     def test_corrupted_fragment_rejected_and_message_recovers_on_retry(self):
         data, pk = make()
         bad = bytearray(pk[1]); bad[-1] ^= 0xFF
-        r = Reassembler()
+        r = R()
         r.add(pk[0])
         with self.assertRaises(BadChecksum):
             r.add(bytes(bad))
@@ -46,23 +53,23 @@ class Integrity(unittest.TestCase):
         _, pk = make()
         p = bytearray(pk[0]); p[2] = 2
         with self.assertRaises(UnsupportedVersion):
-            Reassembler().add(bytes(p))
+            R().add(bytes(p))
 
     def test_invalid_fragment_metadata(self):
         _, pk = make()
         p = bytearray(pk[0]); p[12], p[13] = 5, 3      # index 5 of 3
         with self.assertRaises(BadField):
-            Reassembler().add(bytes(p))
+            R().add(bytes(p))
 
     def test_truncated_fragment(self):
         _, pk = make()
         with self.assertRaises(ProtocolError):
-            Reassembler().add(pk[0][:-5])
+            R().add(pk[0][:-5])
 
     def test_fuzz_reassembler_never_crashes(self):
         rng = random.Random(42)
         _, pk = make()
-        r = Reassembler()
+        r = R()
         for _ in range(3000):
             p = bytearray(rng.choice(pk))
             for _ in range(rng.randrange(1, 4)):

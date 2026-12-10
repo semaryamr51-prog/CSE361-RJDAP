@@ -28,7 +28,15 @@ A completed message is released to the upper layer exactly once and its identity
     PARTIAL --no completion within 2 s--> DISCARDED (counted as expired)
     PARTIAL --buffer limit reached, oldest first--> DISCARDED (counted as evicted)
 
-Memory is bounded: at most 64 partial messages and 256 KiB of buffered fragment bytes.
+Memory is strictly bounded: at most 64 partial messages and 256 KiB of buffered fragment bytes. If a
+fragment cannot fit the byte budget even after discarding all other partial messages, that message is
+rejected, so the configured limit is never exceeded.
+
+Payload validation: message types with a fixed binary layout (JOIN, JOIN_ACK, HEARTBEAT, TASK_DISPATCH,
+TASK_RESULT, ACK_RESULT) are at most 25 bytes and are never fragmented. A fragmented fixed-layout message
+is rejected at its first fragment. A reassembled message is always parsed and rejected if malformed.
+Only message types explicitly listed in the receiver's raw-payload allow-list may carry free-form oversized
+payloads (empty by default in v1).
 
 ## 5.z Integrity
 Payload_Checksum is the CRC32 of that datagram's payload bytes (each fragment has its own).

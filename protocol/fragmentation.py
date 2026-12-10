@@ -1,6 +1,4 @@
-"""
-FleetPulse-RJDAP v1 
-"""
+
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, field, replace
@@ -8,7 +6,7 @@ from typing import Dict, List, Optional
 
 from .header import (BadField, BadLength, Header, MAX_BODY, MsgType, ProtocolError,
                      compute_checksum)
-from .messages import Message, _parse_payload, decode_message, encode_message
+from .messages import _FMT, Message, _parse_payload, decode_message, encode_message
 
 MAX_FRAGMENTS = 255
 MAX_LOGICAL_PAYLOAD = MAX_FRAGMENTS * MAX_BODY
@@ -44,11 +42,12 @@ class _Partial:
 class Reassembler:
     def __init__(self, timeout_s: float = 2.0, max_partial: int = 64,
                  max_buffered_bytes: int = 256 * 1024, completed_memory: int = 256,
-                 clock=time.monotonic):
+                 raw_types=(), clock=time.monotonic):
         self.timeout_s = timeout_s
         self.max_partial = max_partial
         self.max_buffered_bytes = max_buffered_bytes
         self.completed_memory = completed_memory
+        self.raw_types = frozenset(int(t) for t in raw_types)   # types allowed free-form payloads
         self._clock = clock
         self._partial: "OrderedDict[tuple, _Partial]" = OrderedDict()
         self._completed: "OrderedDict[tuple, None]" = OrderedDict()
@@ -87,6 +86,10 @@ class Reassembler:
         if h.frag_count == 1:
             return msg                                    # not fragmented: pass through
 
+        if h.msg_type in _FMT and h.msg_type not in self.raw_types:
+            self.stats["rejected"] += 1                   # fixed-layout types are never fragmented
+            raise BadField(f"{MsgType(h.msg_type).name} has a fixed layout and cannot be fragmented")
+
         key = (source, h.worker_id, h.msg_type, h.task_id, h.attempt_num, h.msg_seq)
         if key in self._completed:                        # late network duplicate
             self.stats["duplicate_fragments"] += 1
@@ -115,6 +118,12 @@ class Reassembler:
             self._drop(oldest)
             self.stats["evicted"] += 1
 
+        if self._bytes + len(msg.payload) > self.max_buffered_bytes:
+            # even alone, this message does not fit the budget: reject it, never exceed the limit
+            self._drop(key)
+            self.stats["rejected"] += 1
+            raise BadLength(f"fragment would exceed max_buffered_bytes={self.max_buffered_bytes}")
+
         p.parts[h.frag_index] = msg.payload
         p.size += len(msg.payload)
         self._bytes += len(msg.payload)
@@ -132,10 +141,15 @@ class Reassembler:
         while len(self._completed) > self.completed_memory:
             self._completed.popitem(last=False)
         self.stats["completed"] += 1
-        try:
-            fields = _parse_payload(MsgType(header.msg_type), total)
-        except ProtocolError:
-            fields = {}          # large/custom payloads: the caller interprets the bytes
+        if header.msg_type in self.raw_types:
+            fields = {}          # explicitly allowed free-form payload: the caller interprets bytes
+        else:
+            try:
+                fields = _parse_payload(MsgType(header.msg_type), total)
+            except ProtocolError:
+                self.stats["completed"] -= 1
+                self.stats["rejected"] += 1       # malformed structured message: never delivered
+                raise
         return Message(header=header, payload=total, fields=fields)
 
     # ------------------------------------------------------------ internal
