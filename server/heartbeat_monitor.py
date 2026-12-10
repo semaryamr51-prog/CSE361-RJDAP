@@ -1,21 +1,3 @@
-"""Worker liveness for the server (Member 2, Phase 2).
-
-Timing (agreed values, also sent to workers in JOIN_ACK):
-    heartbeat interval   500 ms
-    SUSPECT after        3 missed intervals  = 1.5 s of silence
-    OFFLINE after        6 missed intervals  = 3.0 s of silence
-
-Any valid packet from a worker counts as proof of life, not only HEARTBEAT.
-With 10% loss the chance of 6 heartbeats in a row being lost is 0.1^6 = 1e-6,
-so ordinary loss gives at most a short SUSPECT, never a false OFFLINE.
-The 150 ms delay test only delays server -> worker traffic, heartbeats travel
-worker -> server, so it does not affect liveness at all.
-
-The monitor runs in its own thread so a slow check never blocks the UDP
-receive loop, and offline listeners (Member 4) are called from that thread,
-outside every lock.
-"""
-
 import csv
 import logging
 import os
@@ -35,7 +17,6 @@ DEFAULT_OFFLINE_MISSES = 6
 
 
 class TransitionLog:
-    """CSV of every worker state change, one row per transition."""
 
     FIELDS = ["timestamp", "mono", "worker_id", "old_status", "new_status", "reason",
               "silent_ms", "last_uptime_ms", "heartbeats", "peer"]
@@ -44,7 +25,7 @@ class TransitionLog:
         self._lock = threading.Lock()
         self._fh = None
         self._writer = None
-        self.rows = []  # kept in memory too, handy for tests and summaries
+        self.rows = []  #kept in memory,used for tests and summaries
         if path:
             folder = os.path.dirname(os.path.abspath(path))
             os.makedirs(folder, exist_ok=True)
@@ -95,26 +76,18 @@ class HeartbeatMonitor:
 
         registry.add_transition_listener(self._on_transition)
 
-    # ---- hooks ----
 
     def add_offline_listener(self, fn):
-        """Member 4. fn(worker_id), called exactly once per OFFLINE transition."""
         self._offline_listeners.append(fn)
 
     def attach(self, server):
-        """Route HEARTBEAT packets here and stop together with the server."""
         server.set_handler(MsgType.HEARTBEAT, self.on_heartbeat)
         server.add_stop_listener(self.stop)
         if self.event_logger is None:
             self.event_logger = server.event_logger
         return self
 
-    # ---- heartbeat input (called from the server receive loop) ----
-
     def on_heartbeat(self, msg, addr):
-        """The server already decoded/validated the packet (version, CRC, size)
-        and checked the sender is this registered, non-offline worker, and it
-        already refreshed last_heard. Here we check the HEARTBEAT itself."""
         h = msg.header
         if h.task_id != 0 or h.attempt_num != 0 or h.frag_count != 1:
             self.stats["bad_fields"] += 1
@@ -135,11 +108,8 @@ class HeartbeatMonitor:
         elif verdict == HB_UNKNOWN:
             self._event(h.worker_id, addr, "HEARTBEAT_UNKNOWN_WORKER")
 
-    # ---- periodic check ----
 
     def check(self, now=None):
-        """One pass over all workers. Returns the worker ids that went OFFLINE in
-        this pass. Safe to call from tests with a fake 'now'."""
         now = self.clock() if now is None else now
         went_offline = []
         for wid, status, heard in self.registry.liveness_view():
@@ -186,7 +156,7 @@ class HeartbeatMonitor:
             except Exception:
                 log.exception("liveness check failed")
 
-    # ---- logging ----
+    #logging
 
     def _on_transition(self, wid, old, new, reason):
         info = self.registry.get(wid)
