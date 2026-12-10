@@ -1,14 +1,3 @@
-"""Member 2 evidence: Worker 1 is hard-killed while executing a task, the
-server marks it OFFLINE on its own, sends exactly one worker_offline event,
-and keeps receiving results and sending ACKs for Workers 2-4.
-
-Task reassignment is Member 4's part and is NOT done here; the demo only
-hands small tasks straight to the surviving workers to prove the server keeps
-talking to them.
-
-python experiments/demo_worker_crash_liveness.py --run-id 1
-"""
-
 import argparse
 import csv
 import json
@@ -82,7 +71,7 @@ def main(argv=None):
     monitor.add_offline_listener(lambda wid: offline_events.append((wid, time.monotonic())))
 
     lock = threading.Lock()
-    results = []            # (mono, worker_id, task_id)
+    results = []            #mono, worker_id, task_id
     accepted = set()
 
     def on_result(msg, addr):
@@ -140,7 +129,6 @@ def main(argv=None):
         before_kill = {s["worker_id"]: s["status"] for s in server.registry.snapshot()}
         say("states before kill: %s" % before_kill)
 
-        # a long HASH_SCAN keeps worker 1 busy for many seconds
         ok, long_task = dispatch(1, OP_HASH_SCAN, 0, 50_000_000, 1 << 20, task_id=1)
         say("dispatched long HASH_SCAN task %d to worker 1 (sent=%s)" % (long_task, ok))
         time.sleep(1.0)
@@ -148,12 +136,11 @@ def main(argv=None):
         say("worker 1 still executing task %d: %s" % (long_task, busy))
 
         proc1 = procs[1][0]
-        proc1.kill()   # SIGKILL on Linux/macOS, TerminateProcess on Windows
+        proc1.kill()   
         kill_mono = time.monotonic()
         proc1.wait(timeout=5)
         say("HARD KILL worker 1 pid=%d exit=%s" % (proc1.pid, proc1.returncode))
 
-        # keep the survivors busy with small tasks the whole time
         survivors = [2, 3, 4]
         i = 0
         end_by = kill_mono + monitor.offline_after + 5 + args.after
@@ -170,7 +157,7 @@ def main(argv=None):
                 end_by = time.monotonic() + args.after
         if offline_seen_at is None:
             failure = "worker 1 never went OFFLINE"
-        time.sleep(0.5)  # last ACKs
+        time.sleep(0.5)  
     except Exception as exc:
         failure = "runner error: %r" % (exc,)
         say(failure)
@@ -212,8 +199,7 @@ def main(argv=None):
             t == 1 for _, _, t in results),
         "worker1_offline": snap.get(1, {}).get("status") == OFFLINE,
         "exactly_one_offline_notification": [w for w, _ in offline_events] == [1],
-        # silence is counted from the last packet, which can be up to one
-        # heartbeat interval before the kill
+        
         "detection_within_bounds": detect_ms is not None
         and (monitor.offline_after * 1000 - args.heartbeat_ms - 50) <= detect_ms
         <= monitor.offline_after * 1000 + args.heartbeat_ms,
