@@ -1,12 +1,3 @@
-"""Member 3's WorkerClient plus a heartbeat thread.
-
-Only used by the liveness demo until Member 3's own heartbeat sending is
-merged into client/worker.py. Heartbeats go out from their own thread, so
-they keep flowing while the worker is busy executing a long task.
-
-python -m experiments.heartbeat_worker --worker-id 1 --server-port 9000
-"""
-
 import argparse
 import logging
 import threading
@@ -25,7 +16,7 @@ class HeartbeatWorker(WorkerClient):
         self._hb_stop = threading.Event()
 
     def _send(self, msg_type, payload, **header_fields):
-        with self._send_lock:   # main thread and heartbeat thread share the socket
+        with self._send_lock:   
             super()._send(msg_type, payload, **header_fields)
 
     def _heartbeat_loop(self):
