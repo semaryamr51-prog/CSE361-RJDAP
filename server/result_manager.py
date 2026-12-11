@@ -18,7 +18,6 @@ RESULT_PAYLOAD_SIZE = struct.calcsize(RESULT_PAYLOAD_FMT)  # 13 bytes
 
 @dataclass
 class ResultRecord:
-    """The first accepted result for one Task_ID."""
 
     task_id: int
     worker_id: int
