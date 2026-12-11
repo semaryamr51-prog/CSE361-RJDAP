@@ -1,7 +1,7 @@
 {
   "scenario": "worker crash: liveness detection (Member 2)",
   "run_id": "3",
-  "generated_at": "2026-12-06T19:19:04.285900+00:00",
+  "generated_at": "2026-12-11T16:57:00.252683+00:00",
   "result": "PASS",
   "config": {
     "heartbeat_ms": 500,
@@ -9,7 +9,7 @@
     "offline_after_s": 3.0,
     "warmup_s": 5.0
   },
-  "detection_latency_ms": 2971.8,
+  "detection_latency_ms": 2972.9,
   "results_after_offline": 30,
   "acks_after_offline_per_worker": {
     "2": 10,
@@ -29,74 +29,90 @@
     {
       "worker_id": 1,
       "ip": "127.0.0.1",
-      "port": 51527,
-      "src_port": 51527,
+      "port": 35891,
+      "src_port": 35891,
       "status": "OFFLINE",
       "health": 0,
-      "registered_at": 1796584731.6624904,
-      "last_seen": 1796584737.6824932,
+      "registered_at": 1797008207.612499,
+      "last_seen": 1797008213.6291974,
       "join_count": 1,
       "packets_in": 12,
       "packets_out": 2,
       "heartbeats": 12,
-      "last_uptime_ms": 6020,
+      "last_uptime_ms": 6016,
+      "last_heartbeat": 1797008213.6291943,
       "tasks_completed": 0,
-      "offline_reason": "timeout:silent_3002ms"
+      "offline_reason": "timeout:silent_3016ms"
     },
     {
       "worker_id": 2,
       "ip": "127.0.0.1",
-      "port": 58216,
-      "src_port": 58216,
+      "port": 52092,
+      "src_port": 52092,
       "status": "ACTIVE",
       "health": 0,
-      "registered_at": 1796584731.6505098,
-      "last_seen": 1796584744.1612723,
+      "registered_at": 1797008207.631131,
+      "last_seen": 1797008220.1421351,
       "join_count": 1,
       "packets_in": 45,
       "packets_out": 41,
       "heartbeats": 25,
-      "last_uptime_ms": 12515,
+      "last_uptime_ms": 12511,
+      "last_heartbeat": 1797008220.142133,
       "tasks_completed": 20,
       "offline_reason": ""
     },
     {
       "worker_id": 3,
       "ip": "127.0.0.1",
-      "port": 35770,
-      "src_port": 35770,
+      "port": 51176,
+      "src_port": 51176,
       "status": "ACTIVE",
       "health": 0,
-      "registered_at": 1796584731.6684134,
-      "last_seen": 1796584744.1798635,
+      "registered_at": 1797008207.5890172,
+      "last_seen": 1797008220.1016002,
       "join_count": 1,
       "packets_in": 45,
       "packets_out": 41,
       "heartbeats": 25,
-      "last_uptime_ms": 12511,
+      "last_uptime_ms": 12512,
+      "last_heartbeat": 1797008220.1015978,
       "tasks_completed": 20,
       "offline_reason": ""
     },
     {
       "worker_id": 4,
       "ip": "127.0.0.1",
-      "port": 60674,
-      "src_port": 60674,
+      "port": 38244,
+      "src_port": 38244,
       "status": "ACTIVE",
       "health": 0,
-      "registered_at": 1796584731.6532784,
-      "last_seen": 1796584744.1619618,
+      "registered_at": 1797008207.6344552,
+      "last_seen": 1797008220.14629,
       "join_count": 1,
       "packets_in": 45,
       "packets_out": 41,
       "heartbeats": 25,
-      "last_uptime_ms": 12508,
+      "last_uptime_ms": 12511,
+      "last_heartbeat": 1797008220.1462858,
       "tasks_completed": 20,
       "offline_reason": ""
     }
   ],
   "transitions": [
     {
+      "worker_id": 3,
+      "old": "",
+      "new": "REGISTERED",
+      "reason": "join"
+    },
+    {
+      "worker_id": 1,
+      "old": "",
+      "new": "REGISTERED",
+      "reason": "join"
+    },
+    {
       "worker_id": 2,
       "old": "",
       "new": "REGISTERED",
@@ -109,16 +125,16 @@
       "reason": "join"
     },
     {
-      "worker_id": 1,
-      "old": "",
-      "new": "REGISTERED",
-      "reason": "join"
+      "worker_id": 3,
+      "old": "REGISTERED",
+      "new": "ACTIVE",
+      "reason": "first_packet"
     },
     {
-      "worker_id": 3,
-      "old": "",
-      "new": "REGISTERED",
-      "reason": "join"
+      "worker_id": 1,
+      "old": "REGISTERED",
+      "new": "ACTIVE",
+      "reason": "first_packet"
     },
     {
       "worker_id": 2,
@@ -128,18 +144,6 @@
     },
     {
       "worker_id": 4,
-      "old": "REGISTERED",
-      "new": "ACTIVE",
-      "reason": "first_packet"
-    },
-    {
-      "worker_id": 1,
-      "old": "REGISTERED",
-      "new": "ACTIVE",
-      "reason": "first_packet"
-    },
-    {
-      "worker_id": 3,
       "old": "REGISTERED",
       "new": "ACTIVE",
       "reason": "first_packet"
@@ -148,13 +152,13 @@
       "worker_id": 1,
       "old": "ACTIVE",
       "new": "SUSPECT",
-      "reason": "missed_heartbeats:silent_1624ms"
+      "reason": "missed_heartbeats:silent_1514ms"
     },
     {
       "worker_id": 1,
       "old": "SUSPECT",
       "new": "OFFLINE",
-      "reason": "timeout:silent_3002ms"
+      "reason": "timeout:silent_3016ms"
     }
   ],
   "checks": {

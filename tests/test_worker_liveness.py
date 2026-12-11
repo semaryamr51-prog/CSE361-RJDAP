@@ -1,8 +1,3 @@
-"""
-Member 2 Phase 2 tests: heartbeats, SUSPECT/OFFLINE detection, one offline
-notification per transition, rejoin, and survivors keep working.
-"""
-
 import os
 import socket
 import sys
@@ -13,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from protocol.header import MsgType, ReceiptStatus
-from protocol.messages import JOIN_OK, pack_heartbeat
+from protocol.messages import JOIN_OK, decode_message, encode_message, pack_heartbeat
 from server import worker_registry as wr
 from server.heartbeat_monitor import HeartbeatMonitor, TransitionLog
 from server.server import RJDAPServer
@@ -44,10 +39,6 @@ class FakeClock:
         self.t += seconds
 
 
-# ---------------------------------------------------------------------------
-# pure logic with a fake clock, no sockets
-# ---------------------------------------------------------------------------
-
 class TestMonitorLogic(unittest.TestCase):
     def setUp(self):
         self.clock = FakeClock()
@@ -69,7 +60,7 @@ class TestMonitorLogic(unittest.TestCase):
         self.assertAlmostEqual(self.mon.offline_after, 3.0)
 
     def test_steady_heartbeats_keep_everyone_active(self):
-        for _ in range(40):           # 20 s of normal operation
+        for _ in range(40):
             self.clock.advance(0.5)
             self.beat(1, 2, 3, 4)
             self.mon.check()
@@ -77,7 +68,7 @@ class TestMonitorLogic(unittest.TestCase):
         self.assertEqual(self.offline, [])
 
     def test_one_lost_heartbeat_does_not_change_state(self):
-        self.clock.advance(1.0)       # two intervals, one heartbeat lost
+        self.clock.advance(1.0)
         self.mon.check()
         self.assertEqual(self.reg.status_of(1), wr.ACTIVE)
 
@@ -88,12 +79,12 @@ class TestMonitorLogic(unittest.TestCase):
         self.beat(1)
         self.assertEqual(self.reg.status_of(1), wr.ACTIVE)
         self.assertEqual(self.offline, [])
-        self.assertEqual(self.mon.stats["recoveries"], 1)  # only worker 1 beat
+        self.assertEqual(self.mon.stats["recoveries"], 1)
 
     def test_silent_worker_goes_offline_once(self):
         for _ in range(20):
             self.clock.advance(0.25)
-            self.beat(2, 3, 4)        # worker 1 is dead
+            self.beat(2, 3, 4)
             self.mon.check()
         self.assertEqual(self.reg.status_of(1), wr.OFFLINE)
         self.assertEqual(self.offline, [1])
@@ -123,7 +114,7 @@ class TestMonitorLogic(unittest.TestCase):
     def test_packet_between_read_and_mark_wins(self):
         self.clock.advance(3.5)
         heard = self.reg.get(1).last_heard
-        self.beat(1)                  # arrives just before the monitor acts
+        self.beat(1)
         self.assertFalse(self.reg.mark_offline(1, "timeout", if_heard_at=heard))
         self.assertEqual(self.reg.status_of(1), wr.ACTIVE)
 
@@ -143,7 +134,7 @@ class TestMonitorLogic(unittest.TestCase):
         self.clock.advance(4)
         self.beat(2, 3, 4)
         self.mon.check()
-        self.assertEqual(self.offline, [1, 1])   # one per transition
+        self.assertEqual(self.offline, [1, 1])
 
     def test_listener_crash_does_not_break_monitor(self):
         self.mon.add_offline_listener(lambda wid: 1 / 0)
@@ -166,6 +157,71 @@ class TestMonitorLogic(unittest.TestCase):
             HeartbeatMonitor(self.reg, interval_ms=0)
 
 
+def heartbeat_msg(wid, uptime_ms, task_id=0, attempt_num=0):
+    return decode_message(encode_message(MsgType.HEARTBEAT, pack_heartbeat(uptime_ms, 0),
+                                         worker_id=wid, task_id=task_id,
+                                         attempt_num=attempt_num))
+
+
+class TestHeartbeatValidationOrder(unittest.TestCase):
+    def setUp(self):
+        self.clock = FakeClock()
+        self.reg = wr.WorkerRegistry()
+        self.mon = HeartbeatMonitor(self.reg, interval_ms=500, clock=self.clock)
+        self.offline = []
+        self.events = []
+        self.mon.add_offline_listener(self.offline.append)
+        self.mon.add_offline_event_listener(self.events.append)
+        self.reg.register(1, ("127.0.0.1", 5001), mono=self.clock())
+        self.addr = ("127.0.0.1", 5001)
+
+    def test_valid_heartbeat_refreshes_liveness(self):
+        self.clock.advance(1.0)
+        self.mon.on_heartbeat(heartbeat_msg(1, 1000), self.addr)
+        self.assertEqual(self.reg.get(1).last_heard, self.clock())
+        self.assertEqual(self.reg.status_of(1), wr.ACTIVE)
+
+    def test_bad_field_heartbeats_do_not_refresh(self):
+        heard = self.reg.get(1).last_heard
+        for _ in range(12):
+            self.clock.advance(0.25)
+            self.mon.on_heartbeat(heartbeat_msg(1, 1000, task_id=7), self.addr)
+            self.mon.on_heartbeat(heartbeat_msg(1, 1000, attempt_num=2), self.addr)
+            self.assertEqual(self.reg.get(1).last_heard, heard)
+            self.mon.check()
+        self.assertEqual(self.offline, [1])
+        self.assertEqual(self.mon.stats["bad_fields"], 24)
+
+    def test_stale_heartbeat_does_not_refresh(self):
+        self.mon.on_heartbeat(heartbeat_msg(1, 5000), self.addr)
+        heard = self.reg.get(1).last_heard
+        self.clock.advance(1.0)
+        self.mon.on_heartbeat(heartbeat_msg(1, 4500), self.addr)
+        self.assertEqual(self.reg.get(1).last_heard, heard)
+        self.assertEqual(self.mon.stats["stale"], 1)
+
+    def test_offline_event_carries_last_heartbeat_time(self):
+        before = time.time()
+        self.mon.on_heartbeat(heartbeat_msg(1, 1000), self.addr)
+        after = time.time()
+        self.clock.advance(3.5)
+        self.mon.check()
+        self.assertEqual(len(self.events), 1)
+        ev = self.events[0]
+        self.assertEqual(ev.worker_id, 1)
+        self.assertTrue(before <= ev.last_heartbeat <= after)
+        self.assertEqual(ev.silent_ms, 3500)
+        self.assertTrue(ev.reason.startswith("timeout"))
+        self.assertIs(self.mon.offline_events[1], ev)
+        row = [r for r in self.mon.transition_log.rows if r["new_status"] == "OFFLINE"][0]
+        self.assertNotEqual(row["last_heartbeat"], "")
+
+    def test_offline_event_without_any_heartbeat(self):
+        self.clock.advance(3.5)
+        self.mon.check()
+        self.assertIsNone(self.events[0].last_heartbeat)
+
+
 class TestHeartbeatPayload(unittest.TestCase):
     def setUp(self):
         self.reg = wr.WorkerRegistry()
@@ -174,19 +230,16 @@ class TestHeartbeatPayload(unittest.TestCase):
     def test_stale_and_restart_detection(self):
         self.assertEqual(self.reg.note_heartbeat(1, 10_000, 5), wr.HB_OK)
         self.assertEqual(self.reg.note_heartbeat(1, 10_500, 6), wr.HB_OK)
-        self.assertEqual(self.reg.note_heartbeat(1, 10_000, 5), wr.HB_STALE)   # reordered
+        self.assertEqual(self.reg.note_heartbeat(1, 10_000, 5), wr.HB_STALE)
         self.assertEqual(self.reg.get(1).last_uptime_ms, 10_500)
         self.assertEqual(self.reg.note_heartbeat(1, 200, 0), wr.HB_RESTARTED)
         self.assertEqual(self.reg.note_heartbeat(2, 1, 0), wr.HB_UNKNOWN)
         self.assertEqual(self.reg.get(1).heartbeats, 3)
 
 
-# ---------------------------------------------------------------------------
-# real UDP server + monitor thread
-# ---------------------------------------------------------------------------
-
 class LiveServerBase(unittest.TestCase):
-    INTERVAL_MS = 100   # scaled down so the tests are quick; same 3/6 ratio
+    INTERVAL_MS = 200
+    BEAT_EVERY = 0.05
 
     def setUp(self):
         self.events = []
@@ -214,7 +267,7 @@ class LiveServerBase(unittest.TestCase):
 
     def _beat_loop(self):
         start = time.monotonic()
-        while not self._stop.wait(self.INTERVAL_MS / 1000.0):
+        while not self._stop.wait(self.BEAT_EVERY):
             for wid, w in list(self.workers.items()):
                 if self.beating.get(wid):
                     try:
@@ -234,23 +287,23 @@ class LiveServerBase(unittest.TestCase):
 class TestLiveness(LiveServerBase):
     def test_heartbeats_keep_four_workers_active(self):
         self.add_workers(1, 2, 3, 4)
-        time.sleep(1.5)   # 15 intervals, well past the 0.6 s offline timeout
+        time.sleep(2.5)
         self.assertEqual(self.server.registry.available_ids(), [1, 2, 3, 4])
         self.assertEqual(self.offline, [])
-        self.assertGreater(self.server.registry.get(1).heartbeats, 5)
+        self.assertGreater(self.server.registry.get(1).heartbeats, 10)
 
     def test_killed_worker_goes_offline_and_others_keep_working(self):
         self.add_workers(1, 2, 3, 4)
         self.server.set_result_handler(lambda m, a: ReceiptStatus.ACCEPTED)
         time.sleep(0.3)
-        self.beating[1] = False        # hard kill: no more packets from worker 1
+        self.beating[1] = False
         self.workers[1].close()
         self.assertTrue(wait_until(lambda: self.offline == [1], timeout=3))
         time.sleep(0.5)
-        self.assertEqual(self.offline, [1])                      # exactly one event
+        self.assertEqual(self.offline, [1])
         self.assertEqual(self.server.registry.available_ids(), [2, 3, 4])
 
-        for wid in (2, 3, 4):                                    # survivors still served
+        for wid in (2, 3, 4):
             w = self.workers[wid]
             w.send_result(100 + wid, 1, 42)
             ack = w.recv_type(MsgType.ACK_RESULT)
@@ -288,6 +341,27 @@ class TestLiveness(LiveServerBase):
         time.sleep(0.5)
         self.assertEqual(self.server.registry.status_of(1), wr.ACTIVE)
 
+    def test_repeated_bad_heartbeats_still_go_offline_on_time(self):
+        self.add_workers(1, 2)
+        self.beating[1] = False
+        t0 = time.monotonic()
+        stop = threading.Event()
+
+        def spam():
+            while not stop.wait(self.INTERVAL_MS / 2000.0):
+                self.workers[1].send(MsgType.HEARTBEAT, pack_heartbeat(5, 0), task_id=9)
+
+        t = threading.Thread(target=spam, daemon=True)
+        t.start()
+        try:
+            self.assertTrue(wait_until(lambda: self.offline == [1], timeout=5))
+        finally:
+            stop.set()
+            t.join(timeout=1)
+        took = time.monotonic() - t0
+        self.assertLess(took, self.monitor.offline_after + 1.0)
+        self.assertGreater(self.monitor.stats["bad_fields"], 3)
+
     def test_heartbeat_with_task_fields_is_flagged(self):
         self.add_workers(1)
         self.workers[1].send(MsgType.HEARTBEAT, pack_heartbeat(5, 0), task_id=7)
@@ -305,7 +379,7 @@ class TestLiveness(LiveServerBase):
 
     def test_malformed_heartbeat_does_not_crash(self):
         self.add_workers(1)
-        self.workers[1].send(MsgType.HEARTBEAT, b"\x00\x01")   # wrong size
+        self.workers[1].send(MsgType.HEARTBEAT, b"\x00\x01")
         self.workers[1].send_raw(b"\x00" * 3)
         self.assertTrue(wait_until(lambda: self.server.stats["malformed"] >= 2))
         time.sleep(0.3)

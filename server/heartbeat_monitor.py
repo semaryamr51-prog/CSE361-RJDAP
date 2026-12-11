@@ -3,6 +3,8 @@ import logging
 import os
 import threading
 import time
+from dataclasses import dataclass
+from typing import Optional
 
 from protocol.header import MsgType
 from server.worker_registry import (
@@ -16,16 +18,27 @@ DEFAULT_SUSPECT_MISSES = 3
 DEFAULT_OFFLINE_MISSES = 6
 
 
+@dataclass
+class OfflineEvent:
+    worker_id: int
+    reason: str
+    detected_at: float
+    last_heartbeat: Optional[float]
+    last_seen: float
+    silent_ms: int
+    heartbeats: int
+
+
 class TransitionLog:
 
     FIELDS = ["timestamp", "mono", "worker_id", "old_status", "new_status", "reason",
-              "silent_ms", "last_uptime_ms", "heartbeats", "peer"]
+              "silent_ms", "last_heartbeat", "last_uptime_ms", "heartbeats", "peer"]
 
     def __init__(self, path=None):
         self._lock = threading.Lock()
         self._fh = None
         self._writer = None
-        self.rows = []  #kept in memory,used for tests and summaries
+        self.rows = []
         if path:
             folder = os.path.dirname(os.path.abspath(path))
             os.makedirs(folder, exist_ok=True)
@@ -69,6 +82,8 @@ class HeartbeatMonitor:
         self.event_logger = event_logger
 
         self._offline_listeners = []
+        self._offline_event_listeners = []
+        self.offline_events = {}
         self._thread = None
         self._stop = threading.Event()
         self.stats = {"heartbeats": 0, "stale": 0, "restarted": 0, "bad_fields": 0,
@@ -80,12 +95,17 @@ class HeartbeatMonitor:
     def add_offline_listener(self, fn):
         self._offline_listeners.append(fn)
 
+    def add_offline_event_listener(self, fn):
+        self._offline_event_listeners.append(fn)
+
     def attach(self, server):
         server.set_handler(MsgType.HEARTBEAT, self.on_heartbeat)
+        server.handler_refreshes_liveness(MsgType.HEARTBEAT)
         server.add_stop_listener(self.stop)
         if self.event_logger is None:
             self.event_logger = server.event_logger
         return self
+
 
     def on_heartbeat(self, msg, addr):
         h = msg.header
@@ -96,6 +116,8 @@ class HeartbeatMonitor:
             return
         verdict = self.registry.note_heartbeat(h.worker_id, msg.fields["uptime_ms"],
                                                msg.fields["tasks_completed"], mono=self.clock())
+        if verdict in (HB_OK, HB_RESTARTED):
+            self.registry.touch(h.worker_id, health=h.health, mono=self.clock())
         if verdict == HB_OK:
             self.stats["heartbeats"] += 1
         elif verdict == HB_STALE:
@@ -126,12 +148,26 @@ class HeartbeatMonitor:
 
         for wid in went_offline:
             self.stats["offline_events"] += 1
+            event = self._build_event(wid, now)
+            self.offline_events[wid] = event
             for fn in list(self._offline_listeners):
                 try:
                     fn(wid)
                 except Exception:
                     log.exception("offline listener failed for worker %d", wid)
+            for fn in list(self._offline_event_listeners):
+                try:
+                    fn(event)
+                except Exception:
+                    log.exception("offline event listener failed for worker %d", wid)
         return went_offline
+
+    def _build_event(self, wid, now):
+        info = self.registry.get(wid)
+        return OfflineEvent(
+            worker_id=wid, reason=info.offline_reason, detected_at=time.time(),
+            last_heartbeat=info.last_heartbeat_wall or None, last_seen=info.last_seen,
+            silent_ms=int((now - info.last_heard) * 1000), heartbeats=info.heartbeats)
 
     def start(self):
         if self._thread and self._thread.is_alive():
@@ -156,13 +192,13 @@ class HeartbeatMonitor:
             except Exception:
                 log.exception("liveness check failed")
 
-    #logging
 
     def _on_transition(self, wid, old, new, reason):
         info = self.registry.get(wid)
         silent_ms = ""
-        uptime = heartbeats = peer = ""
+        uptime = heartbeats = peer = last_hb = ""
         if info is not None:
+            last_hb = "%.6f" % info.last_heartbeat_wall if info.last_heartbeat_wall else ""
             silent_ms = int((self.clock() - info.last_heard) * 1000) if new in (SUSPECT, OFFLINE) else 0
             uptime, heartbeats = info.last_uptime_ms, info.heartbeats
             peer = "%s:%d" % info.addr
@@ -174,7 +210,7 @@ class HeartbeatMonitor:
         self.transition_log({
             "timestamp": "%.6f" % time.time(), "mono": "%.6f" % self.clock(),
             "worker_id": wid, "old_status": old or "", "new_status": new, "reason": reason,
-            "silent_ms": silent_ms, "last_uptime_ms": uptime, "heartbeats": heartbeats,
+            "silent_ms": silent_ms, "last_heartbeat": last_hb, "last_uptime_ms": uptime, "heartbeats": heartbeats,
             "peer": peer,
         })
         level = logging.WARNING if new in (SUSPECT, OFFLINE) else logging.INFO

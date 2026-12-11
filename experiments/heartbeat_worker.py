@@ -16,7 +16,7 @@ class HeartbeatWorker(WorkerClient):
         self._hb_stop = threading.Event()
 
     def _send(self, msg_type, payload, **header_fields):
-        with self._send_lock:   
+        with self._send_lock:
             super()._send(msg_type, payload, **header_fields)
 
     def _heartbeat_loop(self):

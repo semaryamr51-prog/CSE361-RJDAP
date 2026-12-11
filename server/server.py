@@ -1,4 +1,3 @@
-
 import argparse
 import csv
 import logging
@@ -19,7 +18,7 @@ from server.worker_registry import (
 
 log = logging.getLogger("rjdap.server")
 
-RECV_BUFFER = 2048  
+RECV_BUFFER = 2048
 
 JOIN_WIRE_STATUS = {ACCEPTED: JOIN_OK, REJOINED: JOIN_OK, ALREADY_REGISTERED: JOIN_ALREADY}
 
@@ -91,6 +90,7 @@ class RJDAPServer:
         self._join_listeners = []
         self._tick_listeners = []
         self._stop_listeners = []
+        self._self_touch_types = set()
 
         self.stats = {"rx": 0, "tx": 0, "malformed": 0, "dropped": 0, "handler_errors": 0}
 
@@ -99,13 +99,16 @@ class RJDAPServer:
         self._result_handler = fn
 
     def set_handler(self, msg_type, fn):
-     self._handlers[int(msg_type)] = fn
+        self._handlers[int(msg_type)] = fn
 
     def add_join_listener(self, fn):
-     self._join_listeners.append(fn)
+        self._join_listeners.append(fn)
 
     def add_tick_listener(self, fn):
         self._tick_listeners.append(fn)
+
+    def handler_refreshes_liveness(self, msg_type):
+        self._self_touch_types.add(int(msg_type))
 
     def add_stop_listener(self, fn):
         self._stop_listeners.append(fn)
@@ -121,7 +124,7 @@ class RJDAPServer:
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self._sock.bind((self.host, self.port))
         self._sock.settimeout(self.recv_timeout)
-        self.port = self._sock.getsockname()[1]  
+        self.port = self._sock.getsockname()[1]
         log.info("FleetPulse-RJDAP server listening on %s:%d", self.host, self.port)
         return self.port
 
@@ -178,7 +181,7 @@ class RJDAPServer:
             return False
         return self._sendto(packet, info.addr, worker_id)
 
-    send_packet = send_to_worker  
+    send_packet = send_to_worker
 
     def _sendto(self, packet, addr, worker_id=None):
         if self._delay_q is not None:
@@ -270,7 +273,8 @@ class RJDAPServer:
             self._log_in(msg, addr, len(data), verdict)
             return
 
-        self.registry.touch(h.worker_id, health=h.health)
+        if h.msg_type not in self._self_touch_types:
+            self.registry.touch(h.worker_id, health=h.health)
 
         if h.msg_type == MsgType.TASK_RESULT:
             self._log_in(msg, addr, len(data), "RECEIVED")
@@ -333,7 +337,6 @@ class RJDAPServer:
             return
         self._sendto(packet, addr, h.worker_id)
 
-    #logging helpers
 
     def _log(self, **rec):
         rec.setdefault("timestamp", "%.6f" % time.time())

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+
 set -euo pipefail
 
 ACTION="${1:-}"
@@ -29,7 +30,8 @@ case "$ACTION" in
     tc qdisc show dev "$IFACE"
     ;;
   *)
-    echo "usage: $0 apply|show|remove [iface] [server_port] [delay]" >&2
+    echo "usage: sudo $0 apply|show|remove [iface] [server_port] [delay]" >&2
+    echo "defaults: iface=lo server_port=9000 delay=150ms" >&2
     exit 2
     ;;
 esac

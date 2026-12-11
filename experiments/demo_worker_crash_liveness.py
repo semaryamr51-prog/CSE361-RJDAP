@@ -13,17 +13,17 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from protocol.header import MsgType, ReceiptStatus  # noqa: E402
-from protocol.messages import (  # noqa: E402
+from protocol.header import MsgType, ReceiptStatus
+from protocol.messages import (
     OP_HASH_SCAN, OP_SUM_RANGE, encode_message, pack_dispatch,
 )
-from server.heartbeat_monitor import HeartbeatMonitor, TransitionLog  # noqa: E402
-from server.server import CsvEventLog, RJDAPServer  # noqa: E402
-from server.worker_registry import ACTIVE, OFFLINE, SUSPECT  # noqa: E402
+from server.heartbeat_monitor import HeartbeatMonitor, TransitionLog
+from server.server import CsvEventLog, RJDAPServer
+from server.worker_registry import ACTIVE, OFFLINE, SUSPECT
 
 
 def parse_args(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description="worker crash liveness demo")
     p.add_argument("--run-id", default="1")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=0)
@@ -71,7 +71,7 @@ def main(argv=None):
     monitor.add_offline_listener(lambda wid: offline_events.append((wid, time.monotonic())))
 
     lock = threading.Lock()
-    results = []            #mono, worker_id, task_id
+    results = []
     accepted = set()
 
     def on_result(msg, addr):
@@ -136,7 +136,7 @@ def main(argv=None):
         say("worker 1 still executing task %d: %s" % (long_task, busy))
 
         proc1 = procs[1][0]
-        proc1.kill()   
+        proc1.kill()
         kill_mono = time.monotonic()
         proc1.wait(timeout=5)
         say("HARD KILL worker 1 pid=%d exit=%s" % (proc1.pid, proc1.returncode))
@@ -157,7 +157,7 @@ def main(argv=None):
                 end_by = time.monotonic() + args.after
         if offline_seen_at is None:
             failure = "worker 1 never went OFFLINE"
-        time.sleep(0.5)  
+        time.sleep(0.5)
     except Exception as exc:
         failure = "runner error: %r" % (exc,)
         say(failure)
@@ -199,7 +199,6 @@ def main(argv=None):
             t == 1 for _, _, t in results),
         "worker1_offline": snap.get(1, {}).get("status") == OFFLINE,
         "exactly_one_offline_notification": [w for w, _ in offline_events] == [1],
-        
         "detection_within_bounds": detect_ms is not None
         and (monitor.offline_after * 1000 - args.heartbeat_ms - 50) <= detect_ms
         <= monitor.offline_after * 1000 + args.heartbeat_ms,
