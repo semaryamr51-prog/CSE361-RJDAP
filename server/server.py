@@ -19,9 +19,8 @@ from server.worker_registry import (
 
 log = logging.getLogger("rjdap.server")
 
-RECV_BUFFER = 2048  # bigger than 512so oversize datagrams are seen and rejected
+RECV_BUFFER = 2048  
 
-# mem. 1's codes
 JOIN_WIRE_STATUS = {ACCEPTED: JOIN_OK, REJOINED: JOIN_OK, ALREADY_REGISTERED: JOIN_ALREADY}
 
 
@@ -73,13 +72,10 @@ class RJDAPServer:
                  outbound_delay_ms=0):
         self.host = host
         self.port = port
-        # `registry or ...` would be wrong: an empty registry has len 0 and is falsy
         self.registry = registry if registry is not None else WorkerRegistry()
         self.event_logger = event_logger or CsvEventLog()
         self.recv_timeout = recv_timeout
         self.heartbeat_interval_ms = heartbeat_interval_ms
-        # app level fallback for the delayed ACK test on machines without netem.
-        # the official run uses Linux netem (experiments/netem_server_delay.sh).
         self.outbound_delay = max(0, outbound_delay_ms) / 1000.0
         self._delay_q = None
         self._delay_thread = None
@@ -98,53 +94,38 @@ class RJDAPServer:
 
         self.stats = {"rx": 0, "tx": 0, "malformed": 0, "dropped": 0, "handler_errors": 0}
 
-    # ---- hooks other members plug into ---
 
     def set_result_handler(self, fn):
-        """Member 5. fn(msg, addr) -> decision, where msg is protocol.messages.Message
-        and decision is one of:
-            None            send nothing
-            int             a ReceiptStatus value; the server builds ACK_RESULT
-            bytes           a fully encoded packet, sent as is"""
         self._result_handler = fn
 
     def set_handler(self, msg_type, fn):
-        """Generic route for other message types, e.g. HEARTBEAT in Phase 2. fn(msg, addr)."""
-        self._handlers[int(msg_type)] = fn
+     self._handlers[int(msg_type)] = fn
 
     def add_join_listener(self, fn):
-        """Member 4. fn(worker_id) is called when a worker becomes usable
-        (fresh join or rejoin), so the scheduler knows who it can dispatch to."""
-        self._join_listeners.append(fn)
+     self._join_listeners.append(fn)
 
     def add_tick_listener(self, fn):
-        """Called roughly every recv_timeout seconds, even with no traffic.
-        The Phase 2 heartbeat monitor hangs off this."""
         self._tick_listeners.append(fn)
 
     def add_stop_listener(self, fn):
-        """fn() is called when the server stops (the liveness monitor uses it)."""
         self._stop_listeners.append(fn)
 
     def next_seq(self):
-        """Server-side Msg_Seq counter, wraps at 65536. Member 4 can use it too."""
         with self._send_lock:
             self._seq = (self._seq + 1) & 0xFFFF
             return self._seq
 
-    # ---- lifecycle -----
 
     def bind(self):
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self._sock.bind((self.host, self.port))
         self._sock.settimeout(self.recv_timeout)
-        self.port = self._sock.getsockname()[1]  #real port if 0 was passed
+        self.port = self._sock.getsockname()[1]  
         log.info("FleetPulse-RJDAP server listening on %s:%d", self.host, self.port)
         return self.port
 
     def start(self):
-        """Non-blocking: bind and run the receive loop in a background thread."""
         if self._sock is None:
             self.bind()
         self._running.set()
@@ -154,7 +135,6 @@ class RJDAPServer:
         return self
 
     def serve_forever(self):
-        """Blocking version for the command line."""
         if self._sock is None:
             self.bind()
         self._running.set()
@@ -185,11 +165,8 @@ class RJDAPServer:
         if hasattr(self.event_logger, "close"):
             self.event_logger.close()
 
-    # ---- outbound ------
 
     def send_to_worker(self, worker_id, packet):
-        """The single outbound API. Returns True if the datagram was handed to
-        the OS, False if the worker is unknown/offline or the packet is invalid."""
         info = self.registry.get(worker_id)
         if info is None or info.status == OFFLINE:
             self._log_out(packet, None, "UNKNOWN_WORKER", fallback_worker=worker_id)
@@ -201,7 +178,7 @@ class RJDAPServer:
             return False
         return self._sendto(packet, info.addr, worker_id)
 
-    send_packet = send_to_worker  #in plan's handoff note
+    send_packet = send_to_worker  
 
     def _sendto(self, packet, addr, worker_id=None):
         if self._delay_q is not None:
@@ -220,7 +197,6 @@ class RJDAPServer:
                  self.outbound_delay * 1000)
 
     def _delay_loop(self):
-        # constant delay, so FIFO order is also due-time order
         while True:
             item = self._delay_q.get()
             if item is None:
@@ -246,7 +222,6 @@ class RJDAPServer:
         self._log_out(packet, addr, "SENT")
         return True
 
-    # ---- receive loop ----
     def _loop(self):
         last_tick = time.monotonic()
         while self._running.is_set():
@@ -255,7 +230,6 @@ class RJDAPServer:
             except socket.timeout:
                 data = None
             except ConnectionResetError:
-                # Windows reports ICMP port-unreachable from an earlier sendto here
                 continue
             except OSError:
                 if not self._running.is_set():
@@ -292,8 +266,6 @@ class RJDAPServer:
 
         verdict = self.registry.sender_status(h.worker_id, addr)
         if verdict != SENDER_OK:
-            # unknown id, wrong address for that id, or a worker we already declared
-            # OFFLINE (it has to send WORKER_JOIN again to come back)
             self.stats["dropped"] += 1
             self._log_in(msg, addr, len(data), verdict)
             return
@@ -361,7 +333,7 @@ class RJDAPServer:
             return
         self._sendto(packet, addr, h.worker_id)
 
-    # ---- logging helpers ----
+    #logging helpers
 
     def _log(self, **rec):
         rec.setdefault("timestamp", "%.6f" % time.time())
