@@ -56,7 +56,7 @@ class WorkerRegistry:
 
     def register(self, worker_id, addr, listen_port=0, now=None):
       
-        now = time.time() if now is None else now
+        now = time.monotonic() if now is None else now
         ip, src_port = addr[0], addr[1]
         port = listen_port or src_port
         with self._lock:
@@ -110,7 +110,7 @@ class WorkerRegistry:
         with self._lock:
             info = self._workers.get(worker_id)
             if info:
-                info.last_seen = time.time() if now is None else now
+                info.last_seen = time.monotonic() if now is None else now
                 info.packets_in += 1
                 if health is not None:
                     info.health = health

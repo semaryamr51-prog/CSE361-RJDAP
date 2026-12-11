@@ -241,3 +241,59 @@ def test_heartbeat_monitor_marks_offline_worker_and_requeues():
     assert task.worker_id != 1
     assert task.attempt_num == 2
     assert any(worker != 1 for worker, _ in sent)
+
+
+def test_failed_redispatch_is_not_counted_until_send_succeeds():
+    sends = []
+    results = [True, False, True]
+
+    def send(worker, packet):
+        sends.append((worker, packet))
+        return results[len(sends) - 1]
+
+    clock_value = [0.0]
+    scheduler = Scheduler(
+        TaskManager(generate_workload(4)),
+        send=send,
+        encode=protocol_encoder(),
+        clock=lambda: clock_value[0],
+    )
+    for worker in (1, 2, 3, 4):
+        scheduler.add_worker(worker)
+
+    assert scheduler.dispatch_next() is True
+    clock_value[0] = 2.0
+    assert scheduler.check_timeouts() == 1
+    task = scheduler.tasks.get(1)
+    assert task.attempt_num == 2
+    assert scheduler.reassignment.reassigned_task_count == 0
+    assert scheduler.reassignment.reassignment_dispatches == 0
+    assert task.reassigned is False
+
+
+def test_liveness_uses_monotonic_clock_with_controlled_clocks(monkeypatch):
+    import time
+
+    from server.worker_registry import ACCEPTED, ACTIVE, WorkerRegistry
+
+    monkeypatch.setattr(time, "time", lambda: 1_000_000.0)
+    monkeypatch.setattr(time, "monotonic", lambda: 5.0)
+
+    registry = WorkerRegistry()
+    status, _ = registry.register(1, ("127.0.0.1", 50001), listen_port=50001)
+    assert status == ACCEPTED
+    registry.set_status(1, ACTIVE)
+
+    class FakeScheduler:
+        def __init__(self):
+            self.offline = []
+            self._clock = lambda: 7.0
+
+        def worker_offline(self, worker_id, last_heartbeat=None):
+            self.offline.append((worker_id, last_heartbeat))
+            return 0
+
+    scheduler = FakeScheduler()
+    offline = check_worker_liveness(registry, scheduler, heartbeat_timeout_s=1.0)
+    assert offline == [1]
+    assert scheduler.offline == [(1, 7.0)]

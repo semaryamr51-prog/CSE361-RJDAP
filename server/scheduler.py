@@ -51,6 +51,7 @@ class Scheduler:
         self._worker_idle_since = {}
         self._worker_idle_total = Counter()
         self._retried_same_worker = 0
+        self._retry_contexts = {}
         self.start_time: Optional[float] = None
         self.end_time: Optional[float] = None
         self.finished = threading.Event()
@@ -102,12 +103,9 @@ class Scheduler:
                 task.first_dispatch_ts = now
             self.reassignment.track(task.task_id, worker, task.attempt_num, now)
             if reason:
-                different = self.reassignment.note_redispatch(
-                    task.task_id, prev_worker, worker)
-                task.reassigned = different
-                task.requeue_reason = None
-                if not different:
-                    self._retried_same_worker += 1
+                self._retry_contexts[task.task_id] = {
+                    "prev_worker": prev_worker,
+                }
             self.per_worker_dispatches[worker] += 1
             if worker in self._worker_idle_since:
                 idle_end = self._worker_idle_since.pop(worker)
@@ -122,7 +120,7 @@ class Scheduler:
             items = self._prepare_items(limit=1)
         return items[0] if items else None
 
-    def _transmit(self, item) -> None:
+    def _transmit(self, item) -> bool:
         worker, task_id, attempt, payload = item
         packet = self._encode(task_id, worker, attempt, payload) if self._encode else payload
         ok = True
@@ -131,8 +129,24 @@ class Scheduler:
             ok = result is not False
         if self._log:
             self._log("DISPATCH task=%s worker=%s attempt=%s" % (task_id, worker, attempt))
-        if not ok:
+        if ok:
+            self._record_redispatch(task_id, worker)
+        else:
             self._send_failed(task_id, worker, attempt)
+        return ok
+
+    def _record_redispatch(self, task_id: int, worker_id: int) -> None:
+        context = self._retry_contexts.pop(task_id, None)
+        if context is None:
+            return
+        different = self.reassignment.note_redispatch(
+            task_id, context["prev_worker"], worker_id)
+        task = self.tasks.get(task_id)
+        if task is not None:
+            task.reassigned = different
+            task.requeue_reason = None
+        if not different:
+            self._retried_same_worker += 1
 
     def dispatch_next(self) -> bool:
         item = self.next_dispatch()
@@ -147,6 +161,7 @@ class Scheduler:
             inf = self.reassignment.inflight.get(task_id)
             if inf is None or inf.worker_id != worker_id or inf.attempt != attempt:
                 return
+            self._retry_contexts.pop(task_id, None)
             self.reassignment.send_failures += 1
             self.reassignment.release(task_id, now)
             self._fail_or_requeue(inf, "send_failed", now)
