@@ -1,6 +1,11 @@
+import csv
+import sys
+from types import SimpleNamespace
+
 import pytest
 
-from experiments.phase2_recovery import SCENARIOS, summarize
+from experiments.phase2_recovery import SCENARIOS, run_one, summarize
+from server.reassignment import TimeoutConfig
 
 
 def test_scenario_names_are_stable():
@@ -18,3 +23,29 @@ def test_summarize_reports_min_median_max_and_variance():
     assert result["median"] == 2.0
     assert result["max"] == 3.0
     assert result["variance"] == pytest.approx(2.0 / 3.0)
+
+
+def test_run_one_exports_success_metric(tmp_path):
+    args = SimpleNamespace(
+        host="127.0.0.1",
+        workers=4,
+        tasks=4,
+        seed=361,
+        python=sys.executable,
+        timeout=30.0,
+        no_capture=True,
+        dumpcap="",
+        interface="",
+    )
+    result = run_one(
+        "scenario_A_baseline",
+        0,
+        args,
+        tmp_path,
+        TimeoutConfig(max_outstanding=1),
+        {"branch": "Phase2/member4", "sha": "test", "remote": ""},
+    )
+    run_id = result["experiment"]["run_id"]
+    with open(tmp_path / run_id / "metrics.csv", newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert rows[0]["success"] == str(int(result["result"] == "PASS"))

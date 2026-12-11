@@ -335,6 +335,7 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
         checks["duplicate_results_dropped"] = ledger_stats["duplicate_results_dropped"] > 0
 
     result = "PASS" if all(checks.values()) else "FAIL"
+    metric_row["success"] = int(result == "PASS")
     experiment = {
         "run_id": run_id,
         "scenario": scenario,
