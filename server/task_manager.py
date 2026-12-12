@@ -1,22 +1,9 @@
-"""Member 4 - Task registry and deterministic workload (Phase 1).
 
-Workload: every task asks a worker to compute the sum of the integers in
-[start, end] (inclusive). Inputs are generated from a fixed seed, so every run
-is identical and the expected answer is known in closed form.
-
-The payload is packed with Member 1's *frozen* TASK_DISPATCH layout
-(``protocol.messages.pack_dispatch``): ``"!BQQQ"`` = op, arg1, arg2, arg3.
-For ``OP_SUM_RANGE`` arg1/arg2 are the inclusive range and arg3 is unused (0).
-That makes the body 25 bytes, well under the 488-byte ceiling.
-
-The result value itself is a u64 carried inside Member 1's TASK_RESULT payload
-(``pack_result(status, value, exec_time_us)``), not a bare u64 datagram.
-"""
 import enum
 import random
 import struct
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 # Operation codes and the dispatch layout are owned by Member 1 (frozen wire
@@ -51,9 +38,16 @@ class Task:
     result_correct: Optional[bool] = None
     dispatch_count: int = 0
     done_count: int = 0  # must never exceed 1
+    # attempt_num -> Worker_ID the attempt was issued to.  Result validation uses
+    # this to distinguish an authorized late attempt from a forged/spoofed one.
+    attempt_history: Dict[int, int] = field(default_factory=dict)
 
     def encode_payload(self) -> bytes:
         return pack_dispatch(self.op_type, self.start, self.end)
+
+    def was_dispatched(self, worker_id: int, attempt_num: int) -> bool:
+        """True only if this exact (Attempt_Num, Worker_ID) pair was issued."""
+        return self.attempt_history.get(attempt_num) == worker_id
 
 
 def decode_task_payload(data: bytes):
@@ -139,6 +133,7 @@ class TaskManager:
             t.state = TaskState.IN_PROGRESS
             t.worker_id = worker_id
             t.attempt_num += 1
+            t.attempt_history[t.attempt_num] = worker_id
             t.dispatch_count += 1
             self.dispatched += 1
             return t
