@@ -1,0 +1,82 @@
+
+from dataclasses import dataclass
+import time
+
+
+@dataclass
+class PendingResult:
+    task_id: int
+    attempt_num: int
+    payload: bytes
+    next_retry_at: float
+    retries: int = 0
+
+
+class ResultTracker:
+    def __init__(
+        self,
+        ack_timeout: float = 0.35,
+        max_retries: int = 4,
+    ):
+        if ack_timeout <= 0:
+            raise ValueError("ack_timeout must be positive")
+
+        if max_retries < 0:
+            raise ValueError("max_retries cannot be negative")
+
+        self.ack_timeout = ack_timeout
+        self.max_retries = max_retries
+        self.pending = {}
+
+    def track(
+        self,
+        task_id: int,
+        attempt_num: int,
+        payload: bytes,
+    ) -> None:
+        key = (task_id, attempt_num)
+
+        self.pending[key] = PendingResult(
+            task_id=task_id,
+            attempt_num=attempt_num,
+            payload=payload,
+            next_retry_at=time.monotonic() + self.ack_timeout,
+        )
+
+    def acknowledge(
+        self,
+        task_id: int,
+        attempt_num: int,
+    ) -> bool:
+        key = (task_id, attempt_num)
+
+        if key not in self.pending:
+            return False
+
+        del self.pending[key]
+        return True
+
+    def due_retries(self, now: float = None):
+        if now is None:
+            now = time.monotonic()
+
+        retries = []
+        expired = []
+
+        for key, result in list(self.pending.items()):
+            if now < result.next_retry_at:
+                continue
+
+            if result.retries >= self.max_retries:
+                expired.append(key)
+                del self.pending[key]
+                continue
+
+            result.retries += 1
+
+            backoff = self.ack_timeout * (2 ** result.retries)
+            result.next_retry_at = now + backoff
+
+            retries.append(result)
+
+        return retries, expired
