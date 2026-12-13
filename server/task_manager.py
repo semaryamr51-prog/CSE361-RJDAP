@@ -6,7 +6,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-# Operation codes and the dispatch layout are owned by Member 1 (frozen wire
+# Operation codes and the dispatch layout are owned by protocol codec (frozen wire
 # contract). Import them instead of re-declaring a second source of truth.
 from protocol.messages import OP_SUM_RANGE, pack_dispatch
 
@@ -64,7 +64,7 @@ class Task:
 
 
 def decode_task_payload(data: bytes):
-    """Used by Member 3's executor. Returns (op_type, start, end)."""
+    """Used by worker's executor. Returns (op_type, start, end)."""
     if len(data) < TASK_PAYLOAD_SIZE:
         raise ValueError("task payload too short")
     op_type, start, end, _arg3 = struct.unpack(TASK_PAYLOAD_FMT, data[:TASK_PAYLOAD_SIZE])

@@ -1,7 +1,7 @@
-"""Member 4 - Phase 1 scheduler/task-registry tests.
+"""scheduler - Phase 1 scheduler/task-registry tests.
 
 These tests are transport-free: a fake ``send`` collects packets and the real
-Member 1 codec builds them, so the wire contract is exercised end to end.
+protocol codec builds them, so the wire contract is exercised end to end.
 """
 import pytest
 
@@ -23,11 +23,11 @@ def test_expected_matches_bruteforce_and_payload_roundtrip():
         op, s, e = decode_task_payload(t.encode_payload())
         assert op == OP_SUM_RANGE and (s, e) == (t.start, t.end)
         assert t.expected == sum(range(s, e + 1))
-    # Member 1's frozen TASK_DISPATCH body is "!BQQQ" = 25 bytes.
+    # protocol codec's frozen TASK_DISPATCH body is "!BQQQ" = 25 bytes.
     assert len(generate_workload(1)[0].encode_payload()) == 25
 
 
-def test_payload_matches_member1_wire_contract():
+def test_payload_matches_wire_contract():
     t = generate_workload(1)[0]
     packet = encode_message(MsgType.TASK_DISPATCH, t.encode_payload(),
                             task_id=t.task_id, worker_id=1, attempt_num=1)

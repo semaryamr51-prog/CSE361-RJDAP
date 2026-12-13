@@ -57,12 +57,13 @@ def summarize(rows, min_runs=5):
             values = [_to_float(r.get(metric)) for r in items]
             present = [v for v in values if v is not None]
             if not present:
-                entry["metrics"][metric] = {"min": None, "median": None, "max": None, "n": 0}
+                entry["metrics"][metric] = {"min": None, "median": None, "max": None, "range": None, "n": 0}
                 continue
             entry["metrics"][metric] = {
                 "min": min(present),
                 "median": float(median(present)),
                 "max": max(present),
+                "range": max(present) - min(present),
                 "n": len(present),
             }
         entry["variance_explanation"] = explain_variance(scenario, items)
@@ -104,7 +105,7 @@ def render_text(summary):
     for scenario, entry in summary["scenarios"].items():
         lines.append(f"Scenario: {scenario} (runs={entry['runs']})")
         for metric, stats in entry["metrics"].items():
-            lines.append(f"  - {metric}: min={stats['min']} median={stats['median']} max={stats['max']} (n={stats['n']})")
+            lines.append(f"  - {metric}: min={stats['min']} median={stats['median']} max={stats['max']} range={stats['range']} (n={stats['n']})")
         lines.append(f"  variance: {entry['variance_explanation']}")
     for w in summary.get("warnings", []):
         lines.append(f"WARNING: {w}")

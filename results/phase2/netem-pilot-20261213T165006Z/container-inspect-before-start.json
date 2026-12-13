@@ -1,0 +1,247 @@
+[
+  {
+    "Id": "585f985103f189ec02487a1b2e87c827f32d3b39e51349a5840ac24b323cc85c",
+    "Created": "2026-12-13T16:50:06.810456721Z",
+    "Path": "python3",
+    "Args": [
+      "-u",
+      "-c",
+      "\nimport datetime, json, os, pathlib, socket, subprocess, sys, time\nout = pathlib.Path('/evidence')\ndef command(argv):\n    p = subprocess.run(argv, capture_output=True, text=True)\n    return {'argv': argv, 'returncode': p.returncode, 'stdout': p.stdout, 'stderr': p.stderr}\ndef save(name, value):\n    (out / name).write_text(json.dumps(value, indent=2) + '\\n')\nstatus = dict(line.split(':', 1) for line in pathlib.Path('/proc/self/status').read_text().splitlines() if ':' in line)\nenvironment = {\n    'timestamp_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),\n    'local_timezone': time.tzname,\n    'utc_offset_seconds': -time.timezone,\n    'network_namespace': os.readlink('/proc/self/ns/net'),\n    'pid1_network_namespace': os.readlink('/proc/1/ns/net'),\n    'interfaces': socket.if_nameindex(),\n    'capabilities': {k: status.get(k, '').strip() for k in ['CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs']},\n    'mountinfo': pathlib.Path('/proc/self/mountinfo').read_text(),\n    'commands': [command(a) for a in [\n        ['uname', '-a'], ['python3', '--version'], ['tc', '-V'], ['dumpcap', '--version'],\n        ['ip', '-j', 'link', 'show'], ['ip', '-j', 'address', 'show'],\n        ['ip', '-j', 'route', 'show'], ['tc', '-s', '-j', 'qdisc', 'show', 'dev', 'lo']]],\n}\nsave('environment-preflight.json', environment)\nlinks = json.loads(environment['commands'][-4]['stdout'])\naddresses = json.loads(environment['commands'][-3]['stdout'])\nkernel_tunnels = {'tunl0', 'gre0', 'gretap0', 'erspan0', 'ip_vti0', 'ip6_vti0', 'sit0', 'ip6tnl0', 'ip6gre0'}\nassert {link['ifname'] for link in links if 'UP' in link['flags']} == {'lo'}, 'unexpected active interface'\nassert all(link['ifname'] == 'lo' or (link['ifname'] in kernel_tunnels\n           and link['operstate'] == 'DOWN' and link.get('link') is None) for link in links), 'unexpected external interface'\nassert all(link['ifname'] == 'lo' or not link['addr_info'] for link in addresses), 'external address configured'\nassert int(status['CapEff'].strip(), 16) == 0x3000, 'unexpected effective capabilities'\nassert int(status['CapBnd'].strip(), 16) == 0x3000, 'unexpected bounding capabilities'\nassert status['NoNewPrivs'].strip() == '1', 'privilege escalation is enabled'\nassert all(c['returncode'] == 0 for c in environment['commands']), 'environment inspection failed'\nroutes = json.loads(environment['commands'][-2]['stdout'])\nassert routes == [], 'unexpected external route'\nmounts = {line.split()[4]: line.split()[5] for line in environment['mountinfo'].splitlines()}\nassert 'ro' in mounts['/work'].split(','), 'source mount is not read-only'\nassert 'rw' in mounts['/evidence'].split(','), 'evidence mount is not writable'\nassert all(q['kind'] == 'noqueue' for q in json.loads(environment['commands'][-1]['stdout'])), 'pre-existing qdisc'\nfrom experiments.phase2_recovery import SCENARIOS, configure_netem, finish_netem\ntranscript = []\ntry:\n    configure_netem(SCENARIOS[3], 9000, 361, transcript)\n    finish_netem(SCENARIOS[3], transcript)\n    state = command(['tc', '-s', '-j', 'qdisc', 'show', 'dev', 'lo'])\n    transcript.append(state)\n    assert state['returncode'] == 0 and all(q['kind'] == 'noqueue' for q in json.loads(state['stdout']))\nfinally:\n    save('seeded-loss-preflight.json', transcript)\nargs = json.loads(sys.argv[1])\nresult = subprocess.run(['python3', '-u', '-m', 'experiments.phase2_recovery', *args])\nchecks = [command(a) for a in [\n    ['tc', '-s', '-j', 'qdisc', 'show', 'dev', 'lo'],\n    ['tc', '-s', '-j', 'filter', 'show', 'dev', 'lo'],\n    ['ip', '-j', 'link', 'show'], ['ip', '-j', 'route', 'show']]]\nleftovers = []\nfor path in pathlib.Path('/proc').iterdir():\n    if not path.name.isdigit(): continue\n    try:\n        argv = (path / 'cmdline').read_bytes().split(b'\\0')\n        if b'client.worker' in argv or (argv and argv[0].endswith(b'/dumpcap')):\n            leftovers.append({'pid': int(path.name), 'argv': [a.decode(errors='replace') for a in argv if a]})\n    except (FileNotFoundError, PermissionError, ProcessLookupError): pass\nclean = (all(c['returncode'] == 0 for c in checks)\n         and all(q['kind'] == 'noqueue' for q in json.loads(checks[0]['stdout']))\n         and json.loads(checks[1]['stdout']) == [] and not leftovers)\nsave('environment-postflight.json', {'commands': checks, 'leftover_experiment_processes': leftovers,\n     'network_namespace': os.readlink('/proc/self/ns/net'),\n     'runner_returncode': result.returncode, 'cleanup_passed': clean})\nsys.exit(result.returncode if clean else 3)\n",
+      "[\"--impairment-mode\", \"netem\", \"--interface\", \"lo\", \"--dumpcap\", \"/usr/bin/dumpcap\", \"--config\", \"/evidence/scheduler_config.json\", \"--workers\", \"4\", \"--tasks\", \"1000\", \"--seed\", \"361\", \"--runs\", \"1\", \"--out\", \"/evidence\", \"--scenario\", \"scenario_C_egress_delay_150ms\"]"
+    ],
+    "State": {
+      "Status": "created",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "0001-01-01T00:00:00Z",
+      "FinishedAt": "0001-01-01T00:00:00Z"
+    },
+    "Image": "sha256:48eb4d59294bcc2d26fb0d037315cb6b2f2e4f39473137febb04410271e48ab8",
+    "ResolvConfPath": "",
+    "HostnamePath": "",
+    "HostsPath": "",
+    "LogPath": "",
+    "Name": "/fleetpulse-netem-pilot-20261213t165006z",
+    "RestartCount": 0,
+    "Driver": "overlayfs",
+    "Platform": "linux",
+    "MountLabel": "",
+    "ProcessLabel": "",
+    "AppArmorProfile": "",
+    "ExecIDs": null,
+    "HostConfig": {
+      "Binds": null,
+      "ContainerIDFile": "",
+      "LogConfig": {
+        "Type": "json-file",
+        "Config": {}
+      },
+      "NetworkMode": "none",
+      "PortBindings": {},
+      "RestartPolicy": {
+        "Name": "no",
+        "MaximumRetryCount": 0
+      },
+      "AutoRemove": true,
+      "VolumeDriver": "",
+      "VolumesFrom": null,
+      "ConsoleSize": [
+        0,
+        0
+      ],
+      "CapAdd": [
+        "CAP_NET_ADMIN",
+        "CAP_NET_RAW"
+      ],
+      "CapDrop": [
+        "ALL"
+      ],
+      "CgroupnsMode": "private",
+      "Dns": null,
+      "DnsOptions": [],
+      "DnsSearch": [],
+      "ExtraHosts": null,
+      "GroupAdd": null,
+      "IpcMode": "private",
+      "Cgroup": "",
+      "Links": null,
+      "OomScoreAdj": 0,
+      "PidMode": "",
+      "Privileged": false,
+      "PublishAllPorts": false,
+      "ReadonlyRootfs": false,
+      "SecurityOpt": [
+        "no-new-privileges"
+      ],
+      "UTSMode": "",
+      "UsernsMode": "",
+      "ShmSize": 67108864,
+      "Runtime": "runc",
+      "Isolation": "",
+      "CpuShares": 0,
+      "Memory": 0,
+      "NanoCpus": 0,
+      "CgroupParent": "",
+      "BlkioWeight": 0,
+      "BlkioWeightDevice": [],
+      "BlkioDeviceReadBps": [],
+      "BlkioDeviceWriteBps": [],
+      "BlkioDeviceReadIOps": [],
+      "BlkioDeviceWriteIOps": [],
+      "CpuPeriod": 0,
+      "CpuQuota": 0,
+      "CpuRealtimePeriod": 0,
+      "CpuRealtimeRuntime": 0,
+      "CpusetCpus": "",
+      "CpusetMems": "",
+      "Devices": [],
+      "DeviceCgroupRules": null,
+      "DeviceRequests": null,
+      "MemoryReservation": 0,
+      "MemorySwap": 0,
+      "MemorySwappiness": null,
+      "OomKillDisable": false,
+      "PidsLimit": null,
+      "Ulimits": [],
+      "CpuCount": 0,
+      "CpuPercent": 0,
+      "IOMaximumIOps": 0,
+      "IOMaximumBandwidth": 0,
+      "Mounts": [
+        {
+          "Type": "bind",
+          "Source": "/private/tmp/fleetpulse-netem-source-20261213T164828Z",
+          "Target": "/work",
+          "ReadOnly": true
+        },
+        {
+          "Type": "bind",
+          "Source": "/private/tmp/fleetpulse-netem-evidence-pilot-20261213T165006Z",
+          "Target": "/evidence"
+        }
+      ],
+      "MaskedPaths": [
+        "/proc/acpi",
+        "/proc/asound",
+        "/proc/interrupts",
+        "/proc/kcore",
+        "/proc/keys",
+        "/proc/latency_stats",
+        "/proc/sched_debug",
+        "/proc/scsi",
+        "/proc/timer_list",
+        "/proc/timer_stats",
+        "/sys/devices/virtual/powercap",
+        "/sys/firmware"
+      ],
+      "ReadonlyPaths": [
+        "/proc/bus",
+        "/proc/fs",
+        "/proc/irq",
+        "/proc/sys",
+        "/proc/sysrq-trigger"
+      ],
+      "Init": true
+    },
+    "Storage": {
+      "RootFS": {
+        "Snapshot": {
+          "Name": "overlayfs"
+        }
+      }
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Source": "/private/tmp/fleetpulse-netem-source-20261213T164828Z",
+        "Destination": "/work",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "bind",
+        "Source": "/private/tmp/fleetpulse-netem-evidence-pilot-20261213T165006Z",
+        "Destination": "/evidence",
+        "Mode": "",
+        "RW": true,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Config": {
+      "Hostname": "585f985103f1",
+      "Domainname": "",
+      "User": "",
+      "AttachStdin": false,
+      "AttachStdout": true,
+      "AttachStderr": true,
+      "Tty": false,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Env": [
+        "FLEETPULSE_ISOLATED_NETEM=1",
+        "PYTHONDONTWRITEBYTECODE=1",
+        "FLEETPULSE_REPO_INFO_FILE=/evidence/repository.json",
+        "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+        "PYTHON_VERSION=3.11.18",
+        "PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290",
+        "DEBIAN_FRONTEND=noninteractive",
+        "PYTHONUNBUFFERED=1"
+      ],
+      "Cmd": [
+        "python3",
+        "-u",
+        "-c",
+        "\nimport datetime, json, os, pathlib, socket, subprocess, sys, time\nout = pathlib.Path('/evidence')\ndef command(argv):\n    p = subprocess.run(argv, capture_output=True, text=True)\n    return {'argv': argv, 'returncode': p.returncode, 'stdout': p.stdout, 'stderr': p.stderr}\ndef save(name, value):\n    (out / name).write_text(json.dumps(value, indent=2) + '\\n')\nstatus = dict(line.split(':', 1) for line in pathlib.Path('/proc/self/status').read_text().splitlines() if ':' in line)\nenvironment = {\n    'timestamp_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),\n    'local_timezone': time.tzname,\n    'utc_offset_seconds': -time.timezone,\n    'network_namespace': os.readlink('/proc/self/ns/net'),\n    'pid1_network_namespace': os.readlink('/proc/1/ns/net'),\n    'interfaces': socket.if_nameindex(),\n    'capabilities': {k: status.get(k, '').strip() for k in ['CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs']},\n    'mountinfo': pathlib.Path('/proc/self/mountinfo').read_text(),\n    'commands': [command(a) for a in [\n        ['uname', '-a'], ['python3', '--version'], ['tc', '-V'], ['dumpcap', '--version'],\n        ['ip', '-j', 'link', 'show'], ['ip', '-j', 'address', 'show'],\n        ['ip', '-j', 'route', 'show'], ['tc', '-s', '-j', 'qdisc', 'show', 'dev', 'lo']]],\n}\nsave('environment-preflight.json', environment)\nlinks = json.loads(environment['commands'][-4]['stdout'])\naddresses = json.loads(environment['commands'][-3]['stdout'])\nkernel_tunnels = {'tunl0', 'gre0', 'gretap0', 'erspan0', 'ip_vti0', 'ip6_vti0', 'sit0', 'ip6tnl0', 'ip6gre0'}\nassert {link['ifname'] for link in links if 'UP' in link['flags']} == {'lo'}, 'unexpected active interface'\nassert all(link['ifname'] == 'lo' or (link['ifname'] in kernel_tunnels\n           and link['operstate'] == 'DOWN' and link.get('link') is None) for link in links), 'unexpected external interface'\nassert all(link['ifname'] == 'lo' or not link['addr_info'] for link in addresses), 'external address configured'\nassert int(status['CapEff'].strip(), 16) == 0x3000, 'unexpected effective capabilities'\nassert int(status['CapBnd'].strip(), 16) == 0x3000, 'unexpected bounding capabilities'\nassert status['NoNewPrivs'].strip() == '1', 'privilege escalation is enabled'\nassert all(c['returncode'] == 0 for c in environment['commands']), 'environment inspection failed'\nroutes = json.loads(environment['commands'][-2]['stdout'])\nassert routes == [], 'unexpected external route'\nmounts = {line.split()[4]: line.split()[5] for line in environment['mountinfo'].splitlines()}\nassert 'ro' in mounts['/work'].split(','), 'source mount is not read-only'\nassert 'rw' in mounts['/evidence'].split(','), 'evidence mount is not writable'\nassert all(q['kind'] == 'noqueue' for q in json.loads(environment['commands'][-1]['stdout'])), 'pre-existing qdisc'\nfrom experiments.phase2_recovery import SCENARIOS, configure_netem, finish_netem\ntranscript = []\ntry:\n    configure_netem(SCENARIOS[3], 9000, 361, transcript)\n    finish_netem(SCENARIOS[3], transcript)\n    state = command(['tc', '-s', '-j', 'qdisc', 'show', 'dev', 'lo'])\n    transcript.append(state)\n    assert state['returncode'] == 0 and all(q['kind'] == 'noqueue' for q in json.loads(state['stdout']))\nfinally:\n    save('seeded-loss-preflight.json', transcript)\nargs = json.loads(sys.argv[1])\nresult = subprocess.run(['python3', '-u', '-m', 'experiments.phase2_recovery', *args])\nchecks = [command(a) for a in [\n    ['tc', '-s', '-j', 'qdisc', 'show', 'dev', 'lo'],\n    ['tc', '-s', '-j', 'filter', 'show', 'dev', 'lo'],\n    ['ip', '-j', 'link', 'show'], ['ip', '-j', 'route', 'show']]]\nleftovers = []\nfor path in pathlib.Path('/proc').iterdir():\n    if not path.name.isdigit(): continue\n    try:\n        argv = (path / 'cmdline').read_bytes().split(b'\\0')\n        if b'client.worker' in argv or (argv and argv[0].endswith(b'/dumpcap')):\n            leftovers.append({'pid': int(path.name), 'argv': [a.decode(errors='replace') for a in argv if a]})\n    except (FileNotFoundError, PermissionError, ProcessLookupError): pass\nclean = (all(c['returncode'] == 0 for c in checks)\n         and all(q['kind'] == 'noqueue' for q in json.loads(checks[0]['stdout']))\n         and json.loads(checks[1]['stdout']) == [] and not leftovers)\nsave('environment-postflight.json', {'commands': checks, 'leftover_experiment_processes': leftovers,\n     'network_namespace': os.readlink('/proc/self/ns/net'),\n     'runner_returncode': result.returncode, 'cleanup_passed': clean})\nsys.exit(result.returncode if clean else 3)\n",
+        "[\"--impairment-mode\", \"netem\", \"--interface\", \"lo\", \"--dumpcap\", \"/usr/bin/dumpcap\", \"--config\", \"/evidence/scheduler_config.json\", \"--workers\", \"4\", \"--tasks\", \"1000\", \"--seed\", \"361\", \"--runs\", \"1\", \"--out\", \"/evidence\", \"--scenario\", \"scenario_C_egress_delay_150ms\"]"
+      ],
+      "Image": "fleetpulse-netem@sha256:48eb4d59294bcc2d26fb0d037315cb6b2f2e4f39473137febb04410271e48ab8",
+      "Volumes": null,
+      "WorkingDir": "/work",
+      "Entrypoint": null,
+      "Labels": {},
+      "StopTimeout": 1
+    },
+    "NetworkSettings": {
+      "SandboxID": "",
+      "SandboxKey": "",
+      "Ports": {},
+      "Networks": {
+        "none": {
+          "IPAMConfig": null,
+          "Links": null,
+          "Aliases": null,
+          "DriverOpts": null,
+          "GwPriority": 0,
+          "NetworkID": "",
+          "EndpointID": "",
+          "Gateway": "",
+          "IPAddress": "",
+          "MacAddress": "",
+          "IPPrefixLen": 0,
+          "IPv6Gateway": "",
+          "GlobalIPv6Address": "",
+          "GlobalIPv6PrefixLen": 0,
+          "DNSNames": null
+        }
+      }
+    },
+    "ImageManifestDescriptor": {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:393c3d1cb3848dd6b29fe679eb8fd3df44f8e60293927a44aa71bd5471ec9a59",
+      "size": 1435,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    }
+  }
+]

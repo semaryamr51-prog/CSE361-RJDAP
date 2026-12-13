@@ -20,7 +20,7 @@ assert HEADER_SIZE == 24, "header must be exactly 24 bytes"
 
 class MsgType(IntEnum):
     WORKER_JOIN = 1
-    JOIN_ACK = 2          # team addition: lets a worker know registration worked
+    JOIN_ACK = 2          # registration acknowledgement
     HEARTBEAT = 3
     TASK_DISPATCH = 4
     TASK_RESULT = 5
@@ -103,7 +103,7 @@ class Header:
     protocol_id: int = PROTOCOL_ID
 
     def summary(self) -> str:
-        """One-line description for logs (Member 5's logger can use this)."""
+        """One-line description for logs (result ledger's logger can use this)."""
         try:
             name = MsgType(self.msg_type).name
         except ValueError:

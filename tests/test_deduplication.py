@@ -1,4 +1,4 @@
-"""Member 5 Phase 2 - deduplication/conflict/stale policy tests."""
+"""result ledger Phase 2 - deduplication/conflict/stale policy tests."""
 
 import unittest
 

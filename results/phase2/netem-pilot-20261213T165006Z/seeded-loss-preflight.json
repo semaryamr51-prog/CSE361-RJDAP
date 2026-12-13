@@ -1,0 +1,119 @@
+[
+  {
+    "argv": [
+      "tc",
+      "-j",
+      "qdisc",
+      "show",
+      "dev",
+      "lo"
+    ],
+    "returncode": 0,
+    "stdout": "[{\"kind\":\"noqueue\",\"handle\":\"0:\",\"root\":true,\"refcnt\":2,\"options\":{}}]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tc",
+      "qdisc",
+      "add",
+      "dev",
+      "lo",
+      "root",
+      "handle",
+      "10:",
+      "netem",
+      "loss",
+      "random",
+      "10%",
+      "seed",
+      "361"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tc",
+      "-s",
+      "-j",
+      "qdisc",
+      "show",
+      "dev",
+      "lo"
+    ],
+    "returncode": 0,
+    "stdout": "[{\"kind\":\"netem\",\"handle\":\"10:\",\"root\":true,\"refcnt\":2,\"options\":{\"limit\":1000,\"loss-random\":{\"loss\":0.1,\"correlation\":0},\"seed\":361,\"ecn\":false,\"gap\":0},\"bytes\":0,\"packets\":0,\"drops\":0,\"overlimits\":0,\"requeues\":0,\"backlog\":0,\"qlen\":0}]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tc",
+      "-s",
+      "-j",
+      "filter",
+      "show",
+      "dev",
+      "lo"
+    ],
+    "returncode": 0,
+    "stdout": "[]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tc",
+      "-s",
+      "-j",
+      "qdisc",
+      "show",
+      "dev",
+      "lo"
+    ],
+    "returncode": 0,
+    "stdout": "[{\"kind\":\"netem\",\"handle\":\"10:\",\"root\":true,\"refcnt\":2,\"options\":{\"limit\":1000,\"loss-random\":{\"loss\":0.1,\"correlation\":0},\"seed\":361,\"ecn\":false,\"gap\":0},\"bytes\":0,\"packets\":0,\"drops\":0,\"overlimits\":0,\"requeues\":0,\"backlog\":0,\"qlen\":0}]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tc",
+      "-s",
+      "-j",
+      "filter",
+      "show",
+      "dev",
+      "lo"
+    ],
+    "returncode": 0,
+    "stdout": "[]\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tc",
+      "qdisc",
+      "del",
+      "dev",
+      "lo",
+      "root"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tc",
+      "-s",
+      "-j",
+      "qdisc",
+      "show",
+      "dev",
+      "lo"
+    ],
+    "returncode": 0,
+    "stdout": "[{\"kind\":\"noqueue\",\"handle\":\"0:\",\"root\":true,\"refcnt\":2,\"options\":{},\"bytes\":0,\"packets\":0,\"drops\":0,\"overlimits\":0,\"requeues\":0,\"backlog\":0,\"qlen\":0}]\n",
+    "stderr": ""
+  }
+]

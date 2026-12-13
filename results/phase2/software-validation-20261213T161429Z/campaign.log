@@ -1,0 +1,32 @@
+scenario_A_baseline run1 PASS
+scenario_A_baseline run2 PASS
+scenario_A_baseline run3 PASS
+scenario_A_baseline run4 PASS
+scenario_A_baseline run5 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1545ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3071ms)
+scenario_B_hard_kill_worker_1 run1 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1546ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3080ms)
+scenario_B_hard_kill_worker_1 run2 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1518ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3052ms)
+scenario_B_hard_kill_worker_1 run3 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1560ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3094ms)
+scenario_B_hard_kill_worker_1 run4 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1598ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3114ms)
+scenario_B_hard_kill_worker_1 run5 PASS
+scenario_C_egress_delay_150ms run1 PASS
+scenario_C_egress_delay_150ms run2 PASS
+scenario_C_egress_delay_150ms run3 PASS
+scenario_C_egress_delay_150ms run4 PASS
+scenario_C_egress_delay_150ms run5 PASS
+scenario_D_loss_10pct run1 PASS
+scenario_D_loss_10pct run2 PASS
+scenario_D_loss_10pct run3 FAIL
+scenario_D_loss_10pct run4 PASS
+scenario_D_loss_10pct run5 PASS
+evidence: /Users/amrsemary/Desktop/CSE361-RJDAP-integration/results/phase2/software-validation-20261213T161429Z
+RESULT: FAIL (19/20 runs passed)

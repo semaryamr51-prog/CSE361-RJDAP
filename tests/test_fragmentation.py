@@ -9,7 +9,7 @@ from protocol.messages import decode_message
 
 
 # these tests use oversized TASK_DISPATCH / TASK_RESULT blobs as generic carriers, so they opt in
-# to free-form payloads explicitly (the strict default rejects them - see test_review_fixes.py)
+# to free-form payloads explicitly (the strict default rejects them - see test_protocol_regressions.py)
 def R(**kw):
     return Reassembler(raw_types=(MsgType.TASK_DISPATCH, MsgType.TASK_RESULT), **kw)
 

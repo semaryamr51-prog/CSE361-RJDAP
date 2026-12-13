@@ -33,8 +33,8 @@ def wire_phase2(server, scheduler, ledger=None, heartbeat_timeout_s=1.5,
                 install_tick=True):
     server.add_join_listener(scheduler.add_worker)
 
-    # Reuse Jana's heartbeat monitor if it is already attached. Otherwise
-    # retain Member 4's standalone fallback behavior.
+    # Reuse the heartbeat monitor if it is already attached. Otherwise
+    # retain scheduler's standalone fallback behavior.
     handlers = getattr(server, "_handlers", getattr(server, "handlers", {}))
     existing = handlers.get(int(MsgType.HEARTBEAT))
     monitor = getattr(existing, "__self__", None)

@@ -1,0 +1,254 @@
+{
+  "protocol": "FleetPulse-RJDAP",
+  "phase": 1,
+  "scenario": "clean baseline (LAN / loopback)",
+  "generated_at": "2026-12-13T16:12:40.297356+00:00",
+  "started_at": "2026-12-13T16:12:38.372774+00:00",
+  "result": "PASS",
+  "config": {
+    "host": "127.0.0.1",
+    "port": 51253,
+    "workers": 4,
+    "tasks": 1000,
+    "seed": 361,
+    "timeout_s": 300.0
+  },
+  "duration_s": 1.818,
+  "checks": {
+    "all_workers_registered": {
+      "ok": true,
+      "detail": "registered=[1, 2, 3, 4] expected=[1, 2, 3, 4]"
+    },
+    "all_workers_used": {
+      "ok": true,
+      "detail": "workers_used=[1, 2, 3, 4]"
+    },
+    "all_tasks_completed": {
+      "ok": true,
+      "detail": "completed=1000 total=1000"
+    },
+    "unique_completion_ids": {
+      "ok": true,
+      "detail": "unique=1000 expected=1000"
+    },
+    "ledger_registered_all": {
+      "ok": true,
+      "detail": "accepted_results=1000 expected=1000"
+    },
+    "one_completion_event_per_task": {
+      "ok": true,
+      "detail": "completion_events=1000 expected=1000"
+    },
+    "zero_duplicate_results": {
+      "ok": true,
+      "detail": "duplicate_results_dropped=0"
+    },
+    "zero_incorrect_results": {
+      "ok": true,
+      "detail": "erroneous=0"
+    },
+    "queue_exhausted": {
+      "ok": true,
+      "detail": "queue_exhausted=True"
+    },
+    "scheduler_finished": {
+      "ok": true,
+      "detail": "finished=True"
+    },
+    "accepted_ack_for_every_result": {
+      "ok": true,
+      "detail": "accepted_acks=1000 expected=1000"
+    },
+    "no_duplicate_acks_in_clean_run": {
+      "ok": true,
+      "detail": "duplicate_acks=0"
+    },
+    "within_timeout": {
+      "ok": true,
+      "detail": "duration=1.818s timeout=300.0s"
+    },
+    "workers_stayed_alive": {
+      "ok": true,
+      "detail": "worker_exits=[{'worker_id': 1, 'exit_code': -15, 'exited_before_cleanup': False}, {'worker_id': 2, 'exit_code': -15, 'exited_before_cleanup': False}, {'worker_id': 3, 'exit_code': -15, 'exited_before_cleanup': False}, {'worker_id': 4, 'exit_code': -15, 'exited_before_cleanup': False}]"
+    },
+    "no_runner_failure": {
+      "ok": true,
+      "detail": "none"
+    }
+  },
+  "scheduler": {
+    "total": 1000,
+    "dispatched": 1000,
+    "active": 0,
+    "completed": 1000,
+    "failed": 0,
+    "terminal": 1000,
+    "erroneous": 0,
+    "completed_unique_ids": 1000,
+    "in_progress_ids": [],
+    "failed_ids": [],
+    "queue_exhausted": true,
+    "finished": true,
+    "workers_used": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "online_workers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "per_worker_dispatches": {
+      "1": 250,
+      "2": 250,
+      "3": 250,
+      "4": 250
+    },
+    "per_worker_completions": {
+      "1": 250,
+      "2": 250,
+      "3": 250,
+      "4": 250
+    },
+    "reassigned_task_count": 0,
+    "reassignment_dispatches": 0,
+    "retried_same_worker": 0,
+    "timeouts": 0,
+    "offline_requeues": 0,
+    "send_failures": 0,
+    "late_old_attempt_accepted": 0,
+    "stale_duplicates_ignored": 0,
+    "srtt_s": 0.0005702545000721924,
+    "worker_idle_time_ms": 4729.568733000002,
+    "duplicate_results_dropped": 0,
+    "max_outstanding": 1,
+    "elapsed_s": 1.383780041
+  },
+  "ledger": {
+    "accepted_results": 1000,
+    "completion_events": 1000,
+    "duplicate_results_dropped": 0,
+    "conflicts": 0,
+    "stale_results": 0,
+    "rejected_results": 0,
+    "correct_results": 1000,
+    "incorrect_results": 0,
+    "accepted_incorrect_results": 0
+  },
+  "server_stats": {
+    "rx": 1016,
+    "tx": 2004,
+    "malformed": 0,
+    "dropped": 0,
+    "handler_errors": 0
+  },
+  "registered_workers": [
+    {
+      "worker_id": 1,
+      "ip": "127.0.0.1",
+      "port": 53499,
+      "src_port": 53499,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1797178358.754464,
+      "last_seen": 1797178360.136023,
+      "last_heard": 1.996570627,
+      "join_count": 1,
+      "packets_in": 253,
+      "packets_out": 501,
+      "heartbeats": 0,
+      "last_uptime_ms": -1,
+      "last_heartbeat": null,
+      "tasks_completed": 0,
+      "offline_reason": ""
+    },
+    {
+      "worker_id": 2,
+      "ip": "127.0.0.1",
+      "port": 50611,
+      "src_port": 50611,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1797178358.751542,
+      "last_seen": 1797178360.136971,
+      "last_heard": 1.997518939,
+      "join_count": 1,
+      "packets_in": 253,
+      "packets_out": 501,
+      "heartbeats": 0,
+      "last_uptime_ms": -1,
+      "last_heartbeat": null,
+      "tasks_completed": 0,
+      "offline_reason": ""
+    },
+    {
+      "worker_id": 3,
+      "ip": "127.0.0.1",
+      "port": 59321,
+      "src_port": 59321,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1797178358.747751,
+      "last_seen": 1797178360.1379461,
+      "last_heard": 1.998494004,
+      "join_count": 1,
+      "packets_in": 253,
+      "packets_out": 501,
+      "heartbeats": 0,
+      "last_uptime_ms": -1,
+      "last_heartbeat": null,
+      "tasks_completed": 0,
+      "offline_reason": ""
+    },
+    {
+      "worker_id": 4,
+      "ip": "127.0.0.1",
+      "port": 62528,
+      "src_port": 62528,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1797178358.722466,
+      "last_seen": 1797178360.1389172,
+      "last_heard": 1.999464489,
+      "join_count": 1,
+      "packets_in": 253,
+      "packets_out": 501,
+      "heartbeats": 0,
+      "last_uptime_ms": -1,
+      "last_heartbeat": null,
+      "tasks_completed": 0,
+      "offline_reason": ""
+    }
+  ],
+  "worker_processes": [
+    {
+      "worker_id": 1,
+      "exit_code": -15,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 2,
+      "exit_code": -15,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 3,
+      "exit_code": -15,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 4,
+      "exit_code": -15,
+      "exited_before_cleanup": false
+    }
+  ],
+  "artifacts": {
+    "run_log": "results/phase2/readme-demo-20261213T162600Z/run.log",
+    "events_csv": "results/phase2/readme-demo-20261213T162600Z/events.csv",
+    "events_server_csv": "results/phase2/readme-demo-20261213T162600Z/events_server.csv",
+    "summary_json": "results/phase2/readme-demo-20261213T162600Z/summary.json"
+  }
+}

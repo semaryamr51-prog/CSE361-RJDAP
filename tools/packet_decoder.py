@@ -1,5 +1,5 @@
 """
-FleetPulse-RJDAP packet decoder / capture parser (Member 1, Phase 2)
+FleetPulse-RJDAP packet decoder / capture parser (protocol codec, Phase 2)
 
 Turns raw bytes or a Wireshark/tcpdump capture into readable RJDAP lines.
 Standard library only.

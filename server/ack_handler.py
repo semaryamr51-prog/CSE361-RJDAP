@@ -9,7 +9,7 @@ ACK_PAYLOAD_SIZE = 5
 
 def build_ack_packet(task_id: int, worker_id: int, attempt_num: int,
                      receipt: ReceiptStatus, msg_seq: int = 0) -> bytes:
-    """Build a complete ACK_RESULT datagram using Member 1's frozen codec."""
+    """Build a complete ACK_RESULT datagram using the protocol codec."""
     receipt = ReceiptStatus(int(receipt))
     return encode_message(
         MsgType.ACK_RESULT,

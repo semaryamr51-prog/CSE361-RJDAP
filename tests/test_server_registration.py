@@ -202,7 +202,7 @@ class TestRobustness(ServerTestBase):
 
     def test_handler_exception_does_not_kill_server(self):
         def boom(m, a):
-            raise RuntimeError("member 5 bug")
+            raise RuntimeError("result handler failure")
         self.server.set_result_handler(boom)
         w = self.worker(1)
         w.join()

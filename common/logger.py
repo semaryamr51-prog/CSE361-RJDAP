@@ -99,7 +99,7 @@ def _msg_type_name(value) -> str:
 def log_message(logger, msg, direction: str, peer=None, size: int = 0,
                 status: str = "", endpoint: str = None, scenario: str = "",
                 run_id: str = "", verdict: str = "") -> None:
-    """Convenience adapter from Member 1's ``Message`` to the shared schema."""
+    """Convenience adapter from protocol codec's ``Message`` to the shared schema."""
     if logger is None:
         return
     h = getattr(msg, "header", None)
@@ -130,9 +130,8 @@ def log_message(logger, msg, direction: str, peer=None, size: int = 0,
 def merge_event_logs(paths, output: str) -> int:
     """Merge per-process event CSVs into one time-ordered CSV.
 
-    Rows from a missing/empty file are skipped.  Returns the number of data rows
-    written.  This is intentionally simple: Phase 1 evidence is a few thousand
-    rows, so an in-memory sort is fine.
+    Rows from a missing/empty file are skipped. Returns the number of data rows
+    written. Rows are sorted in memory by their recorded wall-clock timestamp.
     """
     rows = []
     for path in paths:

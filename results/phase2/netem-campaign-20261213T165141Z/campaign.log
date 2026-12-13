@@ -1,0 +1,32 @@
+scenario_A_baseline run1 PASS
+scenario_A_baseline run2 PASS
+scenario_A_baseline run3 PASS
+scenario_A_baseline run4 PASS
+scenario_A_baseline run5 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1602ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3116ms)
+scenario_B_hard_kill_worker_1 run1 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1573ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3088ms)
+scenario_B_hard_kill_worker_1 run2 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1565ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3081ms)
+scenario_B_hard_kill_worker_1 run3 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1585ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3100ms)
+scenario_B_hard_kill_worker_1 run4 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1511ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3027ms)
+scenario_B_hard_kill_worker_1 run5 PASS
+scenario_C_egress_delay_150ms run1 PASS
+scenario_C_egress_delay_150ms run2 PASS
+scenario_C_egress_delay_150ms run3 PASS
+scenario_C_egress_delay_150ms run4 PASS
+scenario_C_egress_delay_150ms run5 PASS
+scenario_D_loss_10pct run1 PASS
+scenario_D_loss_10pct run2 PASS
+scenario_D_loss_10pct run3 PASS
+scenario_D_loss_10pct run4 PASS
+scenario_D_loss_10pct run5 PASS
+evidence: /evidence
+RESULT: PASS (20/20 runs passed)

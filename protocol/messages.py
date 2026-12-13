@@ -7,7 +7,7 @@ from .header import (
     decode_header, encode_header,
 )
 
-# task operation codes (Member 3 implements, Member 4 generates)
+# task operation codes (worker implements, scheduler generates)
 OP_SUM_RANGE = 1
 OP_HASH_SCAN = 2
 

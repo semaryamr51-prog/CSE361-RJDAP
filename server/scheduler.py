@@ -62,6 +62,18 @@ class Scheduler:
                 self._workers.append(worker_id)
                 self._workers.sort()
             self._online.add(worker_id)
+            self._update_worker_idle(worker_id, self._clock())
+
+    def _update_worker_idle(self, worker_id: int, now: float) -> None:
+        """Track idle time while an online worker has no assigned work."""
+        idle = (self.start_time is not None and self.end_time is None
+                and worker_id in self._online
+                and not self.reassignment.for_worker(worker_id))
+        if idle:
+            self._worker_idle_since.setdefault(worker_id, now)
+        elif worker_id in self._worker_idle_since:
+            since = self._worker_idle_since.pop(worker_id)
+            self._worker_idle_total[worker_id] += max(0.0, now - since)
 
     def registered_workers(self) -> List[int]:
         with self._lock:
@@ -107,11 +119,11 @@ class Scheduler:
                     "prev_worker": prev_worker,
                 }
             self.per_worker_dispatches[worker] += 1
-            if worker in self._worker_idle_since:
-                idle_end = self._worker_idle_since.pop(worker)
-                self._worker_idle_total[worker] += max(0.0, now - idle_end)
             if self.start_time is None:
                 self.start_time = now
+                for online_worker in self._online:
+                    self._update_worker_idle(online_worker, now)
+            self._update_worker_idle(worker, now)
             items.append((worker, task.task_id, task.attempt_num, task.encode_payload()))
         return items
 
@@ -164,6 +176,7 @@ class Scheduler:
             self._retry_contexts.pop(task_id, None)
             self.reassignment.send_failures += 1
             self.reassignment.release(task_id, now)
+            self._update_worker_idle(worker_id, now)
             self._fail_or_requeue(inf, "send_failed", now)
             self._check_finished(now)
 
@@ -182,6 +195,7 @@ class Scheduler:
             expired = self.reassignment.expired(now)
             for inf in expired:
                 self.reassignment.release(inf.task_id, now)
+                self._update_worker_idle(inf.worker_id, now)
                 self.reassignment.timeouts += 1
                 self._fail_or_requeue(inf, "timeout", now)
             self._check_finished(now)
@@ -194,6 +208,7 @@ class Scheduler:
         with self._lock:
             now = self._clock()
             self._online.discard(worker_id)
+            self._update_worker_idle(worker_id, now)
             moved = self.reassignment.for_worker(worker_id)
             for inf in moved:
                 self.reassignment.release(inf.task_id, now)
@@ -221,13 +236,14 @@ class Scheduler:
                 self.reassignment.stale_duplicates_ignored += 1
                 return False
             self.reassignment.release(task_id, now, sample_ok=current)
+            if inf is not None:
+                self._update_worker_idle(inf.worker_id, now)
             by_worker = worker_id if worker_id is not None else (
                 inf.worker_id if inf is not None else task.worker_id)
             task.done_ts = now
             task.done_by_worker = by_worker
             if by_worker is not None:
                 self.per_worker_completions[by_worker] += 1
-                self._worker_idle_since[by_worker] = now
             self._check_finished(now)
             finished = self.finished.is_set()
         if not finished:
@@ -240,10 +256,16 @@ class Scheduler:
         if self.tasks.terminal_count == self.tasks.total and not self.finished.is_set():
             if self.end_time is None:
                 self.end_time = now
+            for worker_id in list(self._worker_idle_since):
+                self._update_worker_idle(worker_id, now)
             self.finished.set()
 
     def status(self) -> dict:
         with self._lock:
+            idle_until = self.end_time if self.end_time is not None else self._clock()
+            idle_time = sum(self._worker_idle_total.values()) + sum(
+                max(0.0, idle_until - since)
+                for since in self._worker_idle_since.values())
             c = self.tasks.counters()
             c.update({
                 "completed_unique_ids": len(self.tasks.completed_ids()),
@@ -264,7 +286,7 @@ class Scheduler:
                 "late_old_attempt_accepted": self.reassignment.late_old_attempt_accepted,
                 "stale_duplicates_ignored": self.reassignment.stale_duplicates_ignored,
                 "srtt_s": self.reassignment.srtt_s,
-                "worker_idle_time_ms": sum(self._worker_idle_total.values()) * 1000.0,
+                "worker_idle_time_ms": idle_time * 1000.0,
                 "duplicate_results_dropped": 0,
                 "max_outstanding": self.cfg.max_outstanding,
                 "elapsed_s": (None if self.start_time is None else

@@ -10,6 +10,7 @@ from typing import Callable, Dict, Optional
 from protocol.header import MsgType, ReceiptStatus
 from protocol.messages import RESULT_OK
 from server.duplicate_detector import DuplicateDetector, ResultDecision
+from server.scheduler import Scheduler
 from server.task_manager import TaskState
 
 UINT64_MAX = (1 << 64) - 1
@@ -50,7 +51,7 @@ class ResultManager:
     actually issued and, when the task exposes an expected answer, the value is
     correct.  Incorrect first results are rejected without completing the task.
 
-    ``tasks`` is Member 4's ``TaskManager`` (source of truth for task state and
+    ``tasks`` is scheduler's ``TaskManager`` (source of truth for task state and
     expected answers).  ``on_completed(task_id, value)`` is called exactly once
     for a newly accepted result; it is normally
     ``Scheduler.mark_completed(task_id, value)`` and returns ``True`` on the
@@ -69,7 +70,12 @@ class ResultManager:
         self._detector = detector or DuplicateDetector()
         self._scenario = scenario
         self._run_id = run_id
-        self._lock = threading.RLock()
+        completion_owner = getattr(on_completed, "__self__", None)
+        # Validation and completion must share the scheduler's lock: a timeout
+        # cannot replace the current attempt between these two operations.
+        self._lock = (completion_owner._lock
+                      if isinstance(completion_owner, Scheduler)
+                      and completion_owner.tasks is tasks else threading.RLock())
         self._records: Dict[int, ResultRecord] = {}
         self._duplicate_arrivals = 0
         self._conflicts = 0
@@ -181,10 +187,8 @@ class ResultManager:
                                 attempt_num=attempt_num)
 
         with self._lock:
-            # Re-read task state while holding the ledger lock so two result
-            # decisions cannot use inconsistent expected/attempt snapshots.
-            # (Full atomicity with Scheduler.mark_in_progress still requires
-            # coordination with Member 4's task lock.)
+            # The bound scheduler callback shares this lock, keeping the task
+            # attempt stable through validation and the completion callback.
             task = self.tasks.get(task_id)
             expected = getattr(task, "expected", None)
             correct = (expected is None or value == expected)
@@ -247,7 +251,7 @@ class ResultManager:
             return decision
 
     def handle_result(self, msg, addr=None) -> ReceiptStatus:
-        """Member 2's result-handler callback.
+        """coordinator's result-handler callback.
 
         Returns the ReceiptStatus that goes into ACK_RESULT.  It never raises:
         an unexpected failure becomes REJECTED so the server loop stays alive.

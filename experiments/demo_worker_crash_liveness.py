@@ -210,7 +210,7 @@ def main(argv=None):
     }
     passed = all(checks.values())
     summary = {
-        "scenario": "worker crash: liveness detection (Member 2)",
+        "scenario": "worker crash: liveness detection (coordinator)",
         "run_id": args.run_id,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "result": "PASS" if passed else "FAIL",

@@ -1,4 +1,4 @@
-"""Member 5 - result ledger, duplicate handling and ACK decision tests."""
+"""result ledger - result ledger, duplicate handling and ACK decision tests."""
 
 import csv
 

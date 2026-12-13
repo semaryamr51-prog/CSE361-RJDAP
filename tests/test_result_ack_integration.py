@@ -1,8 +1,6 @@
-"""Member 5 - duplicate-result ACK over the real UDP server (integration).
+"""End-to-end test for duplicate-result ACKs over the UDP server.
 
-Skipped automatically on branches that do not contain Member 2's server yet
-(for example the clean Member5_Ali deliverable branch).  On the integration
-branch it proves the full path:
+The test verifies the full processing path:
 
     TASK_RESULT -> ResultManager -> ReceiptStatus -> ACK_RESULT
 """

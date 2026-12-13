@@ -43,7 +43,7 @@ def test_run_one_exports_success_metric(tmp_path):
         args,
         tmp_path,
         TimeoutConfig(max_outstanding=1),
-        {"branch": "Phase2/member4", "sha": "test", "remote": ""},
+        {"branch": "test-branch", "sha": "test", "remote": ""},
     )
     run_id = result["experiment"]["run_id"]
     with open(tmp_path / run_id / "metrics.csv", newline="", encoding="utf-8") as fh:

@@ -1,0 +1,169 @@
+{
+  "scenarios": {
+    "scenario_A_baseline": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_A_baseline_run1",
+        "scenario_A_baseline_run2",
+        "scenario_A_baseline_run3",
+        "scenario_A_baseline_run4",
+        "scenario_A_baseline_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 1.059277,
+          "median": 1.083079,
+          "max": 1.307798,
+          "range": 0.248521,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 3584.876841,
+          "median": 3687.511405,
+          "max": 4450.014452,
+          "range": 865.1376110000006,
+          "n": 5
+        }
+      },
+      "variance_explanation": "completion time spread=0.249s (min=1.059, max=1.308); reassignments min/max=0/0; duplicate drops min/max=0/0."
+    },
+    "scenario_B_hard_kill_worker_1": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_B_hard_kill_worker_1_run1",
+        "scenario_B_hard_kill_worker_1_run2",
+        "scenario_B_hard_kill_worker_1_run3",
+        "scenario_B_hard_kill_worker_1_run4",
+        "scenario_B_hard_kill_worker_1_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 4.16037,
+          "median": 4.313392,
+          "max": 4.377164,
+          "range": 0.21679399999999927,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 12.0,
+          "median": 12.0,
+          "max": 12.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 12207.613555,
+          "median": 12653.712598,
+          "max": 12802.607805,
+          "range": 594.9942499999997,
+          "n": 5
+        }
+      },
+      "variance_explanation": "completion time spread=0.217s (min=4.160, max=4.377); reassignments min/max=12/12; duplicate drops min/max=0/0."
+    },
+    "scenario_C_egress_delay_150ms": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_C_egress_delay_150ms_run1",
+        "scenario_C_egress_delay_150ms_run2",
+        "scenario_C_egress_delay_150ms_run3",
+        "scenario_C_egress_delay_150ms_run4",
+        "scenario_C_egress_delay_150ms_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 1.236369,
+          "median": 1.257927,
+          "max": 1.345588,
+          "range": 0.10921899999999996,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 4187.101268,
+          "median": 4239.240994,
+          "max": 4530.261984,
+          "range": 343.1607159999994,
+          "n": 5
+        }
+      },
+      "variance_explanation": "completion time spread=0.109s (min=1.236, max=1.346); reassignments min/max=0/0; duplicate drops min/max=0/0."
+    },
+    "scenario_D_loss_10pct": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_D_loss_10pct_run1",
+        "scenario_D_loss_10pct_run2",
+        "scenario_D_loss_10pct_run3",
+        "scenario_D_loss_10pct_run4",
+        "scenario_D_loss_10pct_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 70.00783,
+          "median": 72.649543,
+          "max": 79.013593,
+          "range": 9.005763000000002,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 171.0,
+          "median": 188.0,
+          "max": 204.0,
+          "range": 33.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 99.0,
+          "median": 113.0,
+          "max": 122.0,
+          "range": 23.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 210997.506919,
+          "median": 218950.775295,
+          "max": 237882.261761,
+          "range": 26884.754841999995,
+          "n": 5
+        }
+      },
+      "variance_explanation": "completion time spread=9.006s (min=70.008, max=79.014); reassignments min/max=171/204; duplicate drops min/max=99/122."
+    }
+  },
+  "warnings": []
+}

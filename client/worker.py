@@ -342,6 +342,13 @@ class WorkerClient:
             )
             return
 
+        if message.header.attempt_num != attempt:
+            LOG.warning(
+                "Ignoring ACK with mismatched attempt: %s",
+                attempt,
+            )
+            return
+
         if key not in self._result_tracker.pending:
             LOG.warning(
                 "Ignoring unmatched or duplicate ACK "
@@ -390,8 +397,7 @@ class WorkerClient:
             )
 
     def retransmit_pending(self, now: float = None) -> int:
-        # Compatibility with Member 4 tests; the ResultTracker retains bounded
-        # retries and backoff. In normal operation the clock is monotonic.
+        # ResultTracker bounds retries and applies exponential backoff.
         if now is None:
             retries, expired = self._result_tracker.due_retries()
         else:
@@ -409,6 +415,7 @@ class WorkerClient:
                 result.payload,
                 task_id=result.task_id,
                 attempt_num=result.attempt_num,
+                retransmission=True,
             )
 
         for task_id, attempt_num in expired:
@@ -450,6 +457,10 @@ class WorkerClient:
             "RX %s",
             message.header.summary(),
         )
+
+        if message.header.frag_count != 1:
+            LOG.warning("Ignoring fragmented %s", message.type.name)
+            return
 
         if message.type == MsgType.JOIN_ACK:
             if message.header.worker_id != self.worker_id:
@@ -512,6 +523,7 @@ class WorkerClient:
                 time.monotonic()
                 + join_timeout_seconds
             )
+            next_join_retry_at = time.monotonic() + 0.5
 
             while not stop_event.is_set():
                 self._check_retries()
@@ -524,6 +536,10 @@ class WorkerClient:
                         "Registration timed out "
                         "waiting for JOIN_ACK"
                     )
+
+                if not self.registered and time.monotonic() >= next_join_retry_at:
+                    self.send_join()
+                    next_join_retry_at = time.monotonic() + 0.5
 
                 try:
                     packet, source = (

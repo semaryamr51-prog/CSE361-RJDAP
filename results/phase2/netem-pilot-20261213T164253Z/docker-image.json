@@ -1,0 +1,66 @@
+[
+  {
+    "Architecture": "amd64",
+    "Author": "",
+    "Comment": "buildkit.dockerfile.v0",
+    "Config": {
+      "AttachStderr": false,
+      "AttachStdin": false,
+      "AttachStdout": false,
+      "Cmd": [
+        "python3"
+      ],
+      "Domainname": "",
+      "Entrypoint": null,
+      "Env": [
+        "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG=C.UTF-8",
+        "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+        "PYTHON_VERSION=3.11.18",
+        "PYTHON_SHA256=9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290",
+        "DEBIAN_FRONTEND=noninteractive",
+        "PYTHONUNBUFFERED=1"
+      ],
+      "Hostname": "",
+      "Image": "",
+      "Labels": null,
+      "OnBuild": null,
+      "OpenStdin": false,
+      "StdinOnce": false,
+      "Tty": false,
+      "User": "",
+      "Volumes": null,
+      "WorkingDir": "/work"
+    },
+    "Created": "2026-12-13T16:14:55.929925048Z",
+    "DockerVersion": "",
+    "GraphDriver": {
+      "Data": null,
+      "Name": "overlayfs"
+    },
+    "Id": "sha256:48eb4d59294bcc2d26fb0d037315cb6b2f2e4f39473137febb04410271e48ab8",
+    "Metadata": {
+      "LastTagTime": "2026-12-13T16:15:04.687552228Z"
+    },
+    "Os": "linux",
+    "Parent": "",
+    "RepoDigests": [
+      "fleetpulse-netem@sha256:48eb4d59294bcc2d26fb0d037315cb6b2f2e4f39473137febb04410271e48ab8"
+    ],
+    "RepoTags": [
+      "fleetpulse-netem:phase2"
+    ],
+    "RootFS": {
+      "Layers": [
+        "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698",
+        "sha256:87580868fddd35ea220200fd8291dc6fad807c2e7d6c40fa57a40b8baf227210",
+        "sha256:091c101662453e73d920ee66262c81c9d836f405b278a5d8d310490f89bd9244",
+        "sha256:7d3798b9daa6a3964ae34738ee9b899d0c086fcb4f6538efd2a874187ae33423",
+        "sha256:49b3b30fe88ebc117466ed06fd086ecfb2937895c23d55f21237129ba4554203",
+        "sha256:2f179e2c539c81fa32bacbe53ff76398b26ebfcc1825910c6c1629fb900d54cd"
+      ],
+      "Type": "layers"
+    },
+    "Size": 94498723
+  }
+]
