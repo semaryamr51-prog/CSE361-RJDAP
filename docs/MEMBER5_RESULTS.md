@@ -1,150 +1,96 @@
-# Member 5 - Results, ACKs & Deduplication (Phase 1)
+# Member 5 - Results, ACKs & Deduplication (Phase 2)
 
-This document describes the result-ledger slice of FleetPulse-RJDAP. It is the
-contract between Member 2's server loop, Member 4's scheduler, and the evidence
-produced by the Phase 1 baseline.
+This document describes the Member 5 Phase 2 slice: authoritative result
+acceptance/deduplication, ACK decision support, event/metric evidence exports,
+and metrics analysis.
 
 ## Owned files
 
 | File | Purpose |
 |---|---|
-| `server/result_manager.py` | validates `TASK_RESULT`, keeps the idempotent ledger, notifies the scheduler once |
+| `server/duplicate_detector.py` | explicit policy classification for ACCEPTED/DUPLICATE/STALE_ATTEMPT/CONFLICT/REJECTED |
+| `server/result_manager.py` | validates `TASK_RESULT`, keeps idempotent ledger, notifies scheduler once |
 | `server/ack_handler.py` | builds `ACK_RESULT` packets and explains receipt codes |
-| `common/logger.py` | shared CSV event schema, per-process logging, merge helper |
-| `experiments/run_baseline.py` | starts the coordinator + four workers, runs the 1,000-task baseline, writes PASS/FAIL evidence |
-| `tests/test_result_ledger.py` | unit tests for validation, duplicates, conflicts, stale attempts, logging |
-| `tests/test_result_ack_integration.py` | socket-level duplicate ACK test (skipped when the server branch is absent) |
-| `results/phase1/baseline/` | run log, event CSV, summary JSON |
+| `common/logger.py` | shared CSV event schema (now includes scenario/run_id/verdict), merge helper |
+| `experiments/run_baseline.py` | runs baseline smoke/integration run and writes events + metrics + summary |
+| `experiments/analyze_results.py` | computes min/median/max over run metrics CSVs (>=5 runs/scenario expected) |
+| `tests/test_deduplication.py` | Phase 2 duplicate/conflict/stale/loss-replay coverage |
+| `tests/test_result_ledger.py` | ledger/ACK/logger regressions |
 
-## Interface used by Member 2
+## Policy (authoritative)
 
-```python
-server.set_result_handler(ledger.handle_result)   # fn(msg, addr) -> ReceiptStatus
-```
+- Every result is validated against the dispatch that issued it: the incoming
+  `(Worker_ID, Attempt_Num)` pair must match an entry recorded in
+  `Task.attempt_history` when the scheduler dispatched the task. This check is
+  applied to *all* results, including replays of already-completed tasks.
+- The first **correct** valid `TASK_RESULT` for a `Task_ID` is accepted once and
+  stored in the ledger.
+- Duplicate same-value replay of the accepted attempt => `DUPLICATE` (no
+  completion increment, original preserved).
+- Same `Task_ID` but conflicting value => `CONFLICT` (original preserved,
+  logged/counted).
+- An issued attempt older than the task's current attempt => `STALE_ATTEMPT`
+  (logged/counted, never registered). This is the documented policy for valid
+  late older attempts: they are acknowledged as stale but cannot overwrite or
+  complete the task.
+- An attempt number that was never issued (including a future attempt) or a
+  worker other than the one the attempt was issued to => `REJECTED`, even if the
+  task is already DONE and the value matches.
+- An incorrect first result when the task exposes an expected answer =>
+  `REJECTED` and **not** registered. The task stays `IN_PROGRESS` so a corrected
+  retry for the same issued attempt (or a later reassignment) can complete it.
+- Unknown task / failed worker result / malformed field => `REJECTED`.
+- ACK receipt is returned for handled results so worker retries stop (`ACK_RESULT` carry task/attempt/receipt).
 
-`handle_result` returns a `ReceiptStatus` value. The server builds
-`ACK_RESULT` itself (`pack_ack(task_id, attempt)` plus `Receipt_Status` in the
-header) and sends it to the source address. The server never decides whether a
-result is new or a duplicate.
+**Guarantee:** exactly-once result registration (not exactly-once execution).
 
-## Interface used by Member 4
+## Metrics (raw per run)
 
-```python
-ledger = ResultManager(tasks, on_completed=scheduler.mark_completed)
-```
+`metrics.csv` columns:
+- `total_completion_time` (seconds, wall-clock run duration from runner)
+- `reassigned_task_count` (from scheduler status if present; otherwise 0 with assumption documented)
+- `duplicate_results_dropped` (ledger counter; same-value `DUPLICATE` replays only)
+- `worker_idle_time_ms` (exported; 0 unless M2/M4 provide per-worker idle timing; assumption documented)
 
-`on_completed(task_id, value)` is called exactly once for a newly accepted
-result. If it returns `False`, the ledger does not register a completion.
+`CONFLICT` and `STALE_ATTEMPT` arrivals have their own counters
+(`stats()["conflicts"]`, `stats()["stale_results"]`) and are deliberately not
+included in `duplicate_results_dropped`.
 
-## Validation order
+`stats()["incorrect_results"]` counts incorrect first results rejected by the
+validation policy. `stats()["accepted_incorrect_results"]` inspects the ledger
+for records with `correct=False` and is normally 0 because incorrect results are
+not registered.
 
-1. message type is `TASK_RESULT`; payload is the frozen `"!BQI"` shape (13 B);
-2. `Task_ID != 0`, `Worker_ID != 0`, `Attempt_Num >= 1`;
-3. payload fields exist and the worker reported `RESULT_OK`;
-4. value fits unsigned 64-bit; `exec_time_us` fits unsigned 32-bit;
-5. `Task_ID` exists in Member 4's `TaskManager`;
-6. the task is not already `DONE` in the scheduler;
-7. the attempt matches the scheduler's current attempt;
-8. the sender is the worker the task was assigned to.
+Event log fields include: timestamp/mono, endpoint, direction, peer, msg_type, task_id, worker_id, attempt_num, msg_seq, retransmission, receipt_status, size, status, scenario, run_id, verdict.
 
-Length and CRC32 are already enforced by Member 1's decoder before the message
-reaches this module.
+## Commands
 
-## Receipt semantics
-
-| Situation | Receipt | Completion? |
-|---|---|---|
-| first valid result for a `Task_ID` | `ACCEPTED` | yes, once |
-| same `Task_ID`, same value again | `DUPLICATE` | no |
-| same `Task_ID`, different value | `CONFLICT` | no |
-| result from an older attempt | `STALE_ATTEMPT` | no |
-| unknown task, wrong worker, failed result, malformed field | `REJECTED` | no |
-
-Every code except `NONE` tells the worker to stop retrying. A duplicate result
-still receives an ACK so the worker does not retransmit forever.
-
-**Guarantee:** exactly-once *result registration*, not exactly-once
-computation. A worker may execute a task more than once; only the first valid
-result is stored and counted.
-
-## Test
+Run tests:
 
 ```bash
 python -m pytest -q
 ```
 
-The duplicate regression is:
-
-```python
-first  = ledger.process(result_message(task_id, worker_id, attempt, expected))
-second = ledger.process(result_message(task_id, worker_id, attempt, expected))
-assert first.receipt == ReceiptStatus.ACCEPTED
-assert second.receipt == ReceiptStatus.DUPLICATE
-assert ledger.stats()["completion_events"] == 1
-```
-
-## Baseline runner
-
-Run from the repository root on an integration checkout that contains
-`protocol/`, `server/`, `client/`, and `common/`:
+Run a local smoke baseline (code/evidence scaffolding check):
 
 ```bash
-python experiments/run_baseline.py
-python experiments/run_baseline.py --tasks 1000 --workers 4 --timeout 300
+python experiments/run_baseline.py --tasks 20 --workers 4 --timeout 30 --scenario baseline --run-id local-smoke --out results/phase2/baseline/local-smoke
 ```
 
-It binds the coordinator on an OS-assigned port, starts workers 1-4 as
-subprocesses, waits for four real registrations, releases task 1, and stops at
-1,000 completions or the timeout.
+Analyze metrics (expects real run CSVs; warns if <5 runs per scenario):
 
-Artifacts:
-
+```bash
+python experiments/analyze_results.py results/phase2 --min-runs 5
 ```
-results/phase1/baseline/
-    run.log            runner log + worker stdout/stderr references
-    events_server.csv  coordinator packet/event log
-    events.csv         merged, time-ordered event log
-    summary.json       PASS/FAIL, checks, counters, worker exit records
-    worker_1.log ...   worker stdout/stderr
-```
-
-PASS requires all of:
-
-- 4 distinct workers registered and used;
-- 1,000 unique completions and 1,000 ledger records;
-- exactly one completion event per task;
-- zero duplicate results and zero incorrect results;
-- 1,000 `ACCEPTED` ACKs in the packet log;
-- queue exhausted, scheduler finished, run within the timeout;
-- no worker exited before cleanup.
-
-## Phase 1 result
-
-The clean loopback baseline passed:
-
-```
-RESULT: PASS
-completed=1000 total=1000
-accepted_results=1000
-completion_events=1000
-duplicate_results_dropped=0
-erroneous=0
-accepted_acks=1000
-duration=0.580s
-```
-
-See `results/phase1/baseline/summary.json` for the machine-readable record.
 
 ## Integration notes
 
-Two issues found while assembling the member branches locally:
-
-1. `server/server.py` on `jananayel-member2-server` is missing
-   `def _loop(self):` before the receive loop. Without it,
-   `RJDAPServer.start()` raises `AttributeError: '_loop'`.
-2. `WorkerRegistry` defines `__len__`, so an empty injected registry is falsy;
-   `RJDAPServer`'s `registry or WorkerRegistry()` silently creates a new one.
-   The baseline runner therefore uses `server.registry` after construction.
-
-Member 2 should apply the `_loop` fix on their branch. The runner does not
-depend on the second point beyond using `server.registry`.
+- `Task.attempt_history` (populated by `TaskManager.mark_in_progress()`) is the
+  authoritative record of which `(Attempt_Num, Worker_ID)` pairs were issued.
+  Keep recording every dispatch/attempt bump; without it the detector falls
+  back to checking only the current assignment.
+- Rejecting an incorrect first result leaves the task `IN_PROGRESS` and does not
+  clear the scheduler's outstanding slot. Recovery (retry/reassignment) remains
+  Member 4's responsibility.
+- Real 10% loss / 150ms delayed ACK / PCAP evidence must come from integrated M1-M4 runs on Linux/netem.
+- This module does not invent measurement outcomes; it exports raw counters/logs and summarizes observed CSVs.

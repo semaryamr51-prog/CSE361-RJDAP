@@ -52,9 +52,15 @@ class Task:
     first_dispatch_ts: Optional[float] = None
     done_ts: Optional[float] = None
     done_by_worker: Optional[int] = None
+    # Attempt number -> Worker_ID. Keep both recovery metadata and validation.
+    attempt_history: Dict[int, int] = field(default_factory=dict)
 
     def encode_payload(self) -> bytes:
         return pack_dispatch(self.op_type, self.start, self.end)
+
+    def was_dispatched(self, worker_id: int, attempt_num: int) -> bool:
+        """True only if this exact (Attempt_Num, Worker_ID) pair was issued."""
+        return self.attempt_history.get(attempt_num) == worker_id
 
 
 def decode_task_payload(data: bytes):
@@ -161,6 +167,7 @@ class TaskManager:
             t.worker_id = worker_id
             t.prev_workers.append(worker_id)
             t.attempt_num += 1
+            t.attempt_history[t.attempt_num] = worker_id
             t.dispatch_count += 1
             self.dispatched += 1
             return t

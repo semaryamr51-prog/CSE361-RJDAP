@@ -75,7 +75,7 @@ def test_scheduler_notified_exactly_once_and_next_task_released():
     assert accepted.receipt == ReceiptStatus.ACCEPTED
     assert duplicate.receipt == ReceiptStatus.DUPLICATE
     assert scheduler.status()["completed"] == 1
-    assert len(sent) == 2  # initial dispatch + the next task released by mark_completed
+    assert len(sent) == 2
     assert ledger.stats()["completion_events"] == 1
 
 
@@ -106,11 +106,24 @@ def test_failed_result_is_not_registered():
 
 def test_stale_attempt_rejected_after_reassignment():
     tasks, task = one_task()
-    tasks.mark_in_progress(task.task_id, 2)  # attempts bump to 2, same task
+    tasks.mark_in_progress(task.task_id, 2)
     ledger = ResultManager(tasks)
-    decision = ledger.process(result_message(task.task_id, 2, 1, task.expected))
+    # Attempt 1 was issued to worker 1, so worker 1 may still report it late.
+    decision = ledger.process(result_message(task.task_id, 1, 1, task.expected))
     assert decision.receipt == ReceiptStatus.STALE_ATTEMPT
     assert ledger.stats()["stale_results"] == 1
+    assert ledger.stats()["duplicate_results_dropped"] == 0
+
+
+def test_wrong_worker_cannot_replay_a_stale_attempt():
+    tasks, task = one_task()
+    tasks.mark_in_progress(task.task_id, 2)
+    ledger = ResultManager(tasks)
+    # Attempt 1 was issued to worker 1; worker 2 never owned it.
+    decision = ledger.process(result_message(task.task_id, 2, 1, task.expected))
+    assert decision.receipt == ReceiptStatus.REJECTED
+    assert ledger.stats()["stale_results"] == 0
+    assert ledger.stats()["rejected_results"] == 1
 
 
 def test_conflicting_value_is_not_counted_as_completion():
@@ -126,20 +139,36 @@ def test_conflicting_value_is_not_counted_as_completion():
     assert ledger.get(task.task_id).value == task.expected
 
 
-def test_incorrect_first_result_is_flagged_and_completes_task():
-    tasks, task = one_task()
+def test_incorrect_first_result_is_rejected_and_not_completed():
+    tasks = TaskManager(generate_workload(1))
     scheduler = Scheduler(tasks)
     scheduler.add_worker(1)
     scheduler.dispatch_next()
-    assert scheduler.status()["in_progress_ids"] == [task.task_id]
+    task_id = scheduler.status()["in_progress_ids"][0]
+    task = tasks.get(task_id)
 
     ledger = ResultManager(tasks, on_completed=scheduler.mark_completed)
-    decision = ledger.process(result_message(task.task_id, 1, 1, task.expected + 1))
+    decision = ledger.process(result_message(task_id, task.worker_id,
+                                             task.attempt_num, task.expected + 1))
 
-    assert decision.receipt == ReceiptStatus.ACCEPTED
+    assert decision.receipt == ReceiptStatus.REJECTED
     assert decision.correct is False
-    assert scheduler.status()["erroneous"] == 1
+    assert ledger.stats()["accepted_results"] == 0
+    assert ledger.stats()["completion_events"] == 0
     assert ledger.stats()["incorrect_results"] == 1
+    assert ledger.stats()["accepted_incorrect_results"] == 0
+    assert scheduler.status()["completed"] == 0
+    assert scheduler.status()["erroneous"] == 0
+    assert scheduler.status()["in_progress_ids"] == [task_id]
+
+    # A corrected retry for the same issued attempt can still complete the task.
+    retry = ledger.process(result_message(task_id, task.worker_id,
+                                          task.attempt_num, task.expected))
+    assert retry.receipt == ReceiptStatus.ACCEPTED
+    assert ledger.stats()["incorrect_results"] == 1
+    assert ledger.stats()["accepted_incorrect_results"] == 0
+    assert scheduler.status()["completed"] == 1
+    assert scheduler.status()["erroneous"] == 0
 
 
 def test_handle_result_returns_receipt_status_and_never_raises():
@@ -169,12 +198,12 @@ def test_logger_writes_shared_schema_and_merges(tmp_path):
     second = tmp_path / "worker_1.csv"
     merged = tmp_path / "events.csv"
 
-    with CsvEventLogger(str(first)) as log:
+    with CsvEventLogger(str(first), scenario="baseline", run_id="run-1") as log:
         log.event("RX", "TASK_RESULT", "RECEIVED", task_id=1, worker_id=1,
-                  attempt_num=1, size=37, timestamp="100.1")
+                  attempt_num=1, size=37, timestamp="100.1", verdict="ACCEPTED")
     with CsvEventLogger(str(second), endpoint="worker_1") as log:
         log.event("TX", "TASK_RESULT", "SENT", task_id=1, worker_id=1,
-                  attempt_num=1, size=37, timestamp="100.0")
+                  attempt_num=1, size=37, timestamp="100.0", scenario="baseline", run_id="run-1")
 
     count = merge_event_logs([str(first), str(second)], str(merged))
     assert count == 2
@@ -184,6 +213,9 @@ def test_logger_writes_shared_schema_and_merges(tmp_path):
     assert [r["direction"] for r in rows] == ["TX", "RX"]
     assert rows[0]["endpoint"] == "worker_1"
     assert rows[1]["msg_type"] == "TASK_RESULT"
+    assert rows[1]["scenario"] == "baseline"
+    assert rows[1]["run_id"] == "run-1"
+    assert rows[1]["verdict"] == "ACCEPTED"
 
 
 def test_unknown_task_does_not_create_completion():
