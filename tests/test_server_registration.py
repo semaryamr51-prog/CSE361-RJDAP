@@ -1,8 +1,3 @@
-"""
-Member 2 tests: registration, routing and the dispatch -> result -> ACK loop,
-using Member 1's real codec (protocol/).
-"""
-
 import os
 import socket
 import sys
@@ -136,7 +131,6 @@ class TestRegistration(ServerTestBase):
         self.assertEqual(seen, [1])
 
     def test_dispatch_goes_to_listen_port_from_join(self):
-        # worker joins from one socket but asks to receive tasks on another
         sender = self.worker(5)
         listener = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         listener.bind(("127.0.0.1", 0))
@@ -178,7 +172,7 @@ class TestRobustness(ServerTestBase):
         self.assertTrue(any("BadChecksum" in e["status"] for e in self.events))
 
     def test_wrong_payload_size_rejected(self):
-        self.worker(1).send(MsgType.WORKER_JOIN, b"\x00")  # JOIN payload has to be 3 bytes
+        self.worker(1).send(MsgType.WORKER_JOIN, b"\x00")
         self.assertTrue(wait_until(lambda: self.server.stats["malformed"] == 1))
         self.assertEqual(len(self.server.registry), 0)
 
@@ -195,7 +189,7 @@ class TestRobustness(ServerTestBase):
         called = []
         self.server.set_result_handler(lambda m, a: called.append(m) or ReceiptStatus.ACCEPTED)
         self.worker(1).join()
-        imposter = self.worker(1)  # same ID, different port, never joined
+        imposter = self.worker(1)
         imposter.send_result(1, 1, 42)
         with self.assertRaises(socket.timeout):
             imposter.recv(timeout=0.3)
@@ -221,7 +215,7 @@ class TestEndToEnd(ServerTestBase):
     def test_dispatch_result_ack_exchange_with_four_workers(self):
         ledger = {}
 
-        def result_handler(msg, addr):  #mem5
+        def result_handler(msg, addr):
             if msg.header.task_id in ledger:
                 return ReceiptStatus.DUPLICATE
             ledger[msg.header.task_id] = msg.fields["value"]

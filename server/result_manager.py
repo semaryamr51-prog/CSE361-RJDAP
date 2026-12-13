@@ -18,7 +18,6 @@ RESULT_PAYLOAD_SIZE = struct.calcsize(RESULT_PAYLOAD_FMT)  # 13 bytes
 
 @dataclass
 class ResultRecord:
-    """The first accepted result for one Task_ID."""
 
     task_id: int
     worker_id: int
@@ -44,11 +43,6 @@ class ResultRecord:
 
 @dataclass
 class ResultDecision:
-    """Rich decision object used by tests and the baseline runner.
-
-    ``receipt`` is the value Member 2 needs for the ACK header.  The other
-    fields make the decision auditable without re-parsing packets.
-    """
 
     receipt: ReceiptStatus
     newly_completed: bool = False
@@ -60,15 +54,6 @@ class ResultDecision:
 
 
 class ResultManager:
-    """Validate results and register the first accepted result per Task_ID.
-
-    ``tasks`` is Member 4's ``TaskManager`` (source of truth for task state and
-    expected answers).  ``on_completed(task_id, value)`` is called exactly once
-    for a newly accepted result; it is normally
-    ``Scheduler.mark_completed(task_id, value)`` and returns ``True`` on the
-    first completion.  If the callback returns ``False`` the result is not
-    registered as a new completion.
-    """
 
     def __init__(self, tasks, on_completed: Optional[Callable[[int, int], bool]] = None,
                  logger=None, clock: Callable[[], float] = time.time):
@@ -84,7 +69,7 @@ class ResultManager:
         self._rejected = 0
         self._completion_events = 0
 
-    # ---------------------------------------------------------------- logging
+    # logging
     def _log(self, msg: str, **fields) -> None:
         if self._logger is None:
             return
@@ -100,10 +85,8 @@ class ResultManager:
         try:
             self._logger(record)
         except Exception:
-            # Logging must never take down the result path.
             pass
 
-    # ---------------------------------------------------------------- helpers
     def _reject(self, reason: str, value=None, expected=None) -> ResultDecision:
         self._rejected += 1
         self._log("REJECTED", status=reason)
@@ -112,7 +95,6 @@ class ResultManager:
 
     def _duplicate_decision(self, existing: ResultRecord, value: int,
                             attempt_num: int) -> ResultDecision:
-        """Classify a repeat for an already-registered Task_ID."""
         existing.duplicates += 1
         self._duplicate_arrivals += 1
         if attempt_num < existing.attempt_num:
@@ -139,9 +121,7 @@ class ResultManager:
                               value=value, expected=existing.value,
                               correct=existing.correct, record=existing)
 
-    # ---------------------------------------------------------------- public
     def process(self, msg, addr=None) -> ResultDecision:
-        """Validate one decoded TASK_RESULT and decide its receipt status."""
         h = getattr(msg, "header", None)
         fields = getattr(msg, "fields", None) or {}
         if h is None:
@@ -193,8 +173,6 @@ class ResultManager:
             if existing is not None:
                 return self._duplicate_decision(existing, value, attempt_num)
 
-            # A task the scheduler already marked DONE but that is not in this
-            # ledger is still a repeat from the caller's point of view.
             if task.state == TaskState.DONE:
                 self._duplicate_arrivals += 1
                 self._log("DUPLICATE", task_id=task_id, worker_id=worker_id,
@@ -219,10 +197,7 @@ class ResultManager:
             if task.worker_id is not None and task.worker_id != worker_id:
                 return self._reject("Worker_ID does not match the assigned worker",
                                     value=value, expected=expected)
-
-            # Notify the scheduler exactly once.  Do it before publishing the
-            # ledger record while holding the lock, so a concurrent duplicate
-            # cannot slip through between the two operations.
+                
             if self._on_completed is not None:
                 try:
                     accepted = self._on_completed(task_id, value)
@@ -260,19 +235,15 @@ class ResultManager:
                                   expected=expected, correct=correct, record=record)
 
     def handle_result(self, msg, addr=None) -> ReceiptStatus:
-        """Member 2's result-handler callback.
-
-        Returns the ReceiptStatus that goes into ACK_RESULT.  It never raises:
-        an unexpected failure becomes REJECTED so the server loop stays alive.
-        """
+       
         try:
             return self.process(msg, addr).receipt
-        except Exception as exc:  # pragma: no cover - defensive last resort
+        except Exception as exc:  
             self._log("HANDLER_ERROR", status=repr(exc))
             self._rejected += 1
             return ReceiptStatus.REJECTED
 
-    # ---------------------------------------------------------------- queries
+    #queries
     def get(self, task_id: int) -> Optional[ResultRecord]:
         with self._lock:
             return self._records.get(task_id)
