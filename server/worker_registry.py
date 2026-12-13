@@ -285,6 +285,7 @@ class WorkerRegistry:
                     "worker_id": i.worker_id, "ip": i.ip, "port": i.port,
                     "src_port": i.src_port, "status": i.status, "health": i.health,
                     "registered_at": i.registered_at, "last_seen": i.last_seen,
+                    "last_heard": i.last_heard,
                     "join_count": i.join_count, "packets_in": i.packets_in,
                     "packets_out": i.packets_out, "heartbeats": i.heartbeats,
                     "last_uptime_ms": i.last_uptime_ms,

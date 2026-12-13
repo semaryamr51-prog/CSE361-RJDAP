@@ -3,7 +3,7 @@ import enum
 import random
 import struct
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 # Operation codes and the dispatch layout are owned by Member 1 (frozen wire
@@ -22,6 +22,13 @@ class TaskState(enum.Enum):
     PENDING = "PENDING"
     IN_PROGRESS = "IN_PROGRESS"
     DONE = "DONE"
+    FAILED = "FAILED"
+
+
+FAILED = TaskState.FAILED
+PENDING = TaskState.PENDING
+IN_PROGRESS = TaskState.IN_PROGRESS
+DONE = TaskState.DONE
 
 
 @dataclass
@@ -38,6 +45,13 @@ class Task:
     result_correct: Optional[bool] = None
     dispatch_count: int = 0
     done_count: int = 0  # must never exceed 1
+    prev_workers: List[int] = field(default_factory=list)
+    requeue_reason: Optional[str] = None
+    timeouts: int = 0
+    reassigned: bool = False
+    first_dispatch_ts: Optional[float] = None
+    done_ts: Optional[float] = None
+    done_by_worker: Optional[int] = None
 
     def encode_payload(self) -> bytes:
         return pack_dispatch(self.op_type, self.start, self.end)
@@ -81,8 +95,10 @@ class TaskManager:
         self._tasks: Dict[int, Task] = {t.task_id: t for t in tasks}
         self._order: List[int] = sorted(self._tasks)
         self._cursor = 0
+        self._retry: List[int] = []
         self.dispatched = 0
         self.erroneous = 0
+        self.failed = 0
 
     # -- queries ---------------------------------------------------------
     def get(self, task_id: int) -> Optional[Task]:
@@ -103,14 +119,32 @@ class TaskManager:
     def in_progress_ids(self) -> List[int]:
         return self.ids_in_state(TaskState.IN_PROGRESS)
 
+    def failed_ids(self) -> List[int]:
+        return self.ids_in_state(TaskState.FAILED)
+
+    def all_tasks(self) -> List[Task]:
+        with self._lock:
+            return [self._tasks[i] for i in self._order]
+
+    @property
+    def terminal_count(self) -> int:
+        with self._lock:
+            return sum(1 for t in self._tasks.values()
+                       if t.state in (TaskState.DONE, TaskState.FAILED))
+
     def queue_exhausted(self) -> bool:
         with self._lock:
-            return self._cursor >= len(self._order)
+            return not self._retry and self._cursor >= len(self._order)
 
     # -- transitions -----------------------------------------------------
     def take_next_pending(self) -> Optional[Task]:
-        """Next never-dispatched PENDING task, or None. Never returns DONE."""
+        """Next retry, then next never-dispatched PENDING task; never terminal."""
         with self._lock:
+            while self._retry:
+                task_id = self._retry.pop(0)
+                t = self._tasks.get(task_id)
+                if t is not None and t.state == TaskState.PENDING:
+                    return t
             while self._cursor < len(self._order):
                 t = self._tasks[self._order[self._cursor]]
                 self._cursor += 1
@@ -121,10 +155,11 @@ class TaskManager:
     def mark_in_progress(self, task_id: int, worker_id: int) -> Task:
         with self._lock:
             t = self._tasks[task_id]
-            if t.state == TaskState.DONE:
-                raise RuntimeError(f"task {task_id} already DONE; refusing re-dispatch")
+            if t.state in (TaskState.DONE, TaskState.FAILED):
+                raise RuntimeError(f"task {task_id} is terminal; refusing re-dispatch")
             t.state = TaskState.IN_PROGRESS
             t.worker_id = worker_id
+            t.prev_workers.append(worker_id)
             t.attempt_num += 1
             t.dispatch_count += 1
             self.dispatched += 1
@@ -135,7 +170,7 @@ class TaskManager:
         (a repeat never changes state or counters)."""
         with self._lock:
             t = self._tasks.get(task_id)
-            if t is None or t.state == TaskState.DONE:
+            if t is None or t.state in (TaskState.DONE, TaskState.FAILED):
                 return False
             t.state = TaskState.DONE
             t.done_count += 1
@@ -145,9 +180,37 @@ class TaskManager:
                 self.erroneous += 1
             return True
 
+    def requeue(self, task_id: int, worker_id: int, reason: str = "",
+                now: Optional[float] = None) -> bool:
+        with self._lock:
+            t = self._tasks.get(task_id)
+            if t is None or t.state != TaskState.IN_PROGRESS or t.worker_id != worker_id:
+                return False
+            t.state = TaskState.PENDING
+            t.worker_id = None
+            t.requeue_reason = reason
+            if reason == "timeout":
+                t.timeouts += 1
+            if task_id not in self._retry:
+                self._retry.append(task_id)
+            return True
+
+    def mark_failed(self, task_id: int, reason: str = "") -> bool:
+        with self._lock:
+            t = self._tasks.get(task_id)
+            if t is None or t.state in (TaskState.DONE, TaskState.FAILED):
+                return False
+            t.state = TaskState.FAILED
+            t.requeue_reason = reason
+            self.failed += 1
+            self.erroneous += 1
+            return True
+
     def counters(self) -> dict:
         with self._lock:
             done = sum(1 for t in self._tasks.values() if t.state == TaskState.DONE)
             active = sum(1 for t in self._tasks.values() if t.state == TaskState.IN_PROGRESS)
+            failed = sum(1 for t in self._tasks.values() if t.state == TaskState.FAILED)
             return {"total": self.total, "dispatched": self.dispatched,
-                    "active": active, "completed": done, "erroneous": self.erroneous}
+                    "active": active, "completed": done, "failed": failed,
+                    "terminal": done + failed, "erroneous": self.erroneous}

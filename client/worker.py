@@ -32,6 +32,7 @@ class WorkerClient:
         server_host: str = "127.0.0.1",
         server_port: int = 9000,
         listen_port: int = 0,
+        retransmit_interval_s: float = 0.25,
     ):
         if not 1 <= worker_id <= 65535:
             raise ValueError("worker_id must be in 1..65535")
@@ -61,6 +62,7 @@ class WorkerClient:
         self._pending_acks = {}
         self._result_tracker = ResultTracker()
         self._acknowledged_results = set()
+        self.retransmit_interval_s = retransmit_interval_s
 
         self.execution_counts = {}
         self.tasks_completed = 0
@@ -387,20 +389,21 @@ class WorkerClient:
                 None,
             )
 
-    def _check_retries(self) -> None:
-        retries, expired = (
-            self._result_tracker.due_retries()
-        )
+    def retransmit_pending(self, now: float = None) -> int:
+        # Compatibility with Member 4 tests; the ResultTracker retains bounded
+        # retries and backoff. In normal operation the clock is monotonic.
+        if now is None:
+            retries, expired = self._result_tracker.due_retries()
+        else:
+            retries, expired = self._result_tracker.due_retries(now=now)
 
         for result in retries:
             LOG.info(
-                "Retry TASK_RESULT task=%s "
-                "attempt=%s retry=%s",
+                "Retry TASK_RESULT task=%s attempt=%s retry=%s",
                 result.task_id,
                 result.attempt_num,
                 result.retries,
             )
-
             self._send(
                 MsgType.TASK_RESULT,
                 result.payload,
@@ -410,20 +413,15 @@ class WorkerClient:
 
         for task_id, attempt_num in expired:
             LOG.warning(
-                "ACK retry limit reached "
-                "task=%s attempt=%s",
-                task_id,
-                attempt_num,
+                "ACK retry limit reached task=%s attempt=%s",
+                task_id, attempt_num,
             )
+            if self._pending_acks.get(task_id) == attempt_num:
+                self._pending_acks.pop(task_id, None)
+        return len(retries)
 
-            if (
-                self._pending_acks.get(task_id)
-                == attempt_num
-            ):
-                self._pending_acks.pop(
-                    task_id,
-                    None,
-                )
+    def _check_retries(self) -> None:
+        self.retransmit_pending()
 
     def _process(
         self,
