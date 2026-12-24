@@ -4,9 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
+from client.client_reliability import ResultTracker
 from experiments import phase2_recovery as recovery
 from experiments.analyze_results import summarize as analyze
-from protocol.header import MsgType
+from protocol.header import MsgType, ReceiptStatus
 from protocol.messages import decode_message
 from server.reassignment import TimeoutConfig
 
@@ -84,6 +85,72 @@ def test_software_delay_targets_only_ack_packets(tmp_path, monkeypatch):
                               TimeoutConfig(), {"branch": "test", "sha": "test", "remote": ""})
     assert result["result"] == "PASS", result["experiment"]
     assert delayed == [MsgType.ACK_RESULT] * 4
+
+
+@pytest.mark.parametrize("lost,short_drain", [(1, False), (4, False), (None, False), (None, True)])
+def test_phase2_drains_matching_acks_over_udp(tmp_path, monkeypatch, lost, short_drain):
+    original_send = recovery.RJDAPServer._sendto
+    original_drain = recovery.drain_acknowledgments
+    receipts = []
+    task_id = 4
+
+    def send(server, packet, addr, worker_id=None):
+        message = decode_message(packet)
+        if message.type == MsgType.ACK_RESULT and message.header.task_id == task_id:
+            receipts.append(message.header.receipt_status)
+            if lost is None or len(receipts) <= lost:
+                return True
+        return original_send(server, packet, addr, worker_id)
+
+    def drain(directory, workers, records, excluded, timeout_s):
+        assert timeout_s > ResultTracker().retry_window_s
+        return original_drain(directory, workers, records, excluded, 0.15 if short_drain else timeout_s)
+
+    monkeypatch.setattr(recovery.RJDAPServer, "_sendto", send)
+    monkeypatch.setattr(recovery.random.Random, "random", lambda _: 0.99)
+    monkeypatch.setattr(recovery, "drain_acknowledgments", drain)
+    result = recovery.run_one(recovery.SCENARIOS[3], 0, arguments(task_id), tmp_path,
+                              TimeoutConfig(), {"branch": "test", "sha": "test", "remote": ""})
+    experiment = result["experiment"]
+    acks = experiment["acknowledgments"]
+    checks = experiment["checks"]
+    assert checks["exactly_once_result_registration"]
+    assert experiment["ledger"]["completion_events"] == task_id
+    assert receipts[0] == ReceiptStatus.ACCEPTED
+    assert all(value == ReceiptStatus.DUPLICATE for value in receipts[1:])
+    log = (tmp_path / experiment["run_id"] / "worker_4.log").read_text()
+    assert log.count("EXECUTION_START worker=4 task=4 attempt=1 ") == 1
+
+    if lost is not None:
+        assert result["result"] == "PASS", experiment
+        assert len(receipts) == lost + 1
+        assert acks["accepted_results_confirmed"] == task_id
+        assert not acks["pending_results"] and not acks["exhausted_results"]
+    else:
+        assert result["result"] == "FAIL"
+        assert acks["unconfirmed_accepted_results"] == [(4, task_id, 1)]
+        assert not checks["accepted_result_acknowledgment_coverage"]
+        if short_drain:
+            assert not checks["acknowledgment_drain_completed"]
+            assert acks["pending_results"] == [(4, task_id, 1)] and not acks["exhausted_results"]
+            assert not checks["no_pending_result_acknowledgments"]
+        else:
+            assert checks["acknowledgment_drain_completed"]
+            assert acks["exhausted_results"] == [(4, task_id, 1)] and not acks["pending_results"]
+            assert not checks["no_worker_retry_exhaustion"]
+            assert len(receipts) == ResultTracker().max_retries + 1
+
+
+def test_accepted_result_coverage_matches_worker_task_attempt_and_receipt():
+    def evidence(*acks):
+        return {"acks": acks, "ack_pending": set(), "ack_exhausted": [], "shutdown_ack_pending": 0}
+
+    records = [{"worker_id": 2, "task_id": 10, "attempt_num": 3}]
+    workers = {1: evidence((10, 3, "ACCEPTED")),
+               2: evidence((11, 3, "ACCEPTED"), (10, 2, "DUPLICATE"), (10, 3, "STALE_ATTEMPT"))}
+    assert recovery.acknowledgment_evidence(records, workers, set())["unconfirmed_accepted_results"] == [(2, 10, 3)]
+    workers[2] = evidence((10, 3, "DUPLICATE"))
+    assert recovery.acknowledgment_evidence(records, workers, set())["unconfirmed_accepted_results"] == []
 
 
 def test_netem_refuses_an_unisolated_host(monkeypatch):

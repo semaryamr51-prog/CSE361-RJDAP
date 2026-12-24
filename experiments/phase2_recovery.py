@@ -23,6 +23,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from client.client_reliability import RETRY_BACKOFF_CAP_S, ResultTracker
+from client.worker import RECEIVE_POLL_S
 from common.logger import CsvEventLogger, merge_event_logs  # noqa: E402
 from experiments.run_baseline import verify_baseline, worker_evidence  # noqa: E402
 from protocol.header import MsgType, ReceiptStatus  # noqa: E402
@@ -47,6 +49,51 @@ SCENARIOS = [
     "scenario_C_egress_delay_150ms",
     "scenario_D_loss_10pct",
 ]
+ACK_CAPTURE_GRACE_S = 0.3
+
+
+def acknowledgment_evidence(records, evidence, excluded_workers):
+    expected = {(r["worker_id"], r["task_id"], r["attempt_num"]) for r in records
+                if r["worker_id"] not in excluded_workers}
+    receipts = {(wid, task, attempt) for wid, worker in evidence.items()
+                if wid not in excluded_workers
+                for task, attempt, receipt in worker["acks"]
+                if receipt in ("ACCEPTED", "DUPLICATE")}
+    pending = {(wid, task, attempt) for wid, worker in evidence.items()
+               if wid not in excluded_workers for task, attempt in worker["ack_pending"]}
+    exhausted = {(wid, task, attempt) for wid, worker in evidence.items()
+                 if wid not in excluded_workers for task, attempt in worker["ack_exhausted"]}
+    return {
+        "accepted_results_expected": len(expected),
+        "accepted_results_confirmed": len(expected & receipts),
+        "unconfirmed_accepted_results": sorted(expected - receipts),
+        "pending_results": sorted(pending),
+        "exhausted_results": sorted(exhausted),
+        "excluded_workers": sorted(excluded_workers),
+        "shutdown_pending_by_worker": {
+            wid: w["shutdown_ack_pending"] for wid, w in evidence.items() if wid not in excluded_workers
+        },
+    }
+
+
+def drain_acknowledgments(run_dir, workers, records, excluded_workers, timeout_s):
+    deadline = time.monotonic() + timeout_s
+    quiet_since = None
+    while time.monotonic() < deadline:
+        evidence = worker_evidence(run_dir, [wid for wid, _, _ in workers])
+        acks = acknowledgment_evidence(records, evidence, excluded_workers)
+        still_waiting = set(acks["unconfirmed_accepted_results"]) - set(acks["exhausted_results"])
+        now = time.monotonic()
+        if acks["pending_results"] or still_waiting:
+            quiet_since = None
+        elif quiet_since is None:
+            quiet_since = now
+        elif now - quiet_since >= ACK_CAPTURE_GRACE_S:
+            return True
+        if any(proc.poll() is not None for wid, proc, _ in workers if wid not in excluded_workers):
+            return False
+        time.sleep(0.05)
+    return False
 
 
 def summarize(values):
@@ -338,6 +385,11 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
     capture_cmd = None
     capture_output = ""
     capture_info = {}
+    retry_policy = ResultTracker()
+    ack_drain_timeout = (retry_policy.retry_window_s
+                         + (retry_policy.max_retries + 1) * RECEIVE_POLL_S
+                         + 2 * ACK_CAPTURE_GRACE_S)
+    ack_drain_completed = False
     if not args.no_capture:
         if getattr(args, "capture_tool", "dumpcap") == "tcpdump":
             capture_cmd = [args.dumpcap, "-i", args.interface, "-n", "-U", "-s", "0",
@@ -418,16 +470,10 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
             detection_deadline = time.monotonic() + monitor.offline_after + 1
             while "detected_offline_at" not in crash and time.monotonic() < detection_deadline:
                 time.sleep(0.05)
-        ack_deadline = time.monotonic() + 6.0
-        while failure is None and time.monotonic() < ack_deadline:
-            evidence = worker_evidence(run_dir, [wid for wid, _, _ in workers])
-            receipts = {(wid, task, attempt) for wid, worker in evidence.items()
-                        for task, attempt, receipt in worker["acks"] if receipt in ("ACCEPTED", "DUPLICATE")}
-            if all((record["worker_id"], record["task_id"], record["attempt_num"]) in receipts
-                   for record in ledger.records()):
-                break
-            time.sleep(0.05)
-        time.sleep(0.3)
+        if failure is None:
+            ack_drain_completed = drain_acknowledgments(
+                run_dir, workers, ledger.records(), {1} if killed else set(), ack_drain_timeout
+            )
     except Exception as exc:
         failure = "runner error: %r" % (exc,)
     finally:
@@ -466,6 +512,7 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
     status = scheduler.status()
     ledger_stats = ledger.stats()
     evidence = worker_evidence(run_dir, [wid for wid, _, _ in workers])
+    acknowledgments = acknowledgment_evidence(ledger.records(), evidence, {1} if killed else set())
     idle = {wid: evidence.get(wid, {}).get("idle_ms") for wid in range(1, args.workers + 1)}
     measured_idle = [value for value in idle.values() if value is not None]
     merged_path = run_dir / "events.csv"
@@ -527,6 +574,10 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
         "all_tasks_terminal": status["terminal"] == args.tasks,
         "all_tasks_done": status["completed"] == args.tasks,
         "ledger_registered_all": ledger_stats["accepted_results"] == args.tasks,
+        "exactly_once_result_registration": (
+            ledger_stats["completion_events"] == ledger_stats["correct_results"] == args.tasks
+            and all(t.done_count == 1 for t in scheduler.tasks.all_tasks())
+        ),
         "one_completion_per_task": all(t.done_count == 1 for t in scheduler.tasks.all_tasks()),
         "no_erroneous_results": status["erroneous"] == 0,
         "no_incorrect_accepted_results": ledger_stats["accepted_incorrect_results"] == 0,
@@ -535,11 +586,17 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
         "all_workers_registered": sorted(joined) == list(range(1, args.workers + 1)),
         "no_runner_failure": failure is None,
         "no_worker_retry_exhaustion": all(not worker["retry_exhaustions"] for worker in evidence.values()),
+        "acknowledgment_drain_completed": ack_drain_completed,
+        "accepted_result_acknowledgment_coverage": not acknowledgments["unconfirmed_accepted_results"],
+        "no_pending_result_acknowledgments": not acknowledgments["pending_results"],
         "surviving_workers_stayed_alive": all(
             killed and w["worker_id"] == 1 or not w["exited_before_cleanup"] for w in worker_outcomes
         ),
     }
     if os.name != "nt":
+        checks["workers_shutdown_without_pending_acknowledgments"] = all(
+            pending == 0 for pending in acknowledgments["shutdown_pending_by_worker"].values()
+        )
         checks["idle_measurements_match_execution_intervals"] = all(
             (worker["idle_ms"] is None if killed and wid == 1 else worker["idle_verified"])
             for wid, worker in evidence.items()
@@ -659,6 +716,14 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
             wid: evidence.get(wid, {}).get("interval_idle_ms") for wid in idle
         },
         "checks": checks,
+        "acknowledgments": acknowledgments,
+        "result_retry_policy": {
+            "initial_ack_timeout_s": retry_policy.ack_timeout,
+            "max_retries": retry_policy.max_retries,
+            "backoff_cap_s": RETRY_BACKOFF_CAP_S,
+            "retry_window_s": retry_policy.retry_window_s,
+            "drain_timeout_s": ack_drain_timeout,
+        },
         "result": result,
         "failure": failure,
         "scheduler": status,

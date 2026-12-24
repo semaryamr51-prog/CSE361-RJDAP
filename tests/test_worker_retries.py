@@ -1,6 +1,8 @@
 
 from unittest.mock import patch
 
+import pytest
+
 from client.client_reliability import ResultTracker
 from client.worker import WorkerClient
 from protocol.header import MsgType, ReceiptStatus
@@ -83,6 +85,23 @@ def test_retry_limit_stops_retransmission():
     assert retries == []
     assert expired == [(10, 1)]
     assert (10, 1) not in tracker.pending
+
+
+def test_default_retry_window_caps_waits_and_includes_final_ack():
+    tracker = ResultTracker()
+    with patch("client.client_reliability.time.monotonic", return_value=0.0):
+        tracker.track(10, 1, b"result")
+    deadlines = [0.35, 1.05, 2.05, 3.05, 4.05, 5.05, 6.05, 7.05]
+    for retry, deadline in enumerate(deadlines[:-1], 1):
+        pending = tracker.pending[(10, 1)]
+        assert pending.next_retry_at == pytest.approx(deadline)
+        assert tracker.due_retries(now=pending.next_retry_at) == ([pending], [])
+        assert pending.retries == retry
+    final = tracker.pending[(10, 1)].next_retry_at
+    assert final == pytest.approx(deadlines[-1])
+    assert tracker.retry_window_s == pytest.approx(final)
+    assert tracker.due_retries(now=final - 0.001) == ([], [])
+    assert tracker.due_retries(now=final) == ([], [(10, 1)])
 
 
 def test_lost_ack_retransmits_without_reexecution():

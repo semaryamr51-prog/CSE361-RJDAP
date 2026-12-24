@@ -1,0 +1,6 @@
++/private/tmp/rjdap-ack-final-supplement.zsh:31> docker run --rm --init --pull never --network none --cap-drop ALL --cap-add NET_ADMIN --cap-add NET_RAW --security-opt no-new-privileges -e 'FLEETPULSE_ISOLATED_NETEM=1' -e 'PYTHONDONTWRITEBYTECODE=1' -e 'FLEETPULSE_REPO_INFO_FILE=/evidence/repository.json' --mount 'type=bind,source=/private/tmp/rjdap-campaign.OCzUXw/source,target=/work,readonly' --mount 'type=bind,source=/private/tmp/rjdap-campaign.OCzUXw/netem-campaign-20261224T143617Z,target=/evidence' sha256:61c1f91212572834adf4524fd5024dc2754751ca0ac4470db6a638f7247122f1 python3 -m experiments.phase2_recovery --impairment-mode netem --interface lo --dumpcap /usr/bin/dumpcap --config /evidence/scheduler_config.json --workers 4 --tasks 1000 --runs 3 --seed 366 --scenario scenario_D_loss_10pct --out /evidence
+scenario_D_loss_10pct run1 PASS
+scenario_D_loss_10pct run2 PASS
+scenario_D_loss_10pct run3 PASS
+evidence: /evidence
+RESULT: PASS (3/3 runs passed)

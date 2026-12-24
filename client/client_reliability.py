@@ -3,6 +3,9 @@ from dataclasses import dataclass
 import time
 
 
+RETRY_BACKOFF_CAP_S = 1.0
+
+
 @dataclass
 class PendingResult:
     task_id: int
@@ -16,7 +19,7 @@ class ResultTracker:
     def __init__(
         self,
         ack_timeout: float = 0.35,
-        max_retries: int = 4,
+        max_retries: int = 7,
     ):
         if ack_timeout <= 0:
             raise ValueError("ack_timeout must be positive")
@@ -27,6 +30,13 @@ class ResultTracker:
         self.ack_timeout = ack_timeout
         self.max_retries = max_retries
         self.pending = {}
+
+    def _retry_delay(self, retries: int) -> float:
+        return min(self.ack_timeout * (2 ** retries), max(self.ack_timeout, RETRY_BACKOFF_CAP_S))
+
+    @property
+    def retry_window_s(self) -> float:
+        return sum(self._retry_delay(retries) for retries in range(self.max_retries + 1))
 
     def track(
         self,
@@ -74,8 +84,7 @@ class ResultTracker:
 
             result.retries += 1
 
-            backoff = self.ack_timeout * (2 ** result.retries)
-            result.next_retry_at = now + backoff
+            result.next_retry_at = now + self._retry_delay(result.retries)
 
             retries.append(result)
 

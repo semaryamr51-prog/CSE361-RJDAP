@@ -24,6 +24,7 @@ from client.client_reliability import ResultTracker
 
 
 LOG = logging.getLogger("rjdap.worker")
+RECEIVE_POLL_S = 0.25
 
 
 class WorkerClient:
@@ -52,7 +53,7 @@ class WorkerClient:
             socket.SOCK_DGRAM,
         )
         self.socket.bind(("0.0.0.0", listen_port))
-        self.socket.settimeout(0.25)
+        self.socket.settimeout(RECEIVE_POLL_S)
 
         self.listen_port = self.socket.getsockname()[1]
         self.registered = False
@@ -63,6 +64,7 @@ class WorkerClient:
         self._pending_acks = {}
         self._result_tracker = ResultTracker()
         self._acknowledged_results = set()
+        self._exhausted_results = set()
         self._reassembler = Reassembler(structured_types=(
             MsgType.JOIN_ACK, MsgType.TASK_DISPATCH, MsgType.ACK_RESULT,
         ))
@@ -301,6 +303,8 @@ class WorkerClient:
                 header.attempt_num,
             )
             return
+        if key in self._exhausted_results:
+            return
 
         if key not in self._result_tracker.pending:
             self._result_tracker.track(
@@ -374,13 +378,6 @@ class WorkerClient:
             )
             return
 
-        LOG.info(
-            "ACK task=%s attempt=%s receipt_status=%s",
-            task_id,
-            attempt,
-            ReceiptStatus(status).name,
-        )
-
         self._result_tracker.acknowledge(
             task_id,
             attempt,
@@ -393,6 +390,13 @@ class WorkerClient:
                 task_id,
                 None,
             )
+
+        LOG.info(
+            "ACK task=%s attempt=%s receipt_status=%s",
+            task_id,
+            attempt,
+            ReceiptStatus(status).name,
+        )
 
     def retransmit_pending(self, now: float = None) -> int:
         if now is None:
@@ -416,6 +420,7 @@ class WorkerClient:
             )
 
         for task_id, attempt_num in expired:
+            self._exhausted_results.add((task_id, attempt_num))
             LOG.warning(
                 "ACK retry limit reached task=%s attempt=%s",
                 task_id, attempt_num,
@@ -566,6 +571,8 @@ class WorkerClient:
                     self._start_heartbeat()
 
         finally:
+            LOG.info("ACK_SHUTDOWN worker=%s pending=%s",
+                     self.worker_id, len(self._result_tracker.pending))
             self._heartbeat_stop.set()
 
             if self._heartbeat_thread is not None:

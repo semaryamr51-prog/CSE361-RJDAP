@@ -28,6 +28,9 @@ EXECUTION = re.compile(
     r"(?: elapsed_us=\d+)? mono_ns=(\d+)(?: busy_mono_ns=(\d+))?"
 )
 ACK = re.compile(r"\bACK task=(\d+) attempt=(\d+) receipt_status=(\w+)")
+RESULT_TX = re.compile(r"\bTX TASK_RESULT\s+worker=(\d+) task=(\d+) attempt=(\d+) bytes=\d+")
+ACK_EXHAUSTED = re.compile(r"ACK retry limit reached task=(\d+) attempt=(\d+)")
+ACK_SHUTDOWN = re.compile(r"ACK_SHUTDOWN worker=(\d+) pending=(\d+)")
 IDLE_START = re.compile(r"WORKER_IDLE_START worker=\d+ mono_ns=(\d+)")
 IDLE_END = re.compile(r"WORKER_IDLE_TIME worker=\d+ idle_ms=(\d+) mono_ns=(\d+)")
 
@@ -46,13 +49,22 @@ def worker_evidence(directory, worker_ids):
             computing_ns = sum(int(mono) if kind == "FINISH" else -int(busy or mono)
                                for kind, _, _, _, mono, busy in matched)
             interval_idle_ms = (int(idle_end[2]) - int(idle_start[1]) - computing_ns) / 1e6
+        acks = [(int(task), int(attempt), status) for task, attempt, status in ACK.findall(log)]
+        sent = {(int(task), int(attempt)) for worker, task, attempt in RESULT_TX.findall(log)
+                if int(worker) == wid}
+        exhausted = [(int(task), int(attempt)) for task, attempt in ACK_EXHAUSTED.findall(log)]
+        terminal = {(task, attempt) for task, attempt, _ in acks}
+        shutdown = ACK_SHUTDOWN.search(log)
         evidence[wid] = {
             "execution": execution,
-            "acks": [(int(task), int(attempt), status) for task, attempt, status in ACK.findall(log)],
+            "acks": acks,
+            "ack_pending": sent - terminal - set(exhausted),
+            "ack_exhausted": exhausted,
+            "shutdown_ack_pending": int(shutdown[2]) if shutdown and int(shutdown[1]) == wid else None,
             "idle_ms": idle_ms,
             "interval_idle_ms": interval_idle_ms,
             "idle_verified": interval_idle_ms is not None and abs(idle_ms - interval_idle_ms) <= 1.001,
-            "retry_exhaustions": log.count("ACK retry limit reached"),
+            "retry_exhaustions": len(exhausted),
         }
     return evidence
 

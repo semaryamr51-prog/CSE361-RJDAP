@@ -1,0 +1,380 @@
+{
+  "run_id": "scenario_D_loss_10pct_run1",
+  "scenario": "scenario_D_loss_10pct",
+  "run": 1,
+  "seed": 361,
+  "impairment_mode": "netem",
+  "impairment_seed": 361,
+  "software_impairment": false,
+  "netem_transcript": [
+    {
+      "argv": [
+        "tc",
+        "-j",
+        "qdisc",
+        "show",
+        "dev",
+        "lo"
+      ],
+      "returncode": 0,
+      "stdout": "[{\"kind\":\"noqueue\",\"handle\":\"0:\",\"root\":true,\"refcnt\":2,\"options\":{}}]\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tc",
+        "qdisc",
+        "add",
+        "dev",
+        "lo",
+        "root",
+        "handle",
+        "10:",
+        "netem",
+        "loss",
+        "random",
+        "10%",
+        "seed",
+        "361"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tc",
+        "-s",
+        "-j",
+        "qdisc",
+        "show",
+        "dev",
+        "lo"
+      ],
+      "returncode": 0,
+      "stdout": "[{\"kind\":\"netem\",\"handle\":\"10:\",\"root\":true,\"refcnt\":2,\"options\":{\"limit\":1000,\"loss-random\":{\"loss\":0.1,\"correlation\":0},\"seed\":361,\"ecn\":false,\"gap\":0},\"bytes\":0,\"packets\":0,\"drops\":0,\"overlimits\":0,\"requeues\":0,\"backlog\":0,\"qlen\":0}]\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tc",
+        "-s",
+        "-j",
+        "filter",
+        "show",
+        "dev",
+        "lo"
+      ],
+      "returncode": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tc",
+        "-s",
+        "-j",
+        "qdisc",
+        "show",
+        "dev",
+        "lo"
+      ],
+      "returncode": 0,
+      "stdout": "[{\"kind\":\"netem\",\"handle\":\"10:\",\"root\":true,\"refcnt\":2,\"options\":{\"limit\":1000,\"loss-random\":{\"loss\":0.1,\"correlation\":0},\"seed\":361,\"ecn\":false,\"gap\":0},\"bytes\":260395,\"packets\":3252,\"drops\":349,\"overlimits\":0,\"requeues\":0,\"backlog\":0,\"qlen\":0}]\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tc",
+        "-s",
+        "-j",
+        "filter",
+        "show",
+        "dev",
+        "lo"
+      ],
+      "returncode": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tc",
+        "qdisc",
+        "del",
+        "dev",
+        "lo",
+        "root"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "kernel_impairment": {
+    "verified": true,
+    "packets": 3252,
+    "drops": 349,
+    "options": {
+      "limit": 1000,
+      "loss-random": {
+        "loss": 0.1,
+        "correlation": 0
+      },
+      "seed": 361,
+      "ecn": false,
+      "gap": 0
+    }
+  },
+  "software_packets": {
+    "dispatch_dropped": 0,
+    "result_dropped": 0,
+    "ack_dropped": 0,
+    "ack_delayed": 0
+  },
+  "derived_seed_formula": "seed + run_index",
+  "tasks": 1000,
+  "workers": 4,
+  "config": {
+    "initial_timeout_s": 1.0,
+    "min_timeout_s": 0.65,
+    "max_timeout_s": 8.0,
+    "alpha": 0.125,
+    "beta": 0.25,
+    "k": 4.0,
+    "backoff": 2.0,
+    "max_attempts": 5,
+    "tick_s": 0.05,
+    "adaptive": true,
+    "max_outstanding": 16
+  },
+  "max_attempts": 5,
+  "max_outstanding": 16,
+  "host": "de74718950da",
+  "python": "/usr/local/bin/python3",
+  "platform": "Linux-6.12.69-linuxkit-x86_64-with-glibc2.41",
+  "branch": "main",
+  "git_sha": "4ae9cbea31bc312a76137de8989d590642938f36",
+  "repo": "https://github.com/semaryamr51-prog/CSE361-RJDAP.git",
+  "source_sha256": {
+    "client/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "client/client_reliability.py": "f2a2b086cfb699265b61373927ea3c32f80095a05409a4dea0b3eda8c3d0d06d",
+    "client/task_executor.py": "0a73c87d8e9ed733ecd81b1644bb1235ef12eb098677ffdf93f810d1decd7474",
+    "client/worker.py": "2a3206b630a3b9d86bb326720a00ba7f3d3333109fb2915fbf71b4528e5c6aac",
+    "server/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "server/ack_handler.py": "4f84d218158716742815b5cae2c85df0e7d563e47668c290fb7d15f625877bc3",
+    "server/duplicate_detector.py": "642e8178bf10690bf11df3e085bd225b8bbb4927ac824665cf28263b0f7b4cfc",
+    "server/heartbeat_monitor.py": "a9cca89c250518f414742718ad80292f5f5a206357e2e74affd066c84ce49b96",
+    "server/phase2.py": "14f049655344d3012c2d4d743ee46120f35551d7e3d176074957e08c16e914ff",
+    "server/reassignment.py": "bb943bc9dbba2f1644aec368eaf3523f4c97797f5f74a6684bfc087666e71b7e",
+    "server/result_manager.py": "faf0ec41eb2f8afe35cacf6b893af4c5a22c9a22286debcd09e8dc92d1839682",
+    "server/scheduler.py": "59febf706680b218238fa9bd0808eb65b1300e217785f903615866a3a76cae98",
+    "server/server.py": "25bf160187cbe65870b94254a042632e6441ec8a7323945ab066972b6e198c3a",
+    "server/task_manager.py": "e250107b9f4545bb4c5c3f17a3a6f16e3e58b7c41a4297a0479069adf6bc0d12",
+    "server/worker_registry.py": "fc1491ce8bb23a740ada037dfffabf839700a8aa0982855668f90008a6ec9dba",
+    "protocol/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "protocol/example.py": "ab2b2b200d92a2e66c27fca15459fdc8a35d89fb9037ed35f4bb84098bb7690d",
+    "protocol/fragmentation.py": "4694810f1375bb43d3cb73f0f0ed18d89c561105bd6af534282c9e1eaef9dbf9",
+    "protocol/header.py": "9c85d20f69060670d4264b9c1fdf37fee452b297ebd3a67cddbcac597e61c148",
+    "protocol/messages.py": "464df5b3be4d062d9101e9c013862501210e37489cfd917f9d9cc948d2d35db4",
+    "common/__init__.py": "d4a94433b47db4762e714dcfa9f6f50a607c4a85106415417b3859f0c4f324a7",
+    "common/logger.py": "0f0aea7bf79d5fc53ec9762027c003187879e3cc497e90de622ebddd21248ec9",
+    "experiments/Dockerfile.netem": "c47ef55fcba159c2d9b94e3ec683804d1eaed6a6239d4ed7e9504dabd5e7dbc9",
+    "experiments/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "experiments/analyze_results.py": "827328d07a1d493d64838c5acfcde9b8410af014b6d363e07c4a859a195ca8a0",
+    "experiments/demo_worker_crash_liveness.py": "a4a81c73e858ef12c2a2941d1425994f0ae2f28241c790d718667d4c40ef17f2",
+    "experiments/heartbeat_worker.py": "c9c8460af2710c0e827a6185fd562e5967d38a8cc16d33d99f1e2890a4d35904",
+    "experiments/netem_server_delay.sh": "f076fc9808f19d232c43bfd98f7092e6929a7b8aaff5f7fb68b6033238e22d02",
+    "experiments/phase2_recovery.py": "ea03e9a7a1e54f2edf3945d5dfab6305ac5f559fd708cde84835939d471262c9",
+    "experiments/run_baseline.py": "0cc85aeb176649f8eb17bba97616f299e61f21efa0aa36dfc45d3cd932479fc3",
+    "experiments/run_netem_docker.sh": "d74f1fe06997beecdca85df8c7a0cff293c8d7124219e224be5907abe9b8f124",
+    "config/scheduler_config.json": "532c625fada657aeb66bcd74ea4c442d1536ef0ab26d9c81317b2194a8d1908a",
+    "tools/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tools/packet_decoder.py": "4fe116835681fbe8c5b3c41e949266f41eb11cab4698ddff14029f403f0983c6"
+  },
+  "dirty_status": "M client/client_reliability.py\n M client/worker.py\n M experiments/phase2_recovery.py\n M experiments/run_baseline.py\n M tests/test_experiment_regressions.py\n M tests/test_worker_retries.py",
+  "started": "2026-12-24T14:34:51.617178+00:00",
+  "duration": 14.689929,
+  "packet_capture_paths": [
+    "/evidence/scenario_D_loss_10pct_run1/scenario_D_loss_10pct_run1.pcap"
+  ],
+  "capture_error": null,
+  "capture_command": [
+    "/usr/bin/dumpcap",
+    "-i",
+    "lo",
+    "-n",
+    "-F",
+    "pcap",
+    "-f",
+    "udp port 39650",
+    "-w",
+    "/evidence/scenario_D_loss_10pct_run1/scenario_D_loss_10pct_run1.pcap"
+  ],
+  "capture_returncode": 0,
+  "capture_verification": {
+    "records": 3252,
+    "unique_result_task_ids": 1000,
+    "unique_accepted_ack_task_ids": 889,
+    "max_datagram_bytes": 49,
+    "packet_types": {
+      "WORKER_JOIN": 4,
+      "JOIN_ACK": 4,
+      "HEARTBEAT": 93,
+      "TASK_DISPATCH": 1008,
+      "TASK_RESULT": 1135,
+      "ACK_RESULT": 1008
+    },
+    "sha256": "ff6db5502a1b2df2f1fc35de912ca3d94a648e25a207244f890d46366600e1e3"
+  },
+  "server_port": 39650,
+  "crash": {},
+  "execution": {},
+  "worker_idle_time_ms_by_worker": {
+    "1": 11097,
+    "2": 12782,
+    "3": 12847,
+    "4": 13052
+  },
+  "worker_interval_idle_time_ms_by_worker": {
+    "1": 11097.490001,
+    "2": 12782.682238,
+    "3": 12847.816314,
+    "4": 13052.411271
+  },
+  "checks": {
+    "all_tasks_terminal": true,
+    "all_tasks_done": true,
+    "ledger_registered_all": true,
+    "exactly_once_result_registration": true,
+    "one_completion_per_task": true,
+    "no_erroneous_results": true,
+    "no_incorrect_accepted_results": true,
+    "no_failed_tasks": true,
+    "scheduler_finished": true,
+    "all_workers_registered": true,
+    "no_runner_failure": true,
+    "no_worker_retry_exhaustion": true,
+    "acknowledgment_drain_completed": true,
+    "accepted_result_acknowledgment_coverage": true,
+    "no_pending_result_acknowledgments": true,
+    "surviving_workers_stayed_alive": true,
+    "workers_shutdown_without_pending_acknowledgments": true,
+    "idle_measurements_match_execution_intervals": true,
+    "valid_packet_capture": true,
+    "kernel_impairment_verified": true,
+    "duplicate_results_dropped": true
+  },
+  "acknowledgments": {
+    "accepted_results_expected": 1000,
+    "accepted_results_confirmed": 1000,
+    "unconfirmed_accepted_results": [],
+    "pending_results": [],
+    "exhausted_results": [],
+    "excluded_workers": [],
+    "shutdown_pending_by_worker": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    }
+  },
+  "result_retry_policy": {
+    "initial_ack_timeout_s": 0.35,
+    "max_retries": 7,
+    "backoff_cap_s": 1.0,
+    "retry_window_s": 7.05,
+    "drain_timeout_s": 9.65
+  },
+  "result": "PASS",
+  "failure": null,
+  "scheduler": {
+    "total": 1000,
+    "dispatched": 1112,
+    "active": 0,
+    "completed": 1000,
+    "failed": 0,
+    "terminal": 1000,
+    "erroneous": 0,
+    "completed_unique_ids": 1000,
+    "in_progress_ids": [],
+    "failed_ids": [],
+    "queue_exhausted": true,
+    "finished": true,
+    "workers_used": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "online_workers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "per_worker_dispatches": {
+      "1": 275,
+      "2": 273,
+      "3": 280,
+      "4": 284
+    },
+    "per_worker_completions": {
+      "1": 244,
+      "2": 251,
+      "3": 254,
+      "4": 251
+    },
+    "reassigned_task_count": 105,
+    "reassignment_dispatches": 112,
+    "retried_same_worker": 0,
+    "timeouts": 112,
+    "offline_requeues": 0,
+    "send_failures": 0,
+    "late_old_attempt_accepted": 0,
+    "stale_duplicates_ignored": 0,
+    "srtt_s": 0.07777870490301496,
+    "worker_idle_time_ms": 2560.84134200006,
+    "duplicate_results_dropped": 0,
+    "max_outstanding": 16,
+    "peak_outstanding": 16,
+    "elapsed_s": 9.138777078000032
+  },
+  "ledger": {
+    "accepted_results": 1000,
+    "completion_events": 1000,
+    "duplicate_results_dropped": 126,
+    "conflicts": 0,
+    "stale_results": 9,
+    "rejected_results": 0,
+    "correct_results": 1000,
+    "incorrect_results": 0,
+    "accepted_incorrect_results": 0
+  },
+  "worker_processes": [
+    {
+      "worker_id": 1,
+      "exit_code": 0,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 2,
+      "exit_code": 0,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 3,
+      "exit_code": 0,
+      "exited_before_cleanup": false
+    },
+    {
+      "worker_id": 4,
+      "exit_code": 0,
+      "exited_before_cleanup": false
+    }
+  ],
+  "events_csv": "/evidence/scenario_D_loss_10pct_run1/events.csv",
+  "events_server_csv": "/evidence/scenario_D_loss_10pct_run1/events_server.csv",
+  "task_csv": "/evidence/scenario_D_loss_10pct_run1/tasks.csv",
+  "metrics_csv": "/evidence/scenario_D_loss_10pct_run1/metrics.csv"
+}
