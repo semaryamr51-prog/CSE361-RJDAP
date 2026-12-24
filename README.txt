@@ -49,7 +49,7 @@ Run automated tests
 
 python3 -m pytest -q
 
-The combined protocol, baseline, scheduling, reliability, recovery, acknowledgement, and result-ledger suite contains 201 tests. No packet capture privileges or Docker engine are required for the automated tests.
+The combined protocol, baseline, scheduling, reliability, recovery, acknowledgement, and result-ledger suite contains 217 tests. No packet capture privileges or Docker engine are required for the automated tests.
 
 Reproduce recovery and network experiments
 
@@ -122,26 +122,26 @@ Metrics include total_completion_time (seconds), reassigned_task_count (distinct
 Analyze both final campaigns together. The plot command requires matplotlib. Omit --plot-out and the installation step for text results only.
 
 python3 -m pip install matplotlib
-python3 -m experiments.analyze_results results/phase2/netem-campaign-20261224T143235Z results/phase2/netem-campaign-20261224T143617Z --json-out /tmp/fleetpulse-metrics.json --plot-out /tmp/fleetpulse-plots
+python3 -m experiments.analyze_results results/phase2/netem-campaign-20261224T163511Z results/phase2/netem-campaign-20261224T163806Z --json-out /tmp/fleetpulse-metrics.json --plot-out /tmp/fleetpulse-plots
 
 Inspect an existing PCAP with:
 
-python3 -m tools.packet_decoder --pcap results/phase2/netem-campaign-20261224T143235Z/scenario_A_baseline_run1/scenario_A_baseline_run1.pcap
+python3 -m tools.packet_decoder --pcap results/phase2/netem-campaign-20261224T163511Z/scenario_A_baseline_run1/scenario_A_baseline_run1.pcap
 
 Final validation evidence
 
-The final Linux netem measurements cover 23 runs and 23 PCAPs. Every run completed 1,000 tasks correctly with one accepted result per task.
+The final Linux netem measurements for revision 36c079a cover 23 runs and 23 PCAPs with 71,999 decoded datagrams. Every run completed 1,000 tasks correctly with one accepted result per task.
 
 - Sequential baseline (A) — 5/5 passed with zero duplicate executions.
 - Worker crash (B) — 5/5 passed with successful reassignment.
 - Delayed acknowledgments (C) — 5/5 passed with 150 ms outbound ACK delay.
-- Severe loss (D) — 8/8 passed at 10% configured loss, with 104-126 duplicate results suppressed per run and no exhausted retries.
+- Severe loss (D) — 8/8 passed at 10% configured loss, with 89-134 duplicate results suppressed per run and no exhausted retries.
 
 Primary campaign (20 runs, seeds 361-365)
-results/phase2/netem-campaign-20261224T143235Z/
+results/phase2/netem-campaign-20261224T163511Z/
 
 Supplemental loss campaign (3 runs, seeds 366-368)
-results/phase2/netem-campaign-20261224T143617Z/
+results/phase2/netem-campaign-20261224T163806Z/
 
 Use the campaign directory and seed to distinguish repeated run numbers. Earlier campaigns include failed trials and are retained separately. The original Phase 1 baseline is in results/phase1/baseline/.
 
