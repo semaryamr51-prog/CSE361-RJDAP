@@ -9,7 +9,6 @@ from server.task_manager import TaskState
 
 @dataclass
 class ResultDecision:
-    """Classification/decision for one TASK_RESULT."""
 
     receipt: ReceiptStatus
     newly_completed: bool = False
@@ -25,25 +24,6 @@ class ResultDecision:
 
 
 class DuplicateDetector:
-    """Classifies TASK_RESULT messages against task history and the ledger.
-
-    This is the single policy point for duplicate/conflict/stale handling.
-    ResultManager owns locking, persistence, and scheduler notification.
-
-    Policy:
-    * A result is only considered for registration if its ``(Attempt_Num,
-      Worker_ID)`` pair matches a dispatch that was actually issued for the
-      task (``Task.attempt_history``).  This check also applies to replays of
-      already-completed tasks, so a spoofed worker or an attempt the scheduler
-      never issued cannot be reported as DUPLICATE/CONFLICT.
-    * An issued attempt older than the task's current attempt is a valid late
-      attempt: it is classified STALE_ATTEMPT and never changes the ledger.
-    * An attempt number that was never issued (including a future attempt) or
-      a worker other than the one the attempt was issued to is REJECTED.
-    * A correct first result for the current attempt is ACCEPTED.  If the
-      expected answer is known and the first result is wrong, it is REJECTED
-      instead of being registered as a completion.
-    """
 
     def classify(self, *, task, existing, task_id: int, worker_id: int,
                  attempt_num: int, value: int, expected: Optional[int],
@@ -69,7 +49,6 @@ class DuplicateDetector:
                                  attempt_num: int, value: int,
                                  expected: Optional[int],
                                  correct: bool) -> Optional[ResultDecision]:
-        """Validate identity/attempt issuance before any duplicate handling."""
         current_attempt = int(getattr(task, "attempt_num", 0) or 0)
         history = getattr(task, "attempt_history", None)
 
@@ -87,9 +66,6 @@ class DuplicateDetector:
                             "attempt %d" % (worker_id, issued_worker, attempt_num)),
                     value=value, expected=expected, correct=correct)
         else:
-            # Compatibility path for task objects that carry no dispatch
-            # history: reject attempts the scheduler cannot have issued and
-            # wrong workers for the current attempt.
             if attempt_num > current_attempt:
                 return ResultDecision(
                     ReceiptStatus.REJECTED,

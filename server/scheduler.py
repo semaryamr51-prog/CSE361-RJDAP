@@ -1,28 +1,28 @@
 import threading
 import time
 from collections import Counter
-from typing import Callable, List, Optional, Tuple
+from typing import Callable, List, Optional, Tuple, Union
 
+from protocol.fragmentation import fragment_message
+from protocol.header import MAX_BODY, MsgType
 from server.reassignment import ReassignmentManager, TimeoutConfig
 from server.task_manager import TaskManager
 
-EncodeFn = Callable[[int, int, int, bytes], bytes]
+EncodeFn = Callable[[int, int, int, bytes], Union[bytes, List[bytes]]]
 SendFn = Callable[[int, bytes], Optional[bool]]
 
 
-def protocol_encoder() -> EncodeFn:
-
-    from protocol.header import MsgType
-    from protocol.messages import encode_message
-
-    def encode(task_id: int, worker_id: int, attempt_num: int, payload: bytes) -> bytes:
-        return encode_message(
+def protocol_encoder(fragment_size: int = MAX_BODY) -> EncodeFn:
+    def encode(task_id: int, worker_id: int, attempt_num: int, payload: bytes):
+        packets = fragment_message(
             MsgType.TASK_DISPATCH,
             payload,
             task_id=task_id,
             worker_id=worker_id,
             attempt_num=attempt_num,
+            fragment_size=fragment_size,
         )
+        return packets[0] if len(packets) == 1 else packets
 
     return encode
 
@@ -52,6 +52,7 @@ class Scheduler:
         self._worker_idle_total = Counter()
         self._retried_same_worker = 0
         self._retry_contexts = {}
+        self._peak_outstanding = 0
         self.start_time: Optional[float] = None
         self.end_time: Optional[float] = None
         self.finished = threading.Event()
@@ -65,7 +66,6 @@ class Scheduler:
             self._update_worker_idle(worker_id, self._clock())
 
     def _update_worker_idle(self, worker_id: int, now: float) -> None:
-        """Track idle time while an online worker has no assigned work."""
         idle = (self.start_time is not None and self.end_time is None
                 and worker_id in self._online
                 and not self.reassignment.for_worker(worker_id))
@@ -114,6 +114,8 @@ class Scheduler:
             if task.first_dispatch_ts is None:
                 task.first_dispatch_ts = now
             self.reassignment.track(task.task_id, worker, task.attempt_num, now)
+            self._peak_outstanding = max(self._peak_outstanding,
+                                         self.reassignment.inflight_count())
             if reason:
                 self._retry_contexts[task.task_id] = {
                     "prev_worker": prev_worker,
@@ -134,11 +136,9 @@ class Scheduler:
 
     def _transmit(self, item) -> bool:
         worker, task_id, attempt, payload = item
-        packet = self._encode(task_id, worker, attempt, payload) if self._encode else payload
-        ok = True
-        if self._send is not None:
-            result = self._send(worker, packet)
-            ok = result is not False
+        encoded = self._encode(task_id, worker, attempt, payload) if self._encode else payload
+        packets = (encoded,) if isinstance(encoded, bytes) else encoded
+        ok = self._send is None or all(self._send(worker, packet) is not False for packet in packets)
         if self._log:
             self._log("DISPATCH task=%s worker=%s attempt=%s" % (task_id, worker, attempt))
         if ok:
@@ -289,6 +289,7 @@ class Scheduler:
                 "worker_idle_time_ms": idle_time * 1000.0,
                 "duplicate_results_dropped": 0,
                 "max_outstanding": self.cfg.max_outstanding,
+                "peak_outstanding": self._peak_outstanding,
                 "elapsed_s": (None if self.start_time is None else
                               (self.end_time or self._clock()) - self.start_time),
             })

@@ -8,9 +8,9 @@ PROTOCOL_ID = 0xF1EE
 PROTOCOL_VERSION = 1
 
 HEADER_FORMAT = "!HBBIH6BHHI"
-HEADER_SIZE = struct.calcsize(HEADER_FORMAT)  # 24
-MAX_DATAGRAM = 512                            # course limit (application payload)
-MAX_BODY = MAX_DATAGRAM - HEADER_SIZE         # 488
+HEADER_SIZE = struct.calcsize(HEADER_FORMAT)
+MAX_DATAGRAM = 512
+MAX_BODY = MAX_DATAGRAM - HEADER_SIZE
 
 FLAG_RETRANSMISSION = 0x01
 KNOWN_FLAGS_MASK = 0x01
@@ -20,7 +20,7 @@ assert HEADER_SIZE == 24, "header must be exactly 24 bytes"
 
 class MsgType(IntEnum):
     WORKER_JOIN = 1
-    JOIN_ACK = 2          # registration acknowledgement
+    JOIN_ACK = 2
     HEARTBEAT = 3
     TASK_DISPATCH = 4
     TASK_RESULT = 5
@@ -30,16 +30,16 @@ class MsgType(IntEnum):
 
 class ReceiptStatus(IntEnum):
 
-    NONE = 0           # field unused (non-ACK messages)
-    ACCEPTED = 1       # first valid result for this Task_ID -> registered
-    DUPLICATE = 2      # already registered earlier -> ignored, stop retrying
-    STALE_ATTEMPT = 3  # result from an older attempt, task already finished
-    CONFLICT = 4       # same Task_ID but different result/checksum (logged)
-    REJECTED = 5       # unknown task/worker or invalid result
+    NONE = 0
+    ACCEPTED = 1
+    DUPLICATE = 2
+    STALE_ATTEMPT = 3
+    CONFLICT = 4
+    REJECTED = 5
 
 
 class ProtocolError(ValueError):
-    """Base class: any malformed / invalid packet."""
+    pass
 
 
 class TruncatedPacket(ProtocolError):
@@ -103,7 +103,6 @@ class Header:
     protocol_id: int = PROTOCOL_ID
 
     def summary(self) -> str:
-        """One-line description for logs (result ledger's logger can use this)."""
         try:
             name = MsgType(self.msg_type).name
         except ValueError:
@@ -115,7 +114,6 @@ class Header:
 
 
 def compute_checksum(payload: bytes) -> int:
-    """CRC32 of the payload bytes (integrity detection only, NOT security)."""
     return zlib.crc32(payload) & 0xFFFFFFFF
 
 
@@ -155,7 +153,6 @@ def encode_header(h: Header) -> bytes:
 
 
 def decode_header(data: bytes) -> Header:
-    """Parse and validate the first 24 bytes. Raises a ProtocolError subclass."""
     if len(data) < HEADER_SIZE:
         raise TruncatedPacket(f"need {HEADER_SIZE} bytes, got {len(data)}")
     (pid, ver, mtype, task_id, worker_id, attempt, flags, fidx, fcnt,

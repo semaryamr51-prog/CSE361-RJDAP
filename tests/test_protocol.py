@@ -1,4 +1,3 @@
-"""Run from the project root:  python3 -m unittest tests.test_protocol -v"""
 import struct
 import unittest
 
@@ -33,7 +32,7 @@ class RoundTrips(unittest.TestCase):
         m = decode_message(encode_message(MsgType.HEARTBEAT, pack_heartbeat(1234, 56),
                                           worker_id=3, health=h, msg_seq=70000))
         self.assertEqual(unpack_health(m.header.health), {"load_level": 9, "busy": True, "backlog": True})
-        self.assertEqual(m.header.msg_seq, 70000 & 0xFFFF)  # wraps
+        self.assertEqual(m.header.msg_seq, 70000 & 0xFFFF)
         self.assertEqual(m.fields["tasks_completed"], 56)
 
     def test_dispatch(self):
@@ -112,9 +111,9 @@ class MalformedInput(unittest.TestCase):
 
     def test_length_mismatch(self):
         with self.assertRaises(BadLength):
-            decode_message(bytes(self.good()) + b"\x00")      # extra byte
+            decode_message(bytes(self.good()) + b"\x00")
         with self.assertRaises(BadLength):
-            decode_message(bytes(self.good())[:-1])           # missing byte
+            decode_message(bytes(self.good())[:-1])
 
     def test_corrupted_payload_detected_by_crc(self):
         p = self.good(); p[-1] ^= 0xFF
@@ -126,10 +125,10 @@ class MalformedInput(unittest.TestCase):
             decode_message(b"\x00" * 513)
 
     def test_bad_fragment_metadata(self):
-        p = self.good(); p[12], p[13] = 3, 2                  # index 3 of count 2
+        p = self.good(); p[12], p[13] = 3, 2
         with self.assertRaises(BadField):
             decode_header(bytes(p))
-        p = self.good(); p[13] = 0                            # count 0
+        p = self.good(); p[13] = 0
         with self.assertRaises(BadField):
             decode_header(bytes(p))
 
@@ -146,13 +145,13 @@ class MalformedInput(unittest.TestCase):
 
     def test_random_garbage_never_crashes(self):
         import random
-        rng = random.Random(1234)                             # deterministic seed
+        rng = random.Random(1234)
         for _ in range(2000):
             data = bytes(rng.randrange(256) for _ in range(rng.randrange(0, 600)))
             try:
                 decode_message(data)
             except ProtocolError:
-                pass                                          # only ProtocolError allowed
+                pass
 
 
 if __name__ == "__main__":

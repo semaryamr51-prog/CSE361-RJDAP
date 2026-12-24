@@ -1,4 +1,3 @@
-"""result ledger Phase 2 - deduplication/conflict/stale policy tests."""
 
 import unittest
 

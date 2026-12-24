@@ -65,7 +65,6 @@ def test_worker_registration_recovers_after_lost_join_or_ack():
     try:
         first_packet, address = server.recvfrom(512)
         assert decode_message(first_packet).type == MsgType.WORKER_JOIN
-        # The first request or its reply is lost; only the retry receives an ACK.
         retry_packet, retry_address = server.recvfrom(512)
         assert retry_address == address
         assert decode_message(retry_packet).type == MsgType.WORKER_JOIN

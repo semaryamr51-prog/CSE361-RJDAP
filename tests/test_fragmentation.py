@@ -1,15 +1,20 @@
-"""python3 -m unittest tests.test_fragmentation -v"""
 import random
+import threading
+import time
 import unittest
+from unittest.mock import patch
 
+from client.worker import WorkerClient
 from protocol.fragmentation import (MAX_FRAGMENTS, MAX_LOGICAL_PAYLOAD, Reassembler,
                                     fragment_message)
 from protocol.header import BadField, BadLength, MAX_BODY, MAX_DATAGRAM, MsgType
-from protocol.messages import decode_message
+from protocol.messages import decode_message, encode_message
+from server.result_manager import ResultManager
+from server.scheduler import Scheduler, protocol_encoder
+from server.server import RJDAPServer
+from server.task_manager import TaskManager, generate_workload
 
 
-# these tests use oversized TASK_DISPATCH / TASK_RESULT blobs as generic carriers, so they opt in
-# to free-form payloads explicitly (the strict default rejects them - see test_protocol_regressions.py)
 def R(**kw):
     return Reassembler(raw_types=(MsgType.TASK_DISPATCH, MsgType.TASK_RESULT), **kw)
 
@@ -30,7 +35,6 @@ class FakeClock:
 
 class Boundaries(unittest.TestCase):
     def test_sizes_and_fragment_counts(self):
-        # (payload length, expected fragments)
         for n, expected in [(0, 1), (1, 1), (MAX_BODY - 1, 1), (MAX_BODY, 1),
                             (MAX_BODY + 1, 2), (2 * MAX_BODY, 2), (2 * MAX_BODY + 1, 3),
                             (MAX_LOGICAL_PAYLOAD, MAX_FRAGMENTS)]:
@@ -74,7 +78,7 @@ class Reassembly(unittest.TestCase):
 
     def test_duplicate_fragments_ignored_and_released_once(self):
         r = R()
-        stream = [self.pk[0], self.pk[0], self.pk[1], self.pk[1]] + self.pk[2:] + self.pk   # dup storm
+        stream = [self.pk[0], self.pk[0], self.pk[1], self.pk[1]] + self.pk[2:] + self.pk
         res = [m for m in (r.add(p) for p in stream) if m]
         self.assertEqual(len(res), 1)
         self.assertGreaterEqual(r.stats["duplicate_fragments"], 4)
@@ -87,7 +91,7 @@ class Reassembly(unittest.TestCase):
         retry = fragment_message(MsgType.TASK_DISPATCH, self.data, task_id=5, worker_id=2,
                                  attempt_num=1, msg_seq=5, retransmission=True)
         res = [m for m in (r.add(p) for p in retry) if m]
-        self.assertEqual(len(res), 1)                      # sender retry is delivered again
+        self.assertEqual(len(res), 1)
 
     def test_non_fragmented_passes_through(self):
         r = R()
@@ -125,7 +129,7 @@ class Reassembly(unittest.TestCase):
         r = R()
         r.add(self.pk[0])
         liar = fragment_message(MsgType.TASK_DISPATCH, blob(2500), task_id=5, worker_id=2,
-                                attempt_num=1, msg_seq=4)[1]        # same key, count differs
+                                attempt_num=1, msg_seq=4)[1]
         with self.assertRaises(BadField):
             r.add(liar)
 
@@ -146,8 +150,6 @@ class Reassembly(unittest.TestCase):
 
 
 class LossSimulation(unittest.TestCase):
-    """10% datagram loss + reordering + duplicates; sender retries the whole message
-    with a new Msg_Seq (documented policy). Deterministic seed."""
 
     def test_delivers_under_10_percent_loss(self):
         rng = random.Random(2026)
@@ -155,22 +157,110 @@ class LossSimulation(unittest.TestCase):
         r = R()
         delivered, attempts_used = [], []
         for task in range(200):
-            for attempt in range(1, 30):                           # bounded retries
+            for attempt in range(1, 30):
                 pk = fragment_message(MsgType.TASK_RESULT, data, task_id=task, worker_id=1,
                                       attempt_num=1, msg_seq=task * 100 + attempt,
                                       retransmission=attempt > 1)
-                wire = [p for p in pk if rng.random() >= 0.10]      # 10% loss
-                wire += [p for p in wire if rng.random() < 0.05]    # some duplicates
-                rng.shuffle(wire)                                    # reordering
+                wire = [p for p in pk if rng.random() >= 0.10]
+                wire += [p for p in wire if rng.random() < 0.05]
+                rng.shuffle(wire)
                 got = [m for m in (r.add(p) for p in wire) if m]
                 if got:
                     self.assertEqual(got[0].payload, data)
                     delivered.append(task)
                     attempts_used.append(attempt)
                     break
-        self.assertEqual(len(delivered), 200)                       # every message arrived
-        self.assertEqual(len(set(delivered)), 200)                  # none twice
+        self.assertEqual(len(delivered), 200)
+        self.assertEqual(len(set(delivered)), 200)
         self.assertLess(max(attempts_used), 29)
+
+
+class FragmentedUDP(unittest.TestCase):
+    def test_dispatch_fragments_through_real_server_and_worker(self):
+        def wait_for(condition, timeout=3):
+            deadline = time.monotonic() + timeout
+            while not condition() and time.monotonic() < deadline:
+                time.sleep(0.005)
+            self.assertTrue(condition())
+
+        events = []
+        server = RJDAPServer(port=0, event_logger=events.append, recv_timeout=0.02).start()
+        worker = WorkerClient(1, server_port=server.port)
+        worker._reassembler.timeout_s = 0.08
+        tasks = TaskManager(generate_workload(2))
+        fragments = []
+        fragmented_encoder = protocol_encoder(fragment_size=13)
+        normal_encoder = protocol_encoder()
+
+        def encode(task, wid, attempt, payload):
+            encoder = fragmented_encoder if task == 1 else normal_encoder
+            return encoder(task, wid, attempt, payload)
+
+        def send(wid, packet):
+            header = decode_message(packet).header
+            if header.frag_count == 1:
+                return server.send_to_worker(wid, packet)
+            fragments.append(packet)
+            if len(fragments) == header.frag_count:
+                for part in [fragments[1], fragments[1], fragments[0], *fragments]:
+                    self.assertTrue(server.send_to_worker(wid, part))
+            return True
+
+        scheduler = Scheduler(tasks, send=send, encode=encode)
+        ledger = ResultManager(tasks, scheduler.mark_completed)
+        server.set_result_handler(ledger.handle_result)
+        scheduler.add_worker(1)
+        stop = threading.Event()
+        thread = threading.Thread(target=worker.run, args=(stop,), daemon=True)
+
+        def worker_fragments(kind, payload, **fields):
+            size = 7 if kind == MsgType.TASK_RESULT and fields["task_id"] == 1 else MAX_BODY
+            return fragment_message(kind, payload, fragment_size=size, **fields)
+
+        patcher = patch("client.worker.fragment_message", side_effect=worker_fragments)
+        patcher.start()
+        thread.start()
+        try:
+            wait_for(lambda: worker.registered)
+            fields = dict(task_id=1, worker_id=1, attempt_num=1)
+            payload = tasks.get(1).encode_payload()
+            first, second = fragment_message(MsgType.TASK_DISPATCH, payload, msg_seq=5,
+                                             fragment_size=13, **fields)
+            self.assertTrue(server.send_to_worker(1, first))
+            wait_for(lambda: worker._reassembler.stats["expired"] == 1)
+            self.assertTrue(server.send_to_worker(1, second))
+            wait_for(lambda: worker._reassembler.stats["expired"] == 2)
+            self.assertEqual(worker.execution_counts, {})
+
+            first, second = fragment_message(MsgType.TASK_DISPATCH, payload, msg_seq=6,
+                                             fragment_size=13, **fields)
+            corrupt = first[:-1] + bytes([first[-1] ^ 1])
+            conflict = encode_message(MsgType.TASK_DISPATCH, bytes(13), msg_seq=6,
+                                      frag_count=2, **fields)
+            for packet in (corrupt, first, conflict, second):
+                self.assertTrue(server.send_to_worker(1, packet))
+            wait_for(lambda: worker._reassembler.stats["rejected"] == 1)
+            self.assertEqual(worker.execution_counts, {})
+
+            self.assertTrue(scheduler.dispatch_next())
+            wait_for(lambda: worker._acknowledged_results == {(1, 1), (2, 1)})
+            self.assertTrue(scheduler.finished.is_set())
+            self.assertEqual(worker.execution_counts, {1: 1, 2: 1})
+            self.assertEqual(ledger.accepted_ids(), [1, 2])
+            self.assertEqual(ledger.stats()["correct_results"], 2)
+            self.assertEqual(ledger.stats()["duplicate_results_dropped"], 0)
+            self.assertEqual(server._reassembler.stats["completed"], 1)
+            self.assertGreaterEqual(worker._reassembler.stats["duplicate_fragments"], 3)
+            self.assertEqual(
+                sorted((event["task_id"], event["receipt_status"]) for event in events
+                       if event.get("msg_type") == "ACK_RESULT"),
+                [(1, 1), (2, 1)],
+            )
+        finally:
+            stop.set()
+            thread.join(timeout=3)
+            server.stop()
+            patcher.stop()
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ import socket
 import threading
 import time
 
+from protocol.fragmentation import Reassembler
 from protocol.header import MAX_DATAGRAM, MsgType, ProtocolError
 from protocol.messages import (
     JOIN_ALREADY, JOIN_OK, JOIN_REJECTED, decode_message, encode_message,
@@ -18,7 +19,7 @@ from server.worker_registry import (
 
 log = logging.getLogger("rjdap.server")
 
-RECV_BUFFER = 2048
+RECV_BUFFER = 65535
 
 JOIN_WIRE_STATUS = {ACCEPTED: JOIN_OK, REJOINED: JOIN_OK, ALREADY_REGISTERED: JOIN_ALREADY}
 
@@ -91,6 +92,9 @@ class RJDAPServer:
         self._tick_listeners = []
         self._stop_listeners = []
         self._self_touch_types = set()
+        self._reassembler = Reassembler(structured_types=(
+            MsgType.WORKER_JOIN, MsgType.HEARTBEAT, MsgType.TASK_RESULT,
+        ))
 
         self.stats = {"rx": 0, "tx": 0, "malformed": 0, "dropped": 0, "handler_errors": 0}
 
@@ -246,6 +250,7 @@ class RJDAPServer:
             now = time.monotonic()
             if now - last_tick >= self.recv_timeout:
                 last_tick = now
+                self._reassembler.expire(now)
                 for fn in self._tick_listeners:
                     try:
                         fn()
@@ -263,14 +268,27 @@ class RJDAPServer:
             return
 
         h = msg.header
+        if h.msg_type != MsgType.WORKER_JOIN:
+            verdict = self.registry.sender_status(h.worker_id, addr)
+            if verdict != SENDER_OK:
+                self.stats["dropped"] += 1
+                self._log_in(msg, addr, len(data), verdict)
+                return
+
+        if h.frag_count != 1:
+            try:
+                logical = self._reassembler.add_decoded(msg, addr)
+            except ProtocolError as exc:
+                self.stats["malformed"] += 1
+                self._log_in(msg, addr, len(data), "MALFORMED:%s" % exc)
+                return
+            if logical is None:
+                self._log_in(msg, addr, len(data), "FRAGMENT")
+                return
+            msg = logical
+
         if h.msg_type == MsgType.WORKER_JOIN:
             self._handle_join(msg, addr, len(data))
-            return
-
-        verdict = self.registry.sender_status(h.worker_id, addr)
-        if verdict != SENDER_OK:
-            self.stats["dropped"] += 1
-            self._log_in(msg, addr, len(data), verdict)
             return
 
         if h.msg_type not in self._self_touch_types:

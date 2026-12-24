@@ -20,7 +20,6 @@ RESULT_PAYLOAD_SIZE = struct.calcsize(RESULT_PAYLOAD_FMT)
 
 @dataclass
 class ResultRecord:
-    """The first accepted result for one Task_ID."""
 
     task_id: int
     worker_id: int
@@ -45,19 +44,6 @@ class ResultRecord:
 
 
 class ResultManager:
-    """Validate results and register the first accepted result per Task_ID.
-
-    A first result is only registered when its ``(Attempt_Num, Worker_ID)`` was
-    actually issued and, when the task exposes an expected answer, the value is
-    correct.  Incorrect first results are rejected without completing the task.
-
-    ``tasks`` is scheduler's ``TaskManager`` (source of truth for task state and
-    expected answers).  ``on_completed(task_id, value)`` is called exactly once
-    for a newly accepted result; it is normally
-    ``Scheduler.mark_completed(task_id, value)`` and returns ``True`` on the
-    first completion.  If the callback returns ``False`` the result is not
-    registered as a new completion.
-    """
 
     def __init__(self, tasks, on_completed: Optional[Callable[[int, int], bool]] = None,
                  logger=None, clock: Callable[[], float] = time.time,
@@ -71,8 +57,6 @@ class ResultManager:
         self._scenario = scenario
         self._run_id = run_id
         completion_owner = getattr(on_completed, "__self__", None)
-        # Validation and completion must share the scheduler's lock: a timeout
-        # cannot replace the current attempt between these two operations.
         self._lock = (completion_owner._lock
                       if isinstance(completion_owner, Scheduler)
                       and completion_owner.tasks is tasks else threading.RLock())
@@ -116,8 +100,6 @@ class ResultManager:
     def _apply_decision_counters(self, decision: ResultDecision, existing: Optional[ResultRecord]) -> None:
         if decision.receipt == ReceiptStatus.ACCEPTED:
             return
-        # ``duplicate_results_dropped`` means same-value replays only.  Conflicts
-        # and stale attempts have their own counters and must not inflate it.
         if decision.receipt == ReceiptStatus.DUPLICATE:
             if existing is not None:
                 existing.duplicates += 1
@@ -133,7 +115,6 @@ class ResultManager:
 
 
     def process(self, msg, addr=None) -> ResultDecision:
-        """Validate one decoded TASK_RESULT and decide its receipt status."""
         h = getattr(msg, "header", None)
         fields = getattr(msg, "fields", None) or {}
         if h is None:
@@ -187,8 +168,6 @@ class ResultManager:
                                 attempt_num=attempt_num)
 
         with self._lock:
-            # The bound scheduler callback shares this lock, keeping the task
-            # attempt stable through validation and the completion callback.
             task = self.tasks.get(task_id)
             expected = getattr(task, "expected", None)
             correct = (expected is None or value == expected)
@@ -251,11 +230,6 @@ class ResultManager:
             return decision
 
     def handle_result(self, msg, addr=None) -> ReceiptStatus:
-        """coordinator's result-handler callback.
-
-        Returns the ReceiptStatus that goes into ACK_RESULT.  It never raises:
-        an unexpected failure becomes REJECTED so the server loop stays alive.
-        """
         try:
             return self.process(msg, addr).receipt
         except Exception as exc:
@@ -282,10 +256,7 @@ class ResultManager:
                 "stale_results": self._stale,
                 "rejected_results": self._rejected,
                 "correct_results": sum(1 for r in self._records.values() if r.correct),
-                # Operational count: incorrect first results rejected by policy.
                 "incorrect_results": self._incorrect_rejections,
-                # Ledger inspection count; normally 0 because incorrect results
-                # are not registered, but kept for persisted/legacy ledgers.
                 "accepted_incorrect_results": sum(
                     1 for r in self._records.values() if not r.correct),
             }

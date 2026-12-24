@@ -1,4 +1,3 @@
-"""python3 -m unittest tests.test_integrity -v   (checksum / corruption / malformed fragments)"""
 import random
 import unittest
 
@@ -8,15 +7,13 @@ from protocol.header import (BadChecksum, BadField, HEADER_SIZE, MsgType, Protoc
 from protocol.messages import decode_message
 
 
-# these tests use oversized TASK_DISPATCH / TASK_RESULT blobs as generic carriers, so they opt in
-# to free-form payloads explicitly (the strict default rejects them - see test_protocol_regressions.py)
 def R(**kw):
     return Reassembler(raw_types=(MsgType.TASK_DISPATCH, MsgType.TASK_RESULT), **kw)
 
 
 
 def make():
-    data = bytes(range(256)) * 5                    # 1280 bytes -> 3 fragments
+    data = bytes(range(256)) * 5
     return data, fragment_message(MsgType.TASK_DISPATCH, data, task_id=3, worker_id=1,
                                   attempt_num=1, msg_seq=1)
 
@@ -39,13 +36,12 @@ class Integrity(unittest.TestCase):
         with self.assertRaises(BadChecksum):
             r.add(bytes(bad))
         self.assertEqual(r.stats["rejected"], 1)
-        # a clean copy of the same fragment still completes the message afterwards
         r.add(pk[2])
         self.assertEqual(r.add(pk[1]).payload, data)
 
     def test_wrong_checksum_field(self):
         _, pk = make()
-        p = bytearray(pk[0]); p[20] ^= 0x01            # flip a bit inside Payload_Checksum
+        p = bytearray(pk[0]); p[20] ^= 0x01
         with self.assertRaises(BadChecksum):
             decode_message(bytes(p))
 
@@ -57,7 +53,7 @@ class Integrity(unittest.TestCase):
 
     def test_invalid_fragment_metadata(self):
         _, pk = make()
-        p = bytearray(pk[0]); p[12], p[13] = 5, 3      # index 5 of 3
+        p = bytearray(pk[0]); p[12], p[13] = 5, 3
         with self.assertRaises(BadField):
             R().add(bytes(p))
 
@@ -77,7 +73,7 @@ class Integrity(unittest.TestCase):
             try:
                 r.add(bytes(p))
             except ProtocolError:
-                pass                                    # only ProtocolError is allowed
+                pass
         self.assertLessEqual(r.pending, 64)
 
 

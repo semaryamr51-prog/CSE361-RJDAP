@@ -1,4 +1,3 @@
-"""Regression coverage for protocol validation and bounded resource usage."""
 import os
 import unittest
 
@@ -15,12 +14,12 @@ class Issue1_MemoryLimitIsStrict(unittest.TestCase):
     def test_single_incomplete_message_cannot_exceed_limit(self):
         r = Reassembler(max_buffered_bytes=500)
         pk = self.three_fragments()
-        r.add(pk[0])                                    # 488 bytes fits under 500
+        r.add(pk[0])
         self.assertLessEqual(r._bytes, 500)
-        with self.assertRaises(BadLength):              # second fragment would make 976 > 500
+        with self.assertRaises(BadLength):
             r.add(pk[1])
         self.assertLessEqual(r._bytes, 500)
-        self.assertEqual(r.pending, 0)                  # the doomed message was dropped
+        self.assertEqual(r.pending, 0)
         self.assertEqual(r.stats["rejected"], 1)
 
     def test_fragment_larger_than_whole_budget(self):
@@ -55,7 +54,7 @@ class Issue2_StrictPayloadValidation(unittest.TestCase):
                               attempt_num=1, msg_seq=1)
         with self.assertRaises(BadField):
             r.add(pk[0])
-        self.assertEqual(r.pending, 0)                  # nothing buffered for a bad message
+        self.assertEqual(r.pending, 0)
 
     def test_every_fixed_layout_type_is_refused_when_fragmented(self):
         for t in (MsgType.WORKER_JOIN, MsgType.JOIN_ACK, MsgType.HEARTBEAT,
@@ -74,7 +73,7 @@ class Issue2_StrictPayloadValidation(unittest.TestCase):
         r = Reassembler()
         pk = fragment_message(MsgType.ERROR, bytes([9]) + b"x" * 700, task_id=1, worker_id=1, msg_seq=1)
         out = [r.add(p) for p in pk]
-        self.assertEqual(out[-1].fields["code"], 9)     # fields are filled in, not empty
+        self.assertEqual(out[-1].fields["code"], 9)
         self.assertEqual(len(out[-1].fields["text"]), 700)
 
     def test_raw_types_are_an_explicit_opt_in(self):

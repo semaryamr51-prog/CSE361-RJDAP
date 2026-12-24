@@ -7,16 +7,13 @@ from .header import (
     decode_header, encode_header,
 )
 
-# task operation codes (worker implements, scheduler generates)
 OP_SUM_RANGE = 1
 OP_HASH_SCAN = 2
 
-# JOIN_ACK status codes
 JOIN_OK = 0
 JOIN_ALREADY = 1
 JOIN_REJECTED = 2
 
-# TASK_RESULT status codes
 RESULT_OK = 0
 RESULT_FAILED = 1
 
@@ -70,7 +67,7 @@ def pack_error(code: int, text: str = "") -> bytes:
 class Message:
     header: Header
     payload: bytes = b""
-    fields: dict = field(default_factory=dict)  # parsed payload (empty if fragmented)
+    fields: dict = field(default_factory=dict)
 
     @property
     def type(self) -> MsgType:
@@ -92,8 +89,6 @@ def encode_message(msg_type, payload: bytes = b"", *, task_id: int = 0, worker_i
                    attempt_num: int = 0, msg_seq: int = 0, flags: int = 0,
                    frag_index: int = 0, frag_count: int = 1, health: int = 0,
                    receipt_status: int = 0, retransmission: bool = False) -> bytes:
-    """Build a complete datagram (header + payload). Fills length + CRC32 itself.
-    Raises ProtocolError if the result would exceed 512 bytes or a field is invalid."""
     msg_type = MsgType(msg_type)
     if len(payload) > MAX_BODY:
         raise BadLength(f"payload {len(payload)} bytes exceeds max body {MAX_BODY}")
@@ -108,8 +103,6 @@ def encode_message(msg_type, payload: bytes = b"", *, task_id: int = 0, worker_i
 
 
 def decode_message(packet: bytes) -> Message:
-    """Validate and parse a received datagram. Raises a ProtocolError subclass
-    for ANY malformed input - callers should catch ProtocolError and log/drop."""
     if len(packet) > 512:
         raise BadLength(f"datagram {len(packet)} bytes exceeds 512")
     header = decode_header(packet)
@@ -120,7 +113,7 @@ def decode_message(packet: bytes) -> Message:
         raise BadChecksum(f"CRC32 mismatch (expected 0x{header.payload_checksum:08X})")
     msg_type = MsgType(header.msg_type)
     fields = {}
-    if header.frag_count == 1:           # fragments are parsed after reassembly (Phase 2)
+    if header.frag_count == 1:
         fields = _parse_payload(msg_type, payload)
     return Message(header=header, payload=payload, fields=fields)
 

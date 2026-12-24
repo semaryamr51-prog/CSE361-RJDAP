@@ -48,7 +48,6 @@ def test_reassignment_cannot_change_attempt_between_validation_and_completion():
         clock[0] = 2.0
         timeout_thread.start()
         assert timeout_started.wait(2.0)
-        # The timeout is due, but validation still owns the transaction lock.
         assert not timeout_finished.wait(0.1)
     finally:
         release_validation.set()

@@ -1,4 +1,3 @@
-"""result ledger - result ledger, duplicate handling and ACK decision tests."""
 
 import csv
 
@@ -108,7 +107,6 @@ def test_stale_attempt_rejected_after_reassignment():
     tasks, task = one_task()
     tasks.mark_in_progress(task.task_id, 2)
     ledger = ResultManager(tasks)
-    # Attempt 1 was issued to worker 1, so worker 1 may still report it late.
     decision = ledger.process(result_message(task.task_id, 1, 1, task.expected))
     assert decision.receipt == ReceiptStatus.STALE_ATTEMPT
     assert ledger.stats()["stale_results"] == 1
@@ -119,7 +117,6 @@ def test_wrong_worker_cannot_replay_a_stale_attempt():
     tasks, task = one_task()
     tasks.mark_in_progress(task.task_id, 2)
     ledger = ResultManager(tasks)
-    # Attempt 1 was issued to worker 1; worker 2 never owned it.
     decision = ledger.process(result_message(task.task_id, 2, 1, task.expected))
     assert decision.receipt == ReceiptStatus.REJECTED
     assert ledger.stats()["stale_results"] == 0
@@ -161,7 +158,6 @@ def test_incorrect_first_result_is_rejected_and_not_completed():
     assert scheduler.status()["erroneous"] == 0
     assert scheduler.status()["in_progress_ids"] == [task_id]
 
-    # A corrected retry for the same issued attempt can still complete the task.
     retry = ledger.process(result_message(task_id, task.worker_id,
                                           task.attempt_num, task.expected))
     assert retry.receipt == ReceiptStatus.ACCEPTED

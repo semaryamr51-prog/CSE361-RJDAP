@@ -6,12 +6,10 @@ import threading
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-# Operation codes and the dispatch layout are owned by protocol codec (frozen wire
-# contract). Import them instead of re-declaring a second source of truth.
 from protocol.messages import OP_SUM_RANGE, pack_dispatch
 
 TASK_PAYLOAD_FMT = "!BQQQ"
-TASK_PAYLOAD_SIZE = struct.calcsize(TASK_PAYLOAD_FMT)  # 25 bytes, well under 488
+TASK_PAYLOAD_SIZE = struct.calcsize(TASK_PAYLOAD_FMT)
 
 DEFAULT_TASK_COUNT = 1000
 DEFAULT_SEED = 361
@@ -44,7 +42,7 @@ class Task:
     result: Optional[int] = None
     result_correct: Optional[bool] = None
     dispatch_count: int = 0
-    done_count: int = 0  # must never exceed 1
+    done_count: int = 0
     prev_workers: List[int] = field(default_factory=list)
     requeue_reason: Optional[str] = None
     timeouts: int = 0
@@ -52,19 +50,17 @@ class Task:
     first_dispatch_ts: Optional[float] = None
     done_ts: Optional[float] = None
     done_by_worker: Optional[int] = None
-    # Attempt number -> Worker_ID. Keep both recovery metadata and validation.
     attempt_history: Dict[int, int] = field(default_factory=dict)
+    arg3: int = 0
 
     def encode_payload(self) -> bytes:
-        return pack_dispatch(self.op_type, self.start, self.end)
+        return pack_dispatch(self.op_type, self.start, self.end, self.arg3)
 
     def was_dispatched(self, worker_id: int, attempt_num: int) -> bool:
-        """True only if this exact (Attempt_Num, Worker_ID) pair was issued."""
         return self.attempt_history.get(attempt_num) == worker_id
 
 
 def decode_task_payload(data: bytes):
-    """Used by worker's executor. Returns (op_type, start, end)."""
     if len(data) < TASK_PAYLOAD_SIZE:
         raise ValueError("task payload too short")
     op_type, start, end, _arg3 = struct.unpack(TASK_PAYLOAD_FMT, data[:TASK_PAYLOAD_SIZE])
@@ -78,7 +74,6 @@ def compute_expected(op_type: int, start: int, end: int) -> int:
 
 
 def generate_workload(count: int = DEFAULT_TASK_COUNT, seed: int = DEFAULT_SEED) -> List[Task]:
-    """Task_IDs are 1..count (unique). Fixed seed => identical workload each run."""
     rng = random.Random(seed)
     tasks = []
     for tid in range(1, count + 1):
@@ -90,7 +85,6 @@ def generate_workload(count: int = DEFAULT_TASK_COUNT, seed: int = DEFAULT_SEED)
 
 
 class TaskManager:
-    """Thread-safe task registry: states, assignment, counters."""
 
     def __init__(self, tasks: Optional[List[Task]] = None):
         tasks = tasks if tasks is not None else generate_workload()
@@ -106,7 +100,6 @@ class TaskManager:
         self.erroneous = 0
         self.failed = 0
 
-    # -- queries ---------------------------------------------------------
     def get(self, task_id: int) -> Optional[Task]:
         with self._lock:
             return self._tasks.get(task_id)
@@ -142,9 +135,7 @@ class TaskManager:
         with self._lock:
             return not self._retry and self._cursor >= len(self._order)
 
-    # -- transitions -----------------------------------------------------
     def take_next_pending(self) -> Optional[Task]:
-        """Next retry, then next never-dispatched PENDING task; never terminal."""
         with self._lock:
             while self._retry:
                 task_id = self._retry.pop(0)
@@ -173,8 +164,6 @@ class TaskManager:
             return t
 
     def mark_done(self, task_id: int, result: int) -> bool:
-        """PENDING/IN_PROGRESS -> DONE. Returns False if unknown or already DONE
-        (a repeat never changes state or counters)."""
         with self._lock:
             t = self._tasks.get(task_id)
             if t is None or t.state in (TaskState.DONE, TaskState.FAILED):

@@ -3,11 +3,13 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import subprocess
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from collections import Counter
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -21,6 +23,66 @@ from server.server import RJDAPServer  # noqa: E402
 from server.task_manager import TaskManager, generate_workload  # noqa: E402
 
 DEFAULT_OUT = "results/phase1/baseline"
+EXECUTION = re.compile(
+    r"EXECUTION_(START|FINISH) worker=(\d+) task=(\d+) attempt=(\d+)"
+    r"(?: elapsed_us=\d+)? mono_ns=(\d+)(?: busy_mono_ns=(\d+))?"
+)
+ACK = re.compile(r"\bACK task=(\d+) attempt=(\d+) receipt_status=(\w+)")
+IDLE_START = re.compile(r"WORKER_IDLE_START worker=\d+ mono_ns=(\d+)")
+IDLE_END = re.compile(r"WORKER_IDLE_TIME worker=\d+ idle_ms=(\d+) mono_ns=(\d+)")
+
+
+def worker_evidence(directory, worker_ids):
+    evidence = {}
+    for wid in worker_ids:
+        log = (directory / f"worker_{wid}.log").read_text(encoding="utf-8")
+        matched = EXECUTION.findall(log)
+        execution = [(kind, int(worker), int(task), int(attempt), int(mono))
+                     for kind, worker, task, attempt, mono, _ in matched]
+        idle_start, idle_end = IDLE_START.search(log), IDLE_END.search(log)
+        idle_ms = int(idle_end[1]) if idle_end else None
+        interval_idle_ms = None
+        if idle_start and idle_end:
+            computing_ns = sum(int(mono) if kind == "FINISH" else -int(busy or mono)
+                               for kind, _, _, _, mono, busy in matched)
+            interval_idle_ms = (int(idle_end[2]) - int(idle_start[1]) - computing_ns) / 1e6
+        evidence[wid] = {
+            "execution": execution,
+            "acks": [(int(task), int(attempt), status) for task, attempt, status in ACK.findall(log)],
+            "idle_ms": idle_ms,
+            "interval_idle_ms": interval_idle_ms,
+            "idle_verified": interval_idle_ms is not None and abs(idle_ms - interval_idle_ms) <= 1.001,
+            "retry_exhaustions": log.count("ACK retry limit reached"),
+        }
+    return evidence
+
+
+def verify_baseline(status, ledger, evidence, task_ids, worker_ids):
+    expected = set(task_ids)
+    records = ledger.records()
+    accepted = [(r["task_id"], r["worker_id"], r["attempt_num"]) for r in records]
+    executions = [event for worker in evidence.values() for event in worker["execution"]]
+    starts = [(task, worker, attempt) for kind, worker, task, attempt, _ in executions if kind == "START"]
+    finishes = [(task, worker, attempt) for kind, worker, task, attempt, _ in executions if kind == "FINISH"]
+    acks = [(task, wid, attempt) for wid, worker in evidence.items()
+            for task, attempt, receipt in worker["acks"] if receipt == "ACCEPTED"]
+    counts = {"submitted": status["total"], "execution_starts": len(starts),
+              "unique_execution_starts": len({task for task, _, _ in starts}),
+              "execution_finishes": len(finishes),
+              "unique_execution_finishes": len({task for task, _, _ in finishes}),
+              "accepted_acks_received": len(acks),
+              "duplicate_executions": len(starts) - len({task for task, _, _ in starts})}
+    checks = {
+        "submitted_and_completed_expected_tasks": status["total"] == len(expected)
+        and set(ledger.accepted_ids()) == expected and status["completed_unique_ids"] == len(expected),
+        "all_workers_used": status["workers_used"] == list(worker_ids),
+        "exactly_one_start_and_finish_per_task": Counter(starts) == Counter(finishes) == Counter(accepted),
+        "accepted_ack_received_for_every_result": Counter(acks) == Counter(accepted),
+        "sequential": status["max_outstanding"] == status["peak_outstanding"] == 1,
+        "scheduler_finished_and_queue_exhausted": status["finished"] and status["queue_exhausted"],
+        "no_failed_tasks": status["failed"] == 0,
+    }
+    return checks, counts
 
 
 def parse_args(argv=None):
@@ -57,7 +119,6 @@ class RunLog:
 
 
 def count_ack_events(path: Path, receipt: ReceiptStatus) -> int:
-    """Count TX ACK_RESULT rows with a given receipt status in the merged log."""
     if not path.exists():
         return 0
     total = 0
@@ -70,7 +131,6 @@ def count_ack_events(path: Path, receipt: ReceiptStatus) -> int:
 
 
 def terminate_workers(run_log: RunLog, workers, keep_running: bool = False) -> list:
-    """Stop workers gracefully, then force-kill; return exit-code records."""
     records = []
     for item in workers:
         worker_id, proc, handle = item
@@ -102,11 +162,11 @@ def main(argv=None) -> int:
     if not out.is_absolute():
         out = REPO_ROOT / out
     out.mkdir(parents=True, exist_ok=True)
+    if any(out.iterdir()):
+        raise FileExistsError(f"Choose an empty output directory to preserve existing evidence: {out}")
     run_log = RunLog(out / "run.log")
 
     server_log_path = out / "events_server.csv"
-    if server_log_path.exists():
-        server_log_path.unlink()
 
     started_at = time.monotonic()
     started_iso = datetime.now(timezone.utc).isoformat()
@@ -119,8 +179,6 @@ def main(argv=None) -> int:
     tasks = TaskManager(generate_workload(args.tasks, args.seed))
     server = RJDAPServer(args.host, args.port, event_logger=event_logger,
                          recv_timeout=0.05)
-    # WorkerRegistry defines __len__, so an empty registry is falsy and the
-    # server would silently construct its own.  Always use server.registry.
     server.registry.max_workers = max(16, args.workers)
     registry = server.registry
 
@@ -187,7 +245,14 @@ def main(argv=None) -> int:
                 next_report = now + 2.0
             time.sleep(0.05)
 
-    except Exception as exc:  # keep evidence even when setup fails
+        ack_deadline = time.monotonic() + 1.0
+        while failure is None and time.monotonic() < ack_deadline:
+            evidence = worker_evidence(out, [wid for wid, _, _ in workers])
+            if sum(len(worker["acks"]) for worker in evidence.values()) >= args.tasks:
+                break
+            time.sleep(0.02)
+
+    except Exception as exc:
         failure = "runner error: %r" % (exc,)
         run_log(failure)
     finally:
@@ -276,8 +341,15 @@ def main(argv=None) -> int:
             "detail": failure or "none",
         },
     }
+    verified, execution = verify_baseline(
+        scheduler_status, ledger, worker_evidence(out, [wid for wid, _, _ in workers]),
+        range(1, args.tasks + 1), expected_workers,
+    )
+    checks.update({name: {"ok": ok, "detail": str(execution)} for name, ok in verified.items()})
 
     passed = failure is None and all(c["ok"] for c in checks.values())
+    artifacts = {"run_log": out / "run.log", "events_csv": merged_path,
+                 "events_server_csv": server_log_path, "summary_json": out / "summary.json"}
     summary = {
         "protocol": "FleetPulse-RJDAP",
         "phase": 1,
@@ -296,15 +368,14 @@ def main(argv=None) -> int:
         "duration_s": round(duration, 3),
         "checks": checks,
         "scheduler": scheduler_status,
+        "execution": execution,
         "ledger": ledger_stats,
         "server_stats": server.stats,
         "registered_workers": registry.snapshot(),
         "worker_processes": outcome,
         "artifacts": {
-            "run_log": str((out / "run.log").relative_to(REPO_ROOT)),
-            "events_csv": str(merged_path.relative_to(REPO_ROOT)),
-            "events_server_csv": str(server_log_path.relative_to(REPO_ROOT)),
-            "summary_json": str((out / "summary.json").relative_to(REPO_ROOT)),
+            name: str(path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path)
+            for name, path in artifacts.items()
         },
     }
 

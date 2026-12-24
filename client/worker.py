@@ -2,10 +2,12 @@
 
 import argparse
 import logging
+import signal
 import socket
 import threading
 import time
 
+from protocol.fragmentation import Reassembler, fragment_message
 from protocol.header import MsgType, ProtocolError, ReceiptStatus
 from protocol.messages import (
     JOIN_ALREADY,
@@ -13,7 +15,6 @@ from protocol.messages import (
     RESULT_FAILED,
     RESULT_OK,
     decode_message,
-    encode_message,
     pack_heartbeat,
     pack_join,
     pack_result,
@@ -62,6 +63,9 @@ class WorkerClient:
         self._pending_acks = {}
         self._result_tracker = ResultTracker()
         self._acknowledged_results = set()
+        self._reassembler = Reassembler(structured_types=(
+            MsgType.JOIN_ACK, MsgType.TASK_DISPATCH, MsgType.ACK_RESULT,
+        ))
         self.retransmit_interval_s = retransmit_interval_s
 
         self.execution_counts = {}
@@ -84,7 +88,7 @@ class WorkerClient:
         with self._send_lock:
             self._seq = (self._seq + 1) & 0xFFFF
 
-            packet = encode_message(
+            packets = fragment_message(
                 msg_type,
                 payload,
                 worker_id=self.worker_id,
@@ -92,16 +96,16 @@ class WorkerClient:
                 **header_fields,
             )
 
-            self.socket.sendto(packet, self.server_address)
-
-        LOG.info(
-            "TX %-14s worker=%s task=%s attempt=%s bytes=%s",
-            MsgType(msg_type).name,
-            self.worker_id,
-            header_fields.get("task_id", 0),
-            header_fields.get("attempt_num", 0),
-            len(packet),
-        )
+            for packet in packets:
+                self.socket.sendto(packet, self.server_address)
+                LOG.info(
+                    "TX %-14s worker=%s task=%s attempt=%s bytes=%s",
+                    MsgType(msg_type).name,
+                    self.worker_id,
+                    header_fields.get("task_id", 0),
+                    header_fields.get("attempt_num", 0),
+                    len(packet),
+                )
 
     def send_join(self) -> None:
         self._send(
@@ -174,25 +178,21 @@ class WorkerClient:
 
         return int(total * 1000)
 
-    def _begin_execution(self) -> None:
+    def _begin_execution(self) -> float:
+        now = time.monotonic()
         if self._idle_since is not None:
-            self._idle_accumulated_seconds += (
-                time.monotonic() - self._idle_since
-            )
-
+            self._idle_accumulated_seconds += now - self._idle_since
             self._idle_since = None
+        return now
 
-    def _finish_execution(self) -> None:
+    def _finish_execution(self) -> float:
+        now = time.monotonic()
         if self._idle_since is None:
-            self._idle_since = time.monotonic()
+            self._idle_since = now
+        return now
 
-    def _stop_idle_timer(self) -> None:
-        if self._idle_since is not None:
-            self._idle_accumulated_seconds += (
-                time.monotonic() - self._idle_since
-            )
-
-            self._idle_since = None
+    def _stop_idle_timer(self) -> float:
+        return self._begin_execution()
 
     def _on_dispatch(self, message) -> None:
         header = message.header
@@ -216,28 +216,25 @@ class WorkerClient:
             )
             return
 
-        if header.frag_count != 1:
-            LOG.warning(
-                "Cannot process fragmented TASK_DISPATCH"
-            )
-            return
-
         cached = self._results.get(header.task_id)
 
         if cached is None:
-            self._begin_execution()
+            execution_started = self._begin_execution()
             start = time.perf_counter_ns()
 
-            LOG.info(
-                "EXECUTION_START worker=%s task=%s attempt=%s",
-                self.worker_id,
-                header.task_id,
-                header.attempt_num,
-            )
+            def log_start():
+                LOG.info(
+                    "EXECUTION_START worker=%s task=%s attempt=%s mono_ns=%s busy_mono_ns=%s",
+                    self.worker_id,
+                    header.task_id,
+                    header.attempt_num,
+                    time.monotonic_ns(),
+                    round(execution_started * 1e9),
+                )
 
             try:
                 try:
-                    value = execute_task(message.fields)
+                    value = execute_task(message.fields, on_start=log_start)
                     status = RESULT_OK
 
                 except TaskExecutionError as exc:
@@ -254,15 +251,16 @@ class WorkerClient:
                     0xFFFFFFFF,
                 )
 
-                self._finish_execution()
+                execution_finished = self._finish_execution()
 
                 LOG.info(
                     "EXECUTION_FINISH worker=%s task=%s "
-                    "attempt=%s elapsed_us=%s",
+                    "attempt=%s elapsed_us=%s mono_ns=%s",
                     self.worker_id,
                     header.task_id,
                     header.attempt_num,
                     elapsed_us,
+                    round(execution_finished * 1e9),
                 )
 
             cached = (status, value, elapsed_us)
@@ -397,7 +395,6 @@ class WorkerClient:
             )
 
     def retransmit_pending(self, now: float = None) -> int:
-        # ResultTracker bounds retries and applies exponential backoff.
         if now is None:
             retries, expired = self._result_tracker.due_retries()
         else:
@@ -459,8 +456,19 @@ class WorkerClient:
         )
 
         if message.header.frag_count != 1:
-            LOG.warning("Ignoring fragmented %s", message.type.name)
-            return
+            if message.header.worker_id != self.worker_id:
+                return
+            if message.type == MsgType.TASK_DISPATCH and (
+                not self.registered or not message.header.task_id or not message.header.attempt_num
+            ):
+                return
+            try:
+                message = self._reassembler.add_decoded(message, source)
+            except ProtocolError as exc:
+                LOG.warning("RX invalid fragment group: %s", exc)
+                return
+            if message is None:
+                return
 
         if message.type == MsgType.JOIN_ACK:
             if message.header.worker_id != self.worker_id:
@@ -479,6 +487,8 @@ class WorkerClient:
 
             if not self.registered:
                 self._idle_since = time.monotonic()
+                LOG.info("WORKER_IDLE_START worker=%s mono_ns=%s",
+                         self.worker_id, round(self._idle_since * 1e9))
 
             self.registered = True
 
@@ -526,6 +536,7 @@ class WorkerClient:
             next_join_retry_at = time.monotonic() + 0.5
 
             while not stop_event.is_set():
+                self._reassembler.expire()
                 self._check_retries()
 
                 if (
@@ -543,7 +554,7 @@ class WorkerClient:
 
                 try:
                     packet, source = (
-                        self.socket.recvfrom(512)
+                        self.socket.recvfrom(65535)
                     )
 
                 except socket.timeout:
@@ -562,12 +573,13 @@ class WorkerClient:
                     timeout=2.0
                 )
 
-            self._stop_idle_timer()
+            stopped = self._stop_idle_timer()
 
             LOG.info(
-                "WORKER_IDLE_TIME worker=%s idle_ms=%s",
+                "WORKER_IDLE_TIME worker=%s idle_ms=%s mono_ns=%s",
                 self.worker_id,
                 self.worker_idle_time_ms,
+                round(stopped * 1e9),
             )
 
             self.socket.close()
@@ -615,8 +627,10 @@ def main():
         args.listen_port,
     )
 
+    stop_event = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stop_event.set())
     try:
-        worker.run()
+        worker.run(stop_event)
 
     except KeyboardInterrupt:
         LOG.info(

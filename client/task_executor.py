@@ -5,16 +5,10 @@ UINT64_MAX = (1 << 64) - 1
 
 
 class TaskExecutionError(ValueError):
-    """A dispatched task is malformed or unsupported by this worker."""
+    pass
 
 
-def execute_task(fields: dict) -> int:
-    """Execute a decoded TASK_DISPATCH payload and return an unsigned 64-bit result.
-
-    SUM_RANGE: inclusive arithmetic sum arg1 .. arg2.
-    HASH_SCAN: number of integers in [arg1, arg2] whose SHA-256(str(n))
-               first four bytes, interpreted as uint32 big-endian, are < arg3.
-    """
+def execute_task(fields: dict, *, on_start=None) -> int:
     try:
         operation = fields["op"]
         start = fields["arg1"]
@@ -31,7 +25,8 @@ def execute_task(fields: dict) -> int:
         raise TaskExecutionError("arg1 must not be greater than arg2")
 
     if operation == OP_SUM_RANGE:
-        # O(1): avoids doing billions of additions for a wide numeric range.
+        if on_start is not None:
+            on_start()
         count = end - start + 1
         value = count * (start + end) // 2
     elif operation == OP_HASH_SCAN:
@@ -43,6 +38,8 @@ def execute_task(fields: dict) -> int:
             prefix = int.from_bytes(digest[:4], "big")
             if prefix < threshold:
                 value += 1
+            if number == start and on_start is not None:
+                on_start()
     else:
         raise TaskExecutionError(f"unsupported task operation: {operation}")
 

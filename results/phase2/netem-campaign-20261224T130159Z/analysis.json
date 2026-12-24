@@ -1,0 +1,232 @@
+{
+  "scenarios": {
+    "scenario_A_baseline": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_A_baseline_run1",
+        "scenario_A_baseline_run2",
+        "scenario_A_baseline_run3",
+        "scenario_A_baseline_run4",
+        "scenario_A_baseline_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 1.524131,
+          "median": 1.552799,
+          "max": 1.692052,
+          "range": 0.167921,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 9439.0,
+          "median": 9543.0,
+          "max": 10090.0,
+          "range": 651.0,
+          "n": 5
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 1,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 5,
+      "variance_explanation": "completion time spread=0.168s (min=1.524, max=1.692); reassignments min/max=0/0; duplicate drops min/max=0/0."
+    },
+    "scenario_B_hard_kill_worker_1": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_B_hard_kill_worker_1_run1",
+        "scenario_B_hard_kill_worker_1_run2",
+        "scenario_B_hard_kill_worker_1_run3",
+        "scenario_B_hard_kill_worker_1_run4",
+        "scenario_B_hard_kill_worker_1_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 4.164399,
+          "median": 4.317229,
+          "max": 4.365951,
+          "range": 0.2015519999999995,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 70.0,
+          "median": 72.0,
+          "max": 79.0,
+          "range": 9.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": null,
+          "median": null,
+          "max": null,
+          "range": null,
+          "n": 0
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 16,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 5,
+      "variance_explanation": "completion time spread=0.202s (min=4.164, max=4.366); reassignments min/max=70/79; duplicate drops min/max=0/0."
+    },
+    "scenario_C_egress_delay_150ms": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_C_egress_delay_150ms_run1",
+        "scenario_C_egress_delay_150ms_run2",
+        "scenario_C_egress_delay_150ms_run3",
+        "scenario_C_egress_delay_150ms_run4",
+        "scenario_C_egress_delay_150ms_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 1.356623,
+          "median": 1.387813,
+          "max": 1.817547,
+          "range": 0.4609240000000001,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 9386.0,
+          "median": 9531.0,
+          "max": 11141.0,
+          "range": 1755.0,
+          "n": 5
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 16,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 5,
+      "variance_explanation": "completion time spread=0.461s (min=1.357, max=1.818); reassignments min/max=0/0; duplicate drops min/max=0/0."
+    },
+    "scenario_D_loss_10pct": {
+      "runs": 8,
+      "run_ids": [
+        "scenario_D_loss_10pct_run1",
+        "scenario_D_loss_10pct_run2",
+        "scenario_D_loss_10pct_run3",
+        "scenario_D_loss_10pct_run4",
+        "scenario_D_loss_10pct_run5",
+        "scenario_D_loss_10pct_run1",
+        "scenario_D_loss_10pct_run2",
+        "scenario_D_loss_10pct_run3"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 8.706094,
+          "median": 12.3298615,
+          "max": 15.329598,
+          "range": 6.6235040000000005,
+          "n": 6
+        },
+        "reassigned_task_count": {
+          "min": 101.0,
+          "median": 114.0,
+          "max": 127.0,
+          "range": 26.0,
+          "n": 6
+        },
+        "duplicate_results_dropped": {
+          "min": 101.0,
+          "median": 107.5,
+          "max": 123.0,
+          "range": 22.0,
+          "n": 6
+        },
+        "worker_idle_time_ms": {
+          "min": 46035.0,
+          "median": 55557.0,
+          "max": 63576.0,
+          "range": 17541.0,
+          "n": 6
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 16,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 6,
+      "variance_explanation": "completion time spread=6.624s (min=8.706, max=15.330); reassignments min/max=101/127; duplicate drops min/max=101/123."
+    }
+  },
+  "warnings": []
+}

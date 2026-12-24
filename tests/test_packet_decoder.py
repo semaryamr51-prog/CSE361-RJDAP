@@ -1,4 +1,3 @@
-"""python3 -m unittest tests.test_packet_decoder -v  (builds tiny synthetic captures)"""
 import os
 import struct
 import tempfile

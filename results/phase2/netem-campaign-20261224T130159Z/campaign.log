@@ -1,0 +1,35 @@
++/private/tmp/rjdap-run-campaign.zsh:31> docker run --rm --init --pull never --network none --cap-drop ALL --cap-add NET_ADMIN --cap-add NET_RAW --security-opt no-new-privileges -e 'FLEETPULSE_ISOLATED_NETEM=1' -e 'PYTHONDONTWRITEBYTECODE=1' -e 'FLEETPULSE_REPO_INFO_FILE=/evidence/repository.json' --mount 'type=bind,source=/private/tmp/rjdap-campaign.xG5Lre/source,target=/work,readonly' --mount 'type=bind,source=/private/tmp/rjdap-campaign.xG5Lre/netem-campaign-20261224T130159Z,target=/evidence' sha256:48eb4d59294bcc2d26fb0d037315cb6b2f2e4f39473137febb04410271e48ab8 python3 -m experiments.phase2_recovery --impairment-mode netem --interface lo --dumpcap /usr/bin/dumpcap --config /evidence/scheduler_config.json --workers 4 --tasks 1000 --runs 5 --out /evidence
+scenario_A_baseline run1 PASS
+scenario_A_baseline run2 PASS
+scenario_A_baseline run3 PASS
+scenario_A_baseline run4 PASS
+scenario_A_baseline run5 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1542ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3055ms)
+scenario_B_hard_kill_worker_1 run1 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1579ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3110ms)
+scenario_B_hard_kill_worker_1 run2 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1632ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3021ms)
+scenario_B_hard_kill_worker_1 run3 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1520ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3035ms)
+scenario_B_hard_kill_worker_1 run4 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1582ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3095ms)
+scenario_B_hard_kill_worker_1 run5 PASS
+scenario_C_egress_delay_150ms run1 PASS
+scenario_C_egress_delay_150ms run2 PASS
+scenario_C_egress_delay_150ms run3 PASS
+scenario_C_egress_delay_150ms run4 PASS
+scenario_C_egress_delay_150ms run5 PASS
+scenario_D_loss_10pct run1 PASS
+worker 4 ACTIVE -> SUSPECT (missed_heartbeats:silent_1537ms)
+scenario_D_loss_10pct run2 PASS
+scenario_D_loss_10pct run3 PASS
+scenario_D_loss_10pct run4 FAIL
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1607ms)
+scenario_D_loss_10pct run5 PASS
+evidence: /evidence
+RESULT: FAIL (19/20 runs passed)

@@ -1,17 +1,3 @@
-"""
-FleetPulse-RJDAP packet decoder / capture parser (protocol codec, Phase 2)
-
-Turns raw bytes or a Wireshark/tcpdump capture into readable RJDAP lines.
-Standard library only.
-
-  python3 -m tools.packet_decoder --hex "F1EE0104..."            # one packet as hex
-  python3 -m tools.packet_decoder --pcap capture.pcapng --port 9000
-  python3 -m tools.packet_decoder --pcap capture.pcap --port 9000 --verbose
-  cat hexlines.txt | python3 -m tools.packet_decoder              # one hex packet per line
-
-Reads classic .pcap and .pcapng. Link types: Ethernet(1), BSD loopback(0, what macOS
-uses for lo0), DLT_LOOP(108), Linux cooked(113), raw IP(12/101). IPv4 + UDP only.
-"""
 import argparse
 import struct
 import sys
@@ -20,30 +6,28 @@ from typing import Iterator, Tuple
 from protocol.header import HEADER_SIZE, MsgType, ProtocolError, ReceiptStatus, unpack_health
 from protocol.messages import decode_message
 
-Record = Tuple[float, str, int, str, int, bytes]   # ts, src, sport, dst, dport, udp payload
+Record = Tuple[float, str, int, str, int, bytes]
 
 
-# ------------------------------------------------------------------ capture reading
 def _strip_link(linktype: int, data: bytes):
-    """Return the IPv4 packet inside a link-layer frame, or None."""
-    if linktype == 1:                                  # Ethernet
+    if linktype == 1:
         if len(data) < 14:
             return None
         et, off = struct.unpack("!H", data[12:14])[0], 14
-        while et in (0x8100, 0x88A8) and len(data) >= off + 4:   # VLAN tags
+        while et in (0x8100, 0x88A8) and len(data) >= off + 4:
             et, off = struct.unpack("!H", data[off + 2:off + 4])[0], off + 4
         return data[off:] if et == 0x0800 else None
-    if linktype == 0:                                  # BSD loopback, host-order family
+    if linktype == 0:
         fam = struct.unpack("<I", data[:4])[0] if len(data) >= 4 else 0
         return data[4:] if fam == 2 else None
-    if linktype == 108:                                # DLT_LOOP, network-order family
+    if linktype == 108:
         fam = struct.unpack("!I", data[:4])[0] if len(data) >= 4 else 0
         return data[4:] if fam == 2 else None
-    if linktype == 113:                                # Linux cooked v1
+    if linktype == 113:
         if len(data) < 16:
             return None
         return data[16:] if struct.unpack("!H", data[14:16])[0] == 0x0800 else None
-    if linktype in (12, 101):                          # raw IP
+    if linktype in (12, 101):
         return data
     return None
 
@@ -86,26 +70,26 @@ def read_capture(path: str) -> Iterator[Record]:
 def _read_pcapng(raw: bytes) -> Iterator[Record]:
     end, pos, ifaces = "<", 0, []
     while pos + 12 <= len(raw):
-        if raw[pos:pos + 4] == b"\x0a\x0d\x0d\x0a":     # section header: byte order magic
+        if raw[pos:pos + 4] == b"\x0a\x0d\x0d\x0a":
             end = "<" if raw[pos + 8:pos + 12] == b"\x4d\x3c\x2b\x1a" else ">"
             ifaces = []
         btype, blen = struct.unpack(end + "II", raw[pos:pos + 8])
         if blen < 12:
             break
         body = raw[pos + 8:pos + blen - 4]
-        if btype == 1:                                  # interface description
+        if btype == 1:
             linktype = struct.unpack(end + "H", body[:2])[0]
             unit, o = 1e-6, 8
             while o + 4 <= len(body):
                 code, olen = struct.unpack(end + "HH", body[o:o + 4])
                 if code == 0:
                     break
-                if code == 9 and olen >= 1:             # if_tsresol
+                if code == 9 and olen >= 1:
                     v = body[o + 4]
                     unit = 10.0 ** -(v & 0x7F) if not v & 0x80 else 2.0 ** -(v & 0x7F)
                 o += 4 + ((olen + 3) & ~3)
             ifaces.append((linktype, unit))
-        elif btype == 6 and ifaces:                     # enhanced packet block
+        elif btype == 6 and ifaces:
             iid, th, tl, cap, _orig = struct.unpack(end + "IIIII", body[:20])
             if iid < len(ifaces):
                 linktype, unit = ifaces[iid]
@@ -121,7 +105,6 @@ def _record(ts: float, linktype: int, frame: bytes):
     return (ts,) + udp if udp else None
 
 
-# ------------------------------------------------------------------ describing packets
 def describe(packet: bytes, verbose: bool = False) -> str:
     try:
         m = decode_message(packet)

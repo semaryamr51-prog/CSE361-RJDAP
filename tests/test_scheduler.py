@@ -1,8 +1,3 @@
-"""scheduler - Phase 1 scheduler/task-registry tests.
-
-These tests are transport-free: a fake ``send`` collects packets and the real
-protocol codec builds them, so the wire contract is exercised end to end.
-"""
 import pytest
 
 from protocol.header import MsgType
@@ -23,7 +18,6 @@ def test_expected_matches_bruteforce_and_payload_roundtrip():
         op, s, e = decode_task_payload(t.encode_payload())
         assert op == OP_SUM_RANGE and (s, e) == (t.start, t.end)
         assert t.expected == sum(range(s, e + 1))
-    # protocol codec's frozen TASK_DISPATCH body is "!BQQQ" = 25 bytes.
     assert len(generate_workload(1)[0].encode_payload()) == 25
 
 
@@ -47,7 +41,6 @@ def make_sched(n=1000):
 
 
 def run_all(s):
-    """Fake perfect workers: answer each dispatch, one outstanding at a time."""
     assert s.dispatch_next()
     while not s.finished.is_set():
         (tid,) = [t for t in s.tasks.in_progress_ids()]
@@ -70,7 +63,6 @@ def test_baseline_1000_sequential_all_workers_used():
         t = s.tasks.get(i)
         assert t is not None and t.done_count == 1 and t.dispatch_count == 1
 
-    # The packets really are valid FleetPulse TASK_DISPATCH datagrams.
     worker, packet = sent[0]
     msg = decode_message(packet)
     assert msg.type == MsgType.TASK_DISPATCH
@@ -80,7 +72,7 @@ def test_baseline_1000_sequential_all_workers_used():
 def test_only_one_outstanding_task():
     s, sent = make_sched(10)
     assert s.dispatch_next()
-    assert not s.dispatch_next()          # blocked until completion
+    assert not s.dispatch_next()
     assert len(s.tasks.in_progress_ids()) == 1
 
 
@@ -90,7 +82,7 @@ def test_duplicate_completion_ignored_and_done_never_redispatched():
     t = s.tasks.get(1)
     assert t is not None
     assert s.mark_completed(1, t.expected) is True
-    assert s.mark_completed(1, t.expected) is False   # repeat: no effect
+    assert s.mark_completed(1, t.expected) is False
     assert s.tasks.counters()["completed"] == 1
     with pytest.raises(RuntimeError):
         s.tasks.mark_in_progress(1, 2)

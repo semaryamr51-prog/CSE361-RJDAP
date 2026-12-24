@@ -19,13 +19,16 @@ METRICS_CSV_FIELDS = [
     "late_old_attempt_accepted", "stale_duplicates_ignored", "srtt_s",
     "success", "duplicate_results_dropped", "worker_idle_time_ms",
     "rejected", "conflict", "stale",
+    "scheduler_observed_idle_time_ms", "measured_workers_idle_time_ms",
+    "workers_with_idle_measurement", "impairment_mode", "max_outstanding",
+    "scheduler_config",
 ]
 
 
 @dataclass
 class TimeoutConfig:
     initial_timeout_s: float = 1.0
-    min_timeout_s: float = 0.25
+    min_timeout_s: float = 0.65
     max_timeout_s: float = 8.0
     alpha: float = 0.125
     beta: float = 0.25

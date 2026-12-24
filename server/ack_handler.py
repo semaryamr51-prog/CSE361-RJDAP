@@ -9,7 +9,6 @@ ACK_PAYLOAD_SIZE = 5
 
 def build_ack_packet(task_id: int, worker_id: int, attempt_num: int,
                      receipt: ReceiptStatus, msg_seq: int = 0) -> bytes:
-    """Build a complete ACK_RESULT datagram using the protocol codec."""
     receipt = ReceiptStatus(int(receipt))
     return encode_message(
         MsgType.ACK_RESULT,
@@ -30,12 +29,6 @@ def receipt_name(receipt) -> str:
 
 
 def should_stop_retrying(receipt) -> bool:
-    """Every defined receipt code except NONE tells the worker to stop.
-
-    REJECTED is included by protocol policy: the server will not accept the
-    same attempt again.  Recovering a rejected task (retry/reassignment) is the
-    scheduler's responsibility, not a reason for the worker to keep resending.
-    """
     return int(receipt) != int(ReceiptStatus.NONE)
 
 

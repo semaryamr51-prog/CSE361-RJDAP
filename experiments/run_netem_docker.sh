@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run only after approving NET_ADMIN/NET_RAW inside this isolated container.
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 EVIDENCE_DIR="${1:-$PROJECT_DIR/results/phase2/netem-$(date -u +%Y%m%dT%H%M%SZ)}"
 if [[ $# -gt 0 ]]; then shift; fi
@@ -35,7 +34,6 @@ for name, args in [('branch', ['rev-parse', '--abbrev-ref', 'HEAD']),
 (output / 'Dockerfile.netem').write_bytes((project / 'experiments/Dockerfile.netem').read_bytes())
 PY
 
-# --network none provides only this container's loopback; no host interface is used.
 docker run --rm --init --network none \
     --cap-drop ALL --cap-add NET_ADMIN --cap-add NET_RAW \
     --security-opt no-new-privileges \

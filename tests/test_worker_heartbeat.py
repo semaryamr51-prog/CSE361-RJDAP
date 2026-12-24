@@ -92,8 +92,8 @@ def test_heartbeat_during_long_execution():
         with patch.object(worker, "_send") as mock_send:
             with patch(
                 "client.worker.execute_task",
-                side_effect=lambda fields: (
-                    time.sleep(0.16) or 55
+                side_effect=lambda fields, *, on_start: (
+                    on_start() or time.sleep(0.16) or 55
                 ),
             ):
                 worker._start_heartbeat()

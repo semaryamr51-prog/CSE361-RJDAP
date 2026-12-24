@@ -42,10 +42,14 @@ def test_run_one_exports_success_metric(tmp_path):
         0,
         args,
         tmp_path,
-        TimeoutConfig(max_outstanding=1),
+        TimeoutConfig(max_outstanding=16),
         {"branch": "test-branch", "sha": "test", "remote": ""},
     )
     run_id = result["experiment"]["run_id"]
     with open(tmp_path / run_id / "metrics.csv", newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     assert rows[0]["success"] == str(int(result["result"] == "PASS"))
+    assert result["result"] == "PASS", result["experiment"]
+    assert result["experiment"]["scheduler"]["peak_outstanding"] == 1
+    assert result["experiment"]["config"]["max_outstanding"] == 1
+    assert result["experiment"]["execution"]["accepted_acks_received"] == 4
