@@ -1,8 +1,10 @@
 
 from dataclasses import dataclass
+import math
 import time
 
 
+DEFAULT_ACK_TIMEOUT_S = 0.35
 RETRY_BACKOFF_CAP_S = 1.0
 
 
@@ -18,10 +20,10 @@ class PendingResult:
 class ResultTracker:
     def __init__(
         self,
-        ack_timeout: float = 0.35,
+        ack_timeout: float = DEFAULT_ACK_TIMEOUT_S,
         max_retries: int = 7,
     ):
-        if ack_timeout <= 0:
+        if not math.isfinite(ack_timeout) or ack_timeout <= 0:
             raise ValueError("ack_timeout must be positive")
 
         if max_retries < 0:

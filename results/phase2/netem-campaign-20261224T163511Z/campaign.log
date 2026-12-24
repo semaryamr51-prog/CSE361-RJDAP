@@ -1,0 +1,33 @@
++/tmp/rjdap-ack-final.zsh:31> docker run --rm --init --pull never --network none --cap-drop ALL --cap-add NET_ADMIN --cap-add NET_RAW --security-opt no-new-privileges -e 'FLEETPULSE_ISOLATED_NETEM=1' -e 'PYTHONDONTWRITEBYTECODE=1' -e 'FLEETPULSE_REPO_INFO_FILE=/evidence/repository.json' --mount 'type=bind,source=/private/tmp/rjdap-campaign.kS681y/source,target=/work,readonly' --mount 'type=bind,source=/private/tmp/rjdap-campaign.kS681y/netem-campaign-20261224T163511Z,target=/evidence' sha256:61c1f91212572834adf4524fd5024dc2754751ca0ac4470db6a638f7247122f1 python3 -m experiments.phase2_recovery --impairment-mode netem --interface lo --dumpcap /usr/bin/dumpcap --config /evidence/scheduler_config.json --workers 4 --tasks 1000 --runs 5 --out /evidence
+scenario_A_baseline run1 PASS
+scenario_A_baseline run2 PASS
+scenario_A_baseline run3 PASS
+scenario_A_baseline run4 PASS
+scenario_A_baseline run5 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1591ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3103ms)
+scenario_B_hard_kill_worker_1 run1 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1524ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3036ms)
+scenario_B_hard_kill_worker_1 run2 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1579ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3093ms)
+scenario_B_hard_kill_worker_1 run3 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1535ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3049ms)
+scenario_B_hard_kill_worker_1 run4 PASS
+worker 1 ACTIVE -> SUSPECT (missed_heartbeats:silent_1560ms)
+worker 1 SUSPECT -> OFFLINE (timeout:silent_3076ms)
+scenario_B_hard_kill_worker_1 run5 PASS
+scenario_C_egress_delay_150ms run1 PASS
+scenario_C_egress_delay_150ms run2 PASS
+scenario_C_egress_delay_150ms run3 PASS
+scenario_C_egress_delay_150ms run4 PASS
+scenario_C_egress_delay_150ms run5 PASS
+scenario_D_loss_10pct run1 PASS
+scenario_D_loss_10pct run2 PASS
+scenario_D_loss_10pct run3 PASS
+scenario_D_loss_10pct run4 PASS
+scenario_D_loss_10pct run5 PASS
+evidence: /evidence
+RESULT: PASS (20/20 runs passed)

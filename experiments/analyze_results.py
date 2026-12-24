@@ -114,14 +114,14 @@ def explain_variance(scenario, items):
     if not parts:
         return "No numeric metric values available; variance cannot be assessed."
     base = "; ".join(parts)
-    if scenario == "baseline":
+    if scenario in ("baseline", "scenario_A_baseline"):
         return base + ". Baseline variation is expected from local scheduling/OS timing jitter."
-    if scenario == "worker_crash":
+    if scenario in ("worker_crash", "scenario_B_hard_kill_worker_1"):
         return base + ". Crash timing and reassignment point can change completion time."
-    if scenario == "loss_10":
-        return base + ". Random 10% loss changes retransmission/ACK timing per run."
-    if scenario == "ack_delay_150ms":
-        return base + ". Delayed ACKs increase retry/wait timing; jitter comes from timeout alignment."
+    if scenario in ("loss_10", "scenario_D_loss_10pct"):
+        return base + ". Under 10% loss, which dispatches, results or ACKs are lost can change retry timing."
+    if scenario in ("ack_delay_150ms", "scenario_C_egress_delay_150ms"):
+        return base + ". The 150 ms ACK delay is below the initial 350 ms timeout. Additional network or scheduling delay can affect receipt timing."
     return base + "."
 
 

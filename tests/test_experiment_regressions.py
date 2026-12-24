@@ -6,6 +6,7 @@ import pytest
 
 from client.client_reliability import ResultTracker
 from experiments import phase2_recovery as recovery
+from experiments.analyze_results import explain_variance
 from experiments.analyze_results import summarize as analyze
 from protocol.header import MsgType, ReceiptStatus
 from protocol.messages import decode_message
@@ -193,3 +194,9 @@ def test_relative_output_uses_project_root_and_container_keeps_git_provenance(tm
     monkeypatch.setattr(recovery, "run_one", inspect)
     with pytest.raises(StopIteration):
         recovery.main(["--out", "results/review", "--runs", "1", "--no-capture"])
+
+
+def test_canonical_scenario_variance():
+    for scenario, phrase in zip(recovery.SCENARIOS, ("Baseline", "Crash", "350 ms", "10% loss")):
+        explanation = explain_variance(scenario, [{"total_completion_time": 1}])
+        assert phrase in explanation

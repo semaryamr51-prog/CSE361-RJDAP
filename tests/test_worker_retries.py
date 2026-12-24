@@ -280,3 +280,22 @@ def test_duplicate_dispatch_after_ack_does_not_restart_retry():
 
     finally:
         worker.socket.close()
+
+
+@pytest.mark.parametrize("interval", [None, 0.1, 0.5])
+def test_worker_retry_deadline(interval):
+    worker = WorkerClient(1, **({} if interval is None else {"retransmit_interval_s": interval}))
+    try:
+        tracker = worker._result_tracker
+        assert tracker.ack_timeout == worker.retransmit_interval_s == (interval or 0.35)
+        with patch("client.client_reliability.time.monotonic", return_value=10):
+            tracker.track(1, 1, b"result")
+        assert tracker.pending[1, 1].next_retry_at == 10 + tracker.ack_timeout
+    finally:
+        worker.socket.close()
+
+
+def test_invalid_worker_retry_intervals():
+    for interval in (0, -1, float("inf"), float("nan")):
+        with pytest.raises(ValueError):
+            WorkerClient(1, retransmit_interval_s=interval)

@@ -117,9 +117,7 @@ class Scheduler:
             self._peak_outstanding = max(self._peak_outstanding,
                                          self.reassignment.inflight_count())
             if reason:
-                self._retry_contexts[task.task_id] = {
-                    "prev_worker": prev_worker,
-                }
+                self._retry_contexts[task.task_id, task.attempt_num] = prev_worker
             self.per_worker_dispatches[worker] += 1
             if self.start_time is None:
                 self.start_time = now
@@ -142,23 +140,25 @@ class Scheduler:
         if self._log:
             self._log("DISPATCH task=%s worker=%s attempt=%s" % (task_id, worker, attempt))
         if ok:
-            self._record_redispatch(task_id, worker)
+            self._record_redispatch(task_id, worker, attempt)
         else:
             self._send_failed(task_id, worker, attempt)
         return ok
 
-    def _record_redispatch(self, task_id: int, worker_id: int) -> None:
-        context = self._retry_contexts.pop(task_id, None)
-        if context is None:
-            return
-        different = self.reassignment.note_redispatch(
-            task_id, context["prev_worker"], worker_id)
-        task = self.tasks.get(task_id)
-        if task is not None:
-            task.reassigned = different
-            task.requeue_reason = None
-        if not different:
-            self._retried_same_worker += 1
+    def _record_redispatch(self, task_id: int, worker_id: int, attempt: int) -> None:
+        with self._lock:
+            previous = self._retry_contexts.pop((task_id, attempt), None)
+            if previous is None:
+                return
+            different = self.reassignment.note_redispatch(task_id, previous, worker_id)
+            task = self.tasks.get(task_id)
+            if task is not None:
+                task.reassigned |= different
+                inf = self.reassignment.inflight.get(task_id)
+                if inf is not None and inf.attempt == attempt:
+                    task.requeue_reason = None
+            if not different:
+                self._retried_same_worker += 1
 
     def dispatch_next(self) -> bool:
         item = self.next_dispatch()
@@ -171,9 +171,9 @@ class Scheduler:
         with self._lock:
             now = self._clock()
             inf = self.reassignment.inflight.get(task_id)
+            self._retry_contexts.pop((task_id, attempt), None)
             if inf is None or inf.worker_id != worker_id or inf.attempt != attempt:
                 return
-            self._retry_contexts.pop(task_id, None)
             self.reassignment.send_failures += 1
             self.reassignment.release(task_id, now)
             self._update_worker_idle(worker_id, now)
@@ -230,11 +230,17 @@ class Scheduler:
             now = self._clock()
             inf = self.reassignment.inflight.get(task_id)
             current = inf is not None and (attempt_num is None or attempt_num == inf.attempt)
-            if not current and attempt_num is not None:
-                self.reassignment.late_old_attempt_accepted += 1
+            if attempt_num is not None:
+                issued = task.attempt_history.get(attempt_num)
+                if issued is None or (worker_id is not None and worker_id != issued) or inf is None:
+                    self.reassignment.stale_duplicates_ignored += 1
+                    return False
+                worker_id = issued
             if not self.tasks.mark_done(task_id, result):
                 self.reassignment.stale_duplicates_ignored += 1
                 return False
+            if not current and attempt_num is not None:
+                self.reassignment.late_old_attempt_accepted += 1
             self.reassignment.release(task_id, now, sample_ok=current)
             if inf is not None:
                 self._update_worker_idle(inf.worker_id, now)
@@ -278,7 +284,7 @@ class Scheduler:
                 "per_worker_dispatches": dict(self.per_worker_dispatches),
                 "per_worker_completions": dict(self.per_worker_completions),
                 "reassigned_task_count": self.reassignment.reassigned_task_count,
-                "reassignment_dispatches": self.reassignment.reassignment_dispatches,
+                "reassignment_dispatches": self.reassignment.reassignment_dispatches - self._retried_same_worker,
                 "retried_same_worker": self._retried_same_worker,
                 "timeouts": self.reassignment.timeouts,
                 "offline_requeues": self.reassignment.offline_requeues,

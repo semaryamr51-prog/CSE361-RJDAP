@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from experiments.heartbeat_worker import HeartbeatWorker
 from protocol.header import MsgType, ReceiptStatus
 from protocol.messages import JOIN_OK, decode_message, encode_message, pack_heartbeat
 from server import worker_registry as wr
@@ -175,6 +176,56 @@ class TestHeartbeatValidationOrder(unittest.TestCase):
         self.reg.register(1, ("127.0.0.1", 5001), mono=self.clock())
         self.addr = ("127.0.0.1", 5001)
 
+    def test_fast_restart_requires_fresh_join_and_matching_endpoint(self):
+        self.mon.on_heartbeat(heartbeat_msg(1, 3000), self.addr)
+        self.clock.advance(1)
+        for uptime in (3000, 200, 200):
+            self.mon.on_heartbeat(heartbeat_msg(1, uptime), self.addr)
+        self.assertEqual(self.reg.get(1).heartbeats, 1)
+        other = ("127.0.0.1", 5002)
+        self.assertEqual(self.reg.register(1, other)[0], wr.ID_IN_USE)
+        self.reg.register(1, self.addr, mono=self.clock())
+        self.clock.advance(0.2)
+        self.mon.on_heartbeat(heartbeat_msg(1, 200), other)
+        self.assertEqual(self.reg.get(1).heartbeats, 1)
+        self.mon.on_heartbeat(heartbeat_msg(1, 200), self.addr)
+        self.assertEqual(self.mon.stats["restarted"], 1)
+        heard = self.clock()
+        for _ in range(4):
+            self.clock.advance(0.8)
+            self.mon.on_heartbeat(heartbeat_msg(1, 200), self.addr)
+            self.mon.check()
+        self.assertEqual(self.reg.status_of(1), wr.OFFLINE)
+        self.assertEqual(self.reg.get(1).last_heard, heard)
+        self.assertEqual(self.reg.register(1, other, mono=self.clock())[0], wr.REJOINED)
+        self.mon.on_heartbeat(heartbeat_msg(1, 4000), self.addr)
+        self.mon.on_heartbeat(heartbeat_msg(1, 10), other)
+        self.assertEqual(self.reg.get(1).last_uptime_ms, 10)
+
+    def test_timeout_snapshot_cannot_override_validated_heartbeat(self):
+        heard = self.reg.get(1).last_heard
+        entered, resume = threading.Event(), threading.Event()
+
+        def transition(*args):
+            entered.set()
+            resume.wait(2)
+
+        self.reg.add_transition_listener(transition)
+        self.clock.advance(1)
+        thread = threading.Thread(target=self.mon.on_heartbeat,
+                                  args=(heartbeat_msg(1, 1000), self.addr))
+        thread.start()
+        try:
+            self.assertTrue(entered.wait(1))
+            info = self.reg.get(1)
+            self.assertEqual(info.last_heard, info.last_heartbeat)
+            self.assertFalse(self.reg.mark_offline(1, "timeout", if_heard_at=heard))
+            self.assertTrue(thread.is_alive())
+        finally:
+            resume.set()
+            thread.join(2)
+        self.assertEqual(self.reg.status_of(1), wr.ACTIVE)
+
     def test_valid_heartbeat_refreshes_liveness(self):
         self.clock.advance(1.0)
         self.mon.on_heartbeat(heartbeat_msg(1, 1000), self.addr)
@@ -285,6 +336,26 @@ class LiveServerBase(unittest.TestCase):
 
 
 class TestLiveness(LiveServerBase):
+    def test_demo_worker_joins_and_stops_with_one_heartbeat_thread(self):
+        worker = HeartbeatWorker(1, *self.addr)
+        stop = threading.Event()
+        thread = threading.Thread(target=worker.run, args=(stop,), daemon=True)
+        thread.start()
+        try:
+            self.assertTrue(wait_until(lambda: worker.registered))
+            info = self.server.registry.get(1)
+            self.assertTrue(wait_until(lambda: info.heartbeats >= 3))
+            self.assertTrue(300 <= info.last_uptime_ms <= 1000)
+            self.assertEqual(self.monitor.stats["stale"], 0)
+            self.assertEqual([t for t in threading.enumerate()
+                              if t.name in ("heartbeat", "worker-1-heartbeat")],
+                             [worker._heartbeat_thread])
+        finally:
+            stop.set()
+            thread.join(2)
+        self.assertFalse(thread.is_alive())
+        self.assertFalse(worker._heartbeat_thread.is_alive())
+
     def test_heartbeats_keep_four_workers_active(self):
         self.add_workers(1, 2, 3, 4)
         time.sleep(2.5)

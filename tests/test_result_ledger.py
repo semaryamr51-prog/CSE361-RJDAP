@@ -1,4 +1,6 @@
 
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 import csv
 
 from common.logger import CsvEventLogger, EVENT_FIELDS, merge_event_logs
@@ -222,3 +224,12 @@ def test_unknown_task_does_not_create_completion():
     ledger.process(result_message(task.task_id + 999, 1, 1, 1))
     assert ledger.stats()["completion_events"] == 0
     assert ledger.stats()["accepted_results"] == 0
+
+
+def test_concurrent_malformed_result_counts():
+    manager = ResultManager(TaskManager(generate_workload(1)))
+    malformed = SimpleNamespace(header=SimpleNamespace(msg_type=MsgType.TASK_RESULT))
+    with ThreadPoolExecutor(8) as pool:
+        receipts = list(pool.map(manager.handle_result, [None, malformed] * 500))
+    assert receipts == [ReceiptStatus.REJECTED] * 1000
+    assert manager.stats()["rejected_results"] == 1000

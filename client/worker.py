@@ -20,7 +20,7 @@ from protocol.messages import (
     pack_result,
 )
 from client.task_executor import TaskExecutionError, execute_task
-from client.client_reliability import ResultTracker
+from client.client_reliability import DEFAULT_ACK_TIMEOUT_S, ResultTracker
 
 
 LOG = logging.getLogger("rjdap.worker")
@@ -34,7 +34,7 @@ class WorkerClient:
         server_host: str = "127.0.0.1",
         server_port: int = 9000,
         listen_port: int = 0,
-        retransmit_interval_s: float = 0.25,
+        retransmit_interval_s: float = DEFAULT_ACK_TIMEOUT_S,
     ):
         if not 1 <= worker_id <= 65535:
             raise ValueError("worker_id must be in 1..65535")
@@ -42,6 +42,7 @@ class WorkerClient:
         if not 1 <= server_port <= 65535:
             raise ValueError("server_port must be in 1..65535")
 
+        self._result_tracker = ResultTracker(ack_timeout=retransmit_interval_s)
         self.worker_id = worker_id
         self.server_address = (
             socket.gethostbyname(server_host),
@@ -62,7 +63,6 @@ class WorkerClient:
         self._seq = 0
         self._results = {}
         self._pending_acks = {}
-        self._result_tracker = ResultTracker()
         self._acknowledged_results = set()
         self._exhausted_results = set()
         self._reassembler = Reassembler(structured_types=(

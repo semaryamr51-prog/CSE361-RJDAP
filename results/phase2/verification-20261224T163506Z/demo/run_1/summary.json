@@ -1,0 +1,182 @@
+{
+  "scenario": "worker crash: liveness detection (coordinator)",
+  "run_id": "1",
+  "generated_at": "2026-12-24T16:35:19.785471+00:00",
+  "result": "PASS",
+  "config": {
+    "heartbeat_ms": 500,
+    "suspect_after_s": 1.5,
+    "offline_after_s": 3.0,
+    "warmup_s": 5.0
+  },
+  "detection_latency_ms": 2544.8,
+  "results_after_offline": 29,
+  "acks_after_offline_per_worker": {
+    "3": 10,
+    "4": 10,
+    "2": 9
+  },
+  "monitor_stats": {
+    "heartbeats": 87,
+    "stale": 0,
+    "restarted": 0,
+    "bad_fields": 0,
+    "offline_events": 1,
+    "suspect_events": 1,
+    "recoveries": 0
+  },
+  "registry": [
+    {
+      "worker_id": 1,
+      "ip": "127.0.0.1",
+      "port": 49185,
+      "src_port": 49185,
+      "status": "OFFLINE",
+      "health": 0,
+      "registered_at": 1798130107.169622,
+      "last_seen": 1798130112.715706,
+      "last_heard": 5.762364772,
+      "join_count": 1,
+      "packets_in": 12,
+      "packets_out": 2,
+      "heartbeats": 12,
+      "last_uptime_ms": 5547,
+      "last_heartbeat": 1798130112.715706,
+      "tasks_completed": 0,
+      "offline_reason": "timeout:silent_3061ms"
+    },
+    {
+      "worker_id": 2,
+      "ip": "127.0.0.1",
+      "port": 54462,
+      "src_port": 54462,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1798130107.1687942,
+      "last_seen": 1798130119.266562,
+      "last_heard": 12.313172485,
+      "join_count": 1,
+      "packets_in": 43,
+      "packets_out": 37,
+      "heartbeats": 25,
+      "last_uptime_ms": 12097,
+      "last_heartbeat": 1798130119.266562,
+      "tasks_completed": 18,
+      "offline_reason": ""
+    },
+    {
+      "worker_id": 3,
+      "ip": "127.0.0.1",
+      "port": 52717,
+      "src_port": 52717,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1798130107.170026,
+      "last_seen": 1798130119.2661839,
+      "last_heard": 12.3127907,
+      "join_count": 1,
+      "packets_in": 43,
+      "packets_out": 37,
+      "heartbeats": 25,
+      "last_uptime_ms": 12096,
+      "last_heartbeat": 1798130119.2661839,
+      "tasks_completed": 18,
+      "offline_reason": ""
+    },
+    {
+      "worker_id": 4,
+      "ip": "127.0.0.1",
+      "port": 62948,
+      "src_port": 62948,
+      "status": "ACTIVE",
+      "health": 0,
+      "registered_at": 1798130107.1723032,
+      "last_seen": 1798130119.266355,
+      "last_heard": 12.312962728,
+      "join_count": 1,
+      "packets_in": 43,
+      "packets_out": 37,
+      "heartbeats": 25,
+      "last_uptime_ms": 12093,
+      "last_heartbeat": 1798130119.266355,
+      "tasks_completed": 18,
+      "offline_reason": ""
+    }
+  ],
+  "transitions": [
+    {
+      "worker_id": 2,
+      "old": "",
+      "new": "REGISTERED",
+      "reason": "join"
+    },
+    {
+      "worker_id": 1,
+      "old": "",
+      "new": "REGISTERED",
+      "reason": "join"
+    },
+    {
+      "worker_id": 3,
+      "old": "",
+      "new": "REGISTERED",
+      "reason": "join"
+    },
+    {
+      "worker_id": 2,
+      "old": "REGISTERED",
+      "new": "ACTIVE",
+      "reason": "first_packet"
+    },
+    {
+      "worker_id": 1,
+      "old": "REGISTERED",
+      "new": "ACTIVE",
+      "reason": "first_packet"
+    },
+    {
+      "worker_id": 3,
+      "old": "REGISTERED",
+      "new": "ACTIVE",
+      "reason": "first_packet"
+    },
+    {
+      "worker_id": 4,
+      "old": "",
+      "new": "REGISTERED",
+      "reason": "join"
+    },
+    {
+      "worker_id": 4,
+      "old": "REGISTERED",
+      "new": "ACTIVE",
+      "reason": "first_packet"
+    },
+    {
+      "worker_id": 1,
+      "old": "ACTIVE",
+      "new": "SUSPECT",
+      "reason": "missed_heartbeats:silent_1546ms"
+    },
+    {
+      "worker_id": 1,
+      "old": "SUSPECT",
+      "new": "OFFLINE",
+      "reason": "timeout:silent_3061ms"
+    }
+  ],
+  "checks": {
+    "four_workers_active_before_kill": true,
+    "no_false_suspect_or_offline_before_kill": true,
+    "worker1_killed_while_busy": true,
+    "worker1_offline": true,
+    "exactly_one_offline_notification": true,
+    "detection_within_bounds": true,
+    "survivors_still_active": true,
+    "survivors_never_suspected": true,
+    "results_from_survivors_after_offline": true,
+    "acks_to_survivors_after_offline": true,
+    "no_runner_failure": true
+  },
+  "failure": null
+}

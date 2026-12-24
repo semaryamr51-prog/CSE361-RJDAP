@@ -61,6 +61,7 @@ class WorkerInfo:
     last_heartbeat_wall: float = 0.0
     last_uptime_ms: int = -1
     tasks_completed: int = 0
+    restart_join: float = None
     offline_reason: str = ""
     offline_at: float = 0.0
 
@@ -119,6 +120,7 @@ class WorkerRegistry:
                     events.append((worker_id, OFFLINE, REGISTERED, "rejoin"))
                     result = (REJOINED, existing)
                 else:
+                    existing.restart_join = mono
                     if existing.status == SUSPECT:
                         existing.status = ACTIVE
                         events.append((worker_id, SUSPECT, ACTIVE, "recovered:join"))
@@ -142,6 +144,7 @@ class WorkerRegistry:
     @staticmethod
     def _reset_after_rejoin(info):
         info.status = REGISTERED
+        info.restart_join = None
         info.last_uptime_ms = -1
         info.last_heartbeat = 0.0
         info.last_heartbeat_wall = 0.0
@@ -189,37 +192,54 @@ class WorkerRegistry:
             info = self._workers.get(worker_id)
             if info is None or info.status == OFFLINE:
                 return
-            info.last_seen = time.time() if now is None else now
-            info.last_heard = time.monotonic() if mono is None else mono
-            info.packets_in += 1
-            if health is not None:
-                info.health = health
-            if info.status == REGISTERED:
-                info.status = ACTIVE
-                events.append((worker_id, REGISTERED, ACTIVE, "first_packet"))
-            elif info.status == SUSPECT:
-                info.status = ACTIVE
-                events.append((worker_id, SUSPECT, ACTIVE, "recovered"))
+            self._touch(info, health, now, mono, events)
         self._emit(events)
 
-    def note_heartbeat(self, worker_id, uptime_ms, tasks_completed, mono=None):
-        mono = time.monotonic() if mono is None else mono
+    @staticmethod
+    def _touch(info, health, now, mono, events):
+        info.last_seen = time.time() if now is None else now
+        info.last_heard = time.monotonic() if mono is None else mono
+        info.packets_in += 1
+        if health is not None:
+            info.health = health
+        if info.status == REGISTERED:
+            info.status = ACTIVE
+            events.append((info.worker_id, REGISTERED, ACTIVE, "first_packet"))
+        elif info.status == SUSPECT:
+            info.status = ACTIVE
+            events.append((info.worker_id, SUSPECT, ACTIVE, "recovered"))
+
+    def note_heartbeat(self, worker_id, uptime_ms, tasks_completed, mono=None, *, addr=None, health=None):
+        events = []
         with self._lock:
+            mono = time.monotonic() if mono is None else mono
             info = self._workers.get(worker_id)
             if info is None or info.status == OFFLINE:
                 return HB_UNKNOWN
+            if addr is not None and not self.is_known_sender(worker_id, addr):
+                return HB_UNKNOWN
+            if mono < info.last_heard or uptime_ms == info.last_uptime_ms:
+                return HB_STALE
             verdict = HB_OK
-            if info.last_uptime_ms >= 0 and uptime_ms <= info.last_uptime_ms:
-                if info.last_uptime_ms - uptime_ms > 60_000 or uptime_ms < 5_000 < info.last_uptime_ms:
-                    verdict = HB_RESTARTED
-                else:
+            if uptime_ms < info.last_uptime_ms:
+                recent_join = (info.restart_join is not None
+                               and 0 <= mono - info.restart_join <= 1.5
+                               and uptime_ms <= (mono - info.restart_join) * 1000 + 500
+                               and tasks_completed == 0)
+                legacy_reset = (addr is None and tasks_completed < info.tasks_completed
+                                and uptime_ms < 5000 < info.last_uptime_ms)
+                if not (recent_join or legacy_reset):
                     return HB_STALE
+                verdict = HB_RESTARTED
+            info.restart_join = None
             info.heartbeats += 1
             info.last_heartbeat = mono
             info.last_heartbeat_wall = time.time()
             info.last_uptime_ms = uptime_ms
             info.tasks_completed = tasks_completed
-            return verdict
+            self._touch(info, health, info.last_heartbeat_wall, mono, events)
+        self._emit(events)
+        return verdict
 
     def mark_suspect(self, worker_id, reason, if_heard_at=None):
         with self._lock:

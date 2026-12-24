@@ -1,0 +1,39 @@
+[18:35:19.995] FleetPulse-RJDAP Phase 1 baseline
+[18:35:19.995] repo=/Users/amrsemary/Desktop/CSE361-RJDAP-Final
+[18:35:19.995] config workers=4 tasks=1000 seed=361 timeout=300.0s out=/Users/amrsemary/Desktop/CSE361-RJDAP-Final/results/phase2/verification-20261224T163506Z/baseline
+[18:35:20.004] coordinator listening on 127.0.0.1:60976
+[18:35:20.004] spawn worker 1: /Library/Developer/CommandLineTools/usr/bin/python3 -u -m client.worker --worker-id 1 --server-host 127.0.0.1 --server-port 60976
+[18:35:20.008] spawn worker 2: /Library/Developer/CommandLineTools/usr/bin/python3 -u -m client.worker --worker-id 2 --server-host 127.0.0.1 --server-port 60976
+[18:35:20.012] spawn worker 3: /Library/Developer/CommandLineTools/usr/bin/python3 -u -m client.worker --worker-id 3 --server-host 127.0.0.1 --server-port 60976
+[18:35:20.015] spawn worker 4: /Library/Developer/CommandLineTools/usr/bin/python3 -u -m client.worker --worker-id 4 --server-host 127.0.0.1 --server-port 60976
+[18:35:20.145] worker 2 registered (1/4)
+[18:35:20.146] worker 1 registered (2/4)
+[18:35:20.147] worker 3 registered (3/4)
+[18:35:20.150] worker 4 registered (4/4)
+[18:35:20.150] all 4 workers registered; releasing task 1
+[18:35:22.976] 
+[18:35:22.976] all_workers_registered             PASS  (registered=[1, 2, 3, 4] expected=[1, 2, 3, 4])
+[18:35:22.976] all_workers_used                   PASS  ({'submitted': 1000, 'execution_starts': 1000, 'unique_execution_starts': 1000, 'execution_finishes': 1000, 'unique_execution_finishes': 1000, 'accepted_acks_received': 1000, 'duplicate_executions': 0})
+[18:35:22.976] all_tasks_completed                PASS  (completed=1000 total=1000)
+[18:35:22.976] unique_completion_ids              PASS  (unique=1000 expected=1000)
+[18:35:22.976] ledger_registered_all              PASS  (accepted_results=1000 expected=1000)
+[18:35:22.976] one_completion_event_per_task      PASS  (completion_events=1000 expected=1000)
+[18:35:22.976] zero_duplicate_results             PASS  (duplicate_results_dropped=0)
+[18:35:22.976] zero_incorrect_results             PASS  (erroneous=0)
+[18:35:22.976] queue_exhausted                    PASS  (queue_exhausted=True)
+[18:35:22.976] scheduler_finished                 PASS  (finished=True)
+[18:35:22.976] accepted_ack_for_every_result      PASS  (accepted_acks=1000 expected=1000)
+[18:35:22.976] no_duplicate_acks_in_clean_run     PASS  (duplicate_acks=0)
+[18:35:22.976] within_timeout                     PASS  (duration=2.831s timeout=300.0s)
+[18:35:22.976] workers_stayed_alive               PASS  (worker_exits=[{'worker_id': 1, 'exit_code': 0, 'exited_before_cleanup': False}, {'worker_id': 2, 'exit_code': 0, 'exited_before_cleanup': False}, {'worker_id': 3, 'exit_code': 0, 'exited_before_cleanup': False}, {'worker_id': 4, 'exit_code': 0, 'exited_before_cleanup': False}])
+[18:35:22.976] no_runner_failure                  PASS  (none)
+[18:35:22.976] submitted_and_completed_expected_tasks PASS  ({'submitted': 1000, 'execution_starts': 1000, 'unique_execution_starts': 1000, 'execution_finishes': 1000, 'unique_execution_finishes': 1000, 'accepted_acks_received': 1000, 'duplicate_executions': 0})
+[18:35:22.977] exactly_one_start_and_finish_per_task PASS  ({'submitted': 1000, 'execution_starts': 1000, 'unique_execution_starts': 1000, 'execution_finishes': 1000, 'unique_execution_finishes': 1000, 'accepted_acks_received': 1000, 'duplicate_executions': 0})
+[18:35:22.977] accepted_ack_received_for_every_result PASS  ({'submitted': 1000, 'execution_starts': 1000, 'unique_execution_starts': 1000, 'execution_finishes': 1000, 'unique_execution_finishes': 1000, 'accepted_acks_received': 1000, 'duplicate_executions': 0})
+[18:35:22.977] sequential                         PASS  ({'submitted': 1000, 'execution_starts': 1000, 'unique_execution_starts': 1000, 'execution_finishes': 1000, 'unique_execution_finishes': 1000, 'accepted_acks_received': 1000, 'duplicate_executions': 0})
+[18:35:22.977] scheduler_finished_and_queue_exhausted PASS  ({'submitted': 1000, 'execution_starts': 1000, 'unique_execution_starts': 1000, 'execution_finishes': 1000, 'unique_execution_finishes': 1000, 'accepted_acks_received': 1000, 'duplicate_executions': 0})
+[18:35:22.977] no_failed_tasks                    PASS  ({'submitted': 1000, 'execution_starts': 1000, 'unique_execution_starts': 1000, 'execution_finishes': 1000, 'unique_execution_finishes': 1000, 'accepted_acks_received': 1000, 'duplicate_executions': 0})
+[18:35:22.977] 
+[18:35:22.977] RESULT: PASS in 2.831s
+[18:35:22.977] evidence: /Users/amrsemary/Desktop/CSE361-RJDAP-Final/results/phase2/verification-20261224T163506Z/baseline/summary.json
+[18:35:22.977] merged events: 4028 rows -> /Users/amrsemary/Desktop/CSE361-RJDAP-Final/results/phase2/verification-20261224T163506Z/baseline/events.csv

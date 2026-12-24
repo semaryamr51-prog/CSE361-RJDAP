@@ -1,3 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+
 import pytest
 
 from protocol.header import MsgType, ReceiptStatus
@@ -167,6 +170,11 @@ def test_completion_releases_inflight_and_samples_rtt_only_first_attempt():
     clock[0] = 0.5
     assert scheduler.mark_completed(1, task.expected, worker_id=1, attempt_num=1) is True
     assert scheduler.reassignment.estimator.srtt == pytest.approx(0.5)
+    assert not scheduler.mark_completed(1, task.expected, worker_id=1, attempt_num=1)
+    assert not scheduler.mark_completed(1, task.expected)
+    assert scheduler.reassignment.late_old_attempt_accepted == 0
+    assert scheduler.reassignment.estimator.srtt == pytest.approx(0.5)
+    assert sum(scheduler.per_worker_completions.values()) == 1
     assert 2 in scheduler.reassignment.inflight
 
     clock[0] = 1.0
@@ -297,3 +305,81 @@ def test_liveness_uses_monotonic_clock_with_controlled_clocks(monkeypatch):
     offline = check_worker_liveness(registry, scheduler, heartbeat_timeout_s=1.0)
     assert offline == [1]
     assert scheduler.offline == [(1, 7.0)]
+
+
+@pytest.mark.parametrize("success", [True, False])
+def test_pending_timeout_send_cannot_consume_offline_retry(success):
+    scheduler, _, clock = make_scheduler(1)
+    scheduler.worker_offline(4)
+    scheduler.worker_offline(3)
+    scheduler.dispatch_next()
+    scheduler.add_worker(3)
+    entered, resume = Event(), Event()
+    newer, finish = Event(), Event()
+
+    def send(worker, packet):
+        if decode_message(packet).header.attempt_num == 2:
+            entered.set()
+            assert resume.wait(3)
+            return success
+        newer.set()
+        assert finish.wait(3)
+        return True
+
+    scheduler._send = send
+    clock[0] = 2
+    task = scheduler.tasks.get(1)
+    with ThreadPoolExecutor(2) as pool:
+        timeout = pool.submit(scheduler.check_timeouts)
+        assert entered.wait(2)
+        offline = pool.submit(scheduler.worker_offline, task.worker_id)
+        assert newer.wait(2)
+        resume.set()
+        assert timeout.result(2) == 1
+        assert task.requeue_reason == "worker_offline"
+        assert set(scheduler._retry_contexts) == {(1, 3)}
+        assert scheduler.mark_completed(1, task.expected, task.worker_id, 3)
+        finish.set()
+        assert offline.result(2) == 1
+    assert not scheduler._retry_contexts
+    assert task.reassigned and task.done_count == 1
+    assert scheduler.status()["reassignment_dispatches"] == 1 + success
+
+
+@pytest.mark.parametrize("workers", [(1, 2, 2), (1, 2, 3), (1, 1, 1)])
+def test_reassignment_history(workers):
+    scheduler, _, clock = make_scheduler(1)
+    for wid in (2, 3, 4):
+        scheduler.worker_offline(wid)
+    scheduler.dispatch_next()
+    for old, new in zip(workers, workers[1:]):
+        if old != new:
+            scheduler.add_worker(new)
+            scheduler.worker_offline(old)
+        else:
+            clock[0] += 10
+            scheduler.check_timeouts()
+    task = scheduler.tasks.get(1)
+    assert tuple(task.prev_workers) == workers
+    status = scheduler.status()
+    changes = len(set(workers)) - 1
+    assert task.reassigned == bool(changes) == status["reassigned_task_count"]
+    assert status["reassignment_dispatches"] == changes
+    assert status["retried_same_worker"] == 2 - changes
+
+
+def test_only_accepted_issued_late_attempt_counts():
+    scheduler, _, clock = make_scheduler(1)
+    scheduler.dispatch_next()
+    task = scheduler.tasks.get(1)
+    clock[0] = 2
+    scheduler.check_timeouts()
+    assert not scheduler.mark_completed(99, task.expected, 1, 1)
+    assert not scheduler.mark_completed(1, task.expected, 1, 3)
+    assert not scheduler.mark_completed(1, task.expected, 2, 1)
+    assert scheduler.mark_completed(1, task.expected, 1, 1)
+    assert not scheduler.mark_completed(1, task.expected, 1, 1)
+    assert not scheduler.mark_completed(1, task.expected)
+    assert scheduler.reassignment.late_old_attempt_accepted == 1
+    assert scheduler.reassignment.estimator.srtt is None
+    assert task.done_count == sum(scheduler.per_worker_completions.values()) == 1

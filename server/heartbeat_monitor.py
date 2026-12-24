@@ -115,9 +115,8 @@ class HeartbeatMonitor:
                         % (h.task_id, h.attempt_num, h.frag_count))
             return
         verdict = self.registry.note_heartbeat(h.worker_id, msg.fields["uptime_ms"],
-                                               msg.fields["tasks_completed"], mono=self.clock())
-        if verdict in (HB_OK, HB_RESTARTED):
-            self.registry.touch(h.worker_id, health=h.health, mono=self.clock())
+                                               msg.fields["tasks_completed"], mono=self.clock(),
+                                               addr=addr, health=h.health)
         if verdict == HB_OK:
             self.stats["heartbeats"] += 1
         elif verdict == HB_STALE:

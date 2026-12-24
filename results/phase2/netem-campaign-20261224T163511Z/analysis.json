@@ -1,0 +1,232 @@
+{
+  "scenarios": {
+    "scenario_A_baseline": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_A_baseline_run1",
+        "scenario_A_baseline_run2",
+        "scenario_A_baseline_run3",
+        "scenario_A_baseline_run4",
+        "scenario_A_baseline_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 1.684277,
+          "median": 1.727076,
+          "max": 2.330305,
+          "range": 0.646028,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 10062.0,
+          "median": 10251.0,
+          "max": 12578.0,
+          "range": 2516.0,
+          "n": 5
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 1,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 5,
+      "variance_explanation": "completion time spread=0.646s (min=1.684, max=2.330); reassignments min/max=0/0; duplicate drops min/max=0/0. Baseline variation is expected from local scheduling/OS timing jitter."
+    },
+    "scenario_B_hard_kill_worker_1": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_B_hard_kill_worker_1_run1",
+        "scenario_B_hard_kill_worker_1_run2",
+        "scenario_B_hard_kill_worker_1_run3",
+        "scenario_B_hard_kill_worker_1_run4",
+        "scenario_B_hard_kill_worker_1_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 4.230179,
+          "median": 4.323288,
+          "max": 4.364683,
+          "range": 0.13450400000000062,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 73.0,
+          "median": 76.0,
+          "max": 80.0,
+          "range": 7.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": null,
+          "median": null,
+          "max": null,
+          "range": null,
+          "n": 0
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 16,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 5,
+      "variance_explanation": "completion time spread=0.135s (min=4.230, max=4.365); reassignments min/max=73/80; duplicate drops min/max=0/0. Crash timing and reassignment point can change completion time."
+    },
+    "scenario_C_egress_delay_150ms": {
+      "runs": 5,
+      "run_ids": [
+        "scenario_C_egress_delay_150ms_run1",
+        "scenario_C_egress_delay_150ms_run2",
+        "scenario_C_egress_delay_150ms_run3",
+        "scenario_C_egress_delay_150ms_run4",
+        "scenario_C_egress_delay_150ms_run5"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 1.432583,
+          "median": 1.618116,
+          "max": 1.7314,
+          "range": 0.2988170000000001,
+          "n": 5
+        },
+        "reassigned_task_count": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "duplicate_results_dropped": {
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "range": 0.0,
+          "n": 5
+        },
+        "worker_idle_time_ms": {
+          "min": 9659.0,
+          "median": 10384.0,
+          "max": 10808.0,
+          "range": 1149.0,
+          "n": 5
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 16,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 5,
+      "variance_explanation": "completion time spread=0.299s (min=1.433, max=1.731); reassignments min/max=0/0; duplicate drops min/max=0/0. The 150 ms ACK delay is below the initial 350 ms timeout. Additional network or scheduling delay can affect receipt timing."
+    },
+    "scenario_D_loss_10pct": {
+      "runs": 8,
+      "run_ids": [
+        "scenario_D_loss_10pct_run1",
+        "scenario_D_loss_10pct_run2",
+        "scenario_D_loss_10pct_run3",
+        "scenario_D_loss_10pct_run4",
+        "scenario_D_loss_10pct_run5",
+        "scenario_D_loss_10pct_run1",
+        "scenario_D_loss_10pct_run2",
+        "scenario_D_loss_10pct_run3"
+      ],
+      "metrics": {
+        "total_completion_time": {
+          "min": 9.369379,
+          "median": 12.5491485,
+          "max": 26.027277,
+          "range": 16.657898000000003,
+          "n": 8
+        },
+        "reassigned_task_count": {
+          "min": 95.0,
+          "median": 117.0,
+          "max": 124.0,
+          "range": 29.0,
+          "n": 8
+        },
+        "duplicate_results_dropped": {
+          "min": 89.0,
+          "median": 120.0,
+          "max": 134.0,
+          "range": 45.0,
+          "n": 8
+        },
+        "worker_idle_time_ms": {
+          "min": 43317.0,
+          "median": 52845.0,
+          "max": 107558.0,
+          "range": 64241.0,
+          "n": 8
+        }
+      },
+      "impairment_mode": "netem",
+      "scheduler_config": {
+        "adaptive": true,
+        "alpha": 0.125,
+        "backoff": 2.0,
+        "beta": 0.25,
+        "initial_timeout_s": 1.0,
+        "k": 4.0,
+        "max_attempts": 5,
+        "max_outstanding": 16,
+        "max_timeout_s": 8.0,
+        "min_timeout_s": 0.65,
+        "tick_s": 0.05
+      },
+      "verified_runs": 8,
+      "variance_explanation": "completion time spread=16.658s (min=9.369, max=26.027); reassignments min/max=95/124; duplicate drops min/max=89/134. Under 10% loss, which dispatches, results or ACKs are lost can change retry timing."
+    }
+  },
+  "warnings": []
+}

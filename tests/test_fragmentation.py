@@ -125,6 +125,16 @@ class Reassembly(unittest.TestCase):
                                    worker_id=1, attempt_num=1, msg_seq=seq)[0])
         self.assertLessEqual(r._bytes, 2000)
 
+    def test_impossible_fragment_preserves_existing_group(self):
+        r = R(max_buffered_bytes=8, max_partial=1)
+        a, b = fragment_message(MsgType.TASK_DISPATCH, b"abcdefgh", task_id=1, fragment_size=4)
+        large = fragment_message(MsgType.TASK_DISPATCH, blob(10), task_id=2, fragment_size=9)
+        self.assertIsNone(r.add(a))
+        with self.assertRaises(BadLength):
+            r.add(large[0])
+        self.assertEqual((r.pending, r.stats["rejected"], r.stats["evicted"]), (1, 1, 0))
+        self.assertEqual(r.add(b).payload, b"abcdefgh")
+
     def test_frag_count_change_rejected(self):
         r = R()
         r.add(self.pk[0])

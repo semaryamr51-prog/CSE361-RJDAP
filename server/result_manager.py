@@ -91,7 +91,8 @@ class ResultManager:
 
     def _reject(self, reason: str, value=None, expected=None, task_id=None,
                 worker_id=None, attempt_num=None) -> ResultDecision:
-        self._rejected += 1
+        with self._lock:
+            self._rejected += 1
         self._log("REJECTED", status=reason, task_id=task_id, worker_id=worker_id,
                   attempt_num=attempt_num, verdict="REJECTED")
         return ResultDecision(ReceiptStatus.REJECTED, reason=reason,
@@ -234,7 +235,8 @@ class ResultManager:
             return self.process(msg, addr).receipt
         except Exception as exc:
             self._log("HANDLER_ERROR", status=repr(exc))
-            self._rejected += 1
+            with self._lock:
+                self._rejected += 1
             return ReceiptStatus.REJECTED
 
 

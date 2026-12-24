@@ -1,0 +1,1883 @@
+2026-12-24 16:35:53,679 INFO TX WORKER_JOIN    worker=3 task=0 attempt=0 bytes=27
+2026-12-24 16:35:53,681 INFO RX JOIN_ACK task=0 worker=3 attempt=0 seq=2 frag=1/1 len=3 crc=0x5C8ADE56
+2026-12-24 16:35:53,681 INFO WORKER_IDLE_START worker=3 mono_ns=39741473760
+2026-12-24 16:35:53,681 INFO Worker 3 registered
+2026-12-24 16:35:53,682 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:53,698 INFO RX TASK_DISPATCH task=3 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6F885269
+2026-12-24 16:35:53,698 INFO EXECUTION_START worker=3 task=3 attempt=1 mono_ns=39758715111 busy_mono_ns=39758699541
+2026-12-24 16:35:53,699 INFO EXECUTION_FINISH worker=3 task=3 attempt=1 elapsed_us=252 mono_ns=39758962676
+2026-12-24 16:35:53,699 INFO TX TASK_RESULT    worker=3 task=3 attempt=1 bytes=37
+2026-12-24 16:35:53,701 INFO RX TASK_DISPATCH task=7 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x83207441
+2026-12-24 16:35:53,701 INFO EXECUTION_START worker=3 task=7 attempt=1 mono_ns=39761786733 busy_mono_ns=39761777987
+2026-12-24 16:35:53,702 INFO EXECUTION_FINISH worker=3 task=7 attempt=1 elapsed_us=208 mono_ns=39761990516
+2026-12-24 16:35:53,702 INFO TX TASK_RESULT    worker=3 task=7 attempt=1 bytes=37
+2026-12-24 16:35:53,704 INFO RX TASK_DISPATCH task=19 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB88F6522
+2026-12-24 16:35:53,704 INFO EXECUTION_START worker=3 task=19 attempt=1 mono_ns=39764758530 busy_mono_ns=39764750787
+2026-12-24 16:35:53,704 INFO EXECUTION_FINISH worker=3 task=19 attempt=1 elapsed_us=188 mono_ns=39764942902
+2026-12-24 16:35:53,705 INFO TX TASK_RESULT    worker=3 task=19 attempt=1 bytes=37
+2026-12-24 16:35:53,705 INFO RX ACK_RESULT task=3 worker=3 attempt=1 seq=7 frag=1/1 len=5 crc=0x9A089448
+2026-12-24 16:35:53,705 INFO ACK task=3 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,706 INFO RX TASK_DISPATCH task=11 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xBD59BF1E
+2026-12-24 16:35:53,707 INFO EXECUTION_START worker=3 task=11 attempt=1 mono_ns=39767174339 busy_mono_ns=39767166351
+2026-12-24 16:35:53,707 INFO EXECUTION_FINISH worker=3 task=11 attempt=1 elapsed_us=214 mono_ns=39767385049
+2026-12-24 16:35:53,707 INFO TX TASK_RESULT    worker=3 task=11 attempt=1 bytes=37
+2026-12-24 16:35:53,711 INFO RX TASK_DISPATCH task=15 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x778F4C50
+2026-12-24 16:35:53,711 INFO EXECUTION_START worker=3 task=15 attempt=1 mono_ns=39771730302 busy_mono_ns=39771721994
+2026-12-24 16:35:53,711 INFO EXECUTION_FINISH worker=3 task=15 attempt=1 elapsed_us=207 mono_ns=39771933697
+2026-12-24 16:35:53,712 INFO TX TASK_RESULT    worker=3 task=15 attempt=1 bytes=37
+2026-12-24 16:35:53,712 INFO RX TASK_DISPATCH task=23 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA21DD5D6
+2026-12-24 16:35:53,712 INFO EXECUTION_START worker=3 task=23 attempt=1 mono_ns=39772982003 busy_mono_ns=39772975885
+2026-12-24 16:35:53,713 INFO EXECUTION_FINISH worker=3 task=23 attempt=1 elapsed_us=109 mono_ns=39773087714
+2026-12-24 16:35:53,713 INFO TX TASK_RESULT    worker=3 task=23 attempt=1 bytes=37
+2026-12-24 16:35:53,715 INFO RX ACK_RESULT task=7 worker=3 attempt=1 seq=12 frag=1/1 len=5 crc=0xFE64514C
+2026-12-24 16:35:53,715 INFO ACK task=7 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,719 INFO RX TASK_DISPATCH task=27 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x286A05C7
+2026-12-24 16:35:53,719 INFO EXECUTION_START worker=3 task=27 attempt=1 mono_ns=39779301806 busy_mono_ns=39779294136
+2026-12-24 16:35:53,719 INFO EXECUTION_FINISH worker=3 task=27 attempt=1 elapsed_us=167 mono_ns=39779465630
+2026-12-24 16:35:53,719 INFO TX TASK_RESULT    worker=3 task=27 attempt=1 bytes=37
+2026-12-24 16:35:53,721 INFO RX ACK_RESULT task=19 worker=3 attempt=1 seq=16 frag=1/1 len=5 crc=0xD0CA8619
+2026-12-24 16:35:53,721 INFO ACK task=19 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,725 INFO RX TASK_DISPATCH task=31 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1CDC3481
+2026-12-24 16:35:53,725 INFO EXECUTION_START worker=3 task=31 attempt=1 mono_ns=39785338618 busy_mono_ns=39785326769
+2026-12-24 16:35:53,725 INFO EXECUTION_FINISH worker=3 task=31 attempt=1 elapsed_us=174 mono_ns=39785505012
+2026-12-24 16:35:53,725 INFO TX TASK_RESULT    worker=3 task=31 attempt=1 bytes=37
+2026-12-24 16:35:53,726 INFO RX ACK_RESULT task=11 worker=3 attempt=1 seq=19 frag=1/1 len=5 crc=0x52D11E40
+2026-12-24 16:35:53,726 INFO ACK task=11 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,732 INFO RX TASK_DISPATCH task=35 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4E24E2DC
+2026-12-24 16:35:53,732 INFO EXECUTION_START worker=3 task=35 attempt=1 mono_ns=39792511107 busy_mono_ns=39792506054
+2026-12-24 16:35:53,732 INFO EXECUTION_FINISH worker=3 task=35 attempt=1 elapsed_us=166 mono_ns=39792675746
+2026-12-24 16:35:53,732 INFO TX TASK_RESULT    worker=3 task=35 attempt=1 bytes=37
+2026-12-24 16:35:53,735 INFO RX ACK_RESULT task=15 worker=3 attempt=1 seq=25 frag=1/1 len=5 crc=0x36BDDB44
+2026-12-24 16:35:53,735 INFO ACK task=15 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,738 INFO RX TASK_DISPATCH task=39 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2A5B07EC
+2026-12-24 16:35:53,738 INFO EXECUTION_START worker=3 task=39 attempt=1 mono_ns=39798270834 busy_mono_ns=39798265838
+2026-12-24 16:35:53,738 INFO EXECUTION_FINISH worker=3 task=39 attempt=1 elapsed_us=176 mono_ns=39798445855
+2026-12-24 16:35:53,738 INFO TX TASK_RESULT    worker=3 task=39 attempt=1 bytes=37
+2026-12-24 16:35:53,738 INFO RX ACK_RESULT task=23 worker=3 attempt=1 seq=27 frag=1/1 len=5 crc=0xB4A6431D
+2026-12-24 16:35:53,739 INFO ACK task=23 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,744 INFO RX TASK_DISPATCH task=43 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xDBA59F36
+2026-12-24 16:35:53,744 INFO EXECUTION_START worker=3 task=43 attempt=1 mono_ns=39804295269 busy_mono_ns=39804290319
+2026-12-24 16:35:53,744 INFO EXECUTION_FINISH worker=3 task=43 attempt=1 elapsed_us=184 mono_ns=39804477797
+2026-12-24 16:35:53,744 INFO TX TASK_RESULT    worker=3 task=43 attempt=1 bytes=37
+2026-12-24 16:35:53,744 INFO RX ACK_RESULT task=27 worker=3 attempt=1 seq=31 frag=1/1 len=5 crc=0x18130C11
+2026-12-24 16:35:53,745 INFO ACK task=27 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,749 INFO RX TASK_DISPATCH task=47 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xEC8A952B
+2026-12-24 16:35:53,749 INFO EXECUTION_START worker=3 task=47 attempt=1 mono_ns=39809923702 busy_mono_ns=39809918539
+2026-12-24 16:35:53,750 INFO EXECUTION_FINISH worker=3 task=47 attempt=1 elapsed_us=158 mono_ns=39810079711
+2026-12-24 16:35:53,750 INFO TX TASK_RESULT    worker=3 task=47 attempt=1 bytes=37
+2026-12-24 16:35:53,750 INFO RX ACK_RESULT task=31 worker=3 attempt=1 seq=35 frag=1/1 len=5 crc=0x7C7FC915
+2026-12-24 16:35:53,750 INFO ACK task=31 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,755 INFO RX TASK_DISPATCH task=51 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC2E3E3AE
+2026-12-24 16:35:53,755 INFO EXECUTION_START worker=3 task=51 attempt=1 mono_ns=39815485947 busy_mono_ns=39815480921
+2026-12-24 16:35:53,755 INFO EXECUTION_FINISH worker=3 task=51 attempt=1 elapsed_us=161 mono_ns=39815644778
+2026-12-24 16:35:53,755 INFO TX TASK_RESULT    worker=3 task=51 attempt=1 bytes=37
+2026-12-24 16:35:53,756 INFO RX ACK_RESULT task=35 worker=3 attempt=1 seq=39 frag=1/1 len=5 crc=0x0F8CB0EA
+2026-12-24 16:35:53,756 INFO ACK task=35 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,761 INFO RX TASK_DISPATCH task=55 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x9204BE1D
+2026-12-24 16:35:53,761 INFO EXECUTION_START worker=3 task=55 attempt=1 mono_ns=39821587887 busy_mono_ns=39821580374
+2026-12-24 16:35:53,761 INFO EXECUTION_FINISH worker=3 task=55 attempt=1 elapsed_us=264 mono_ns=39821848178
+2026-12-24 16:35:53,762 INFO TX TASK_RESULT    worker=3 task=55 attempt=1 bytes=37
+2026-12-24 16:35:53,762 INFO RX ACK_RESULT task=39 worker=3 attempt=1 seq=43 frag=1/1 len=5 crc=0x6BE075EE
+2026-12-24 16:35:53,762 INFO ACK task=39 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,768 INFO RX TASK_DISPATCH task=59 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xEAC5AC92
+2026-12-24 16:35:53,768 INFO EXECUTION_START worker=3 task=59 attempt=1 mono_ns=39828924931 busy_mono_ns=39828917917
+2026-12-24 16:35:53,769 INFO EXECUTION_FINISH worker=3 task=59 attempt=1 elapsed_us=454 mono_ns=39829375836
+2026-12-24 16:35:53,769 INFO TX TASK_RESULT    worker=3 task=59 attempt=1 bytes=37
+2026-12-24 16:35:53,769 INFO RX ACK_RESULT task=43 worker=3 attempt=1 seq=47 frag=1/1 len=5 crc=0xC7553AE2
+2026-12-24 16:35:53,770 INFO ACK task=43 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,775 INFO RX TASK_DISPATCH task=63 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xEC32003E
+2026-12-24 16:35:53,775 INFO EXECUTION_START worker=3 task=63 attempt=1 mono_ns=39835771763 busy_mono_ns=39835766289
+2026-12-24 16:35:53,776 INFO EXECUTION_FINISH worker=3 task=63 attempt=1 elapsed_us=225 mono_ns=39835994963
+2026-12-24 16:35:53,776 INFO TX TASK_RESULT    worker=3 task=63 attempt=1 bytes=37
+2026-12-24 16:35:53,776 INFO RX ACK_RESULT task=47 worker=3 attempt=1 seq=51 frag=1/1 len=5 crc=0xA339FFE6
+2026-12-24 16:35:53,776 INFO ACK task=47 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,782 INFO RX TASK_DISPATCH task=67 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4B630C76
+2026-12-24 16:35:53,782 INFO EXECUTION_START worker=3 task=67 attempt=1 mono_ns=39842766881 busy_mono_ns=39842762217
+2026-12-24 16:35:53,782 INFO EXECUTION_FINISH worker=3 task=67 attempt=1 elapsed_us=158 mono_ns=39842923510
+2026-12-24 16:35:53,783 INFO TX TASK_RESULT    worker=3 task=67 attempt=1 bytes=37
+2026-12-24 16:35:53,783 INFO RX ACK_RESULT task=51 worker=3 attempt=1 seq=55 frag=1/1 len=5 crc=0x454EA2BB
+2026-12-24 16:35:53,783 INFO ACK task=51 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,788 INFO RX TASK_DISPATCH task=71 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE9FB094E
+2026-12-24 16:35:53,788 INFO EXECUTION_START worker=3 task=71 attempt=1 mono_ns=39848261057 busy_mono_ns=39848255855
+2026-12-24 16:35:53,788 INFO EXECUTION_FINISH worker=3 task=71 attempt=1 elapsed_us=160 mono_ns=39848418721
+2026-12-24 16:35:53,788 INFO TX TASK_RESULT    worker=3 task=71 attempt=1 bytes=37
+2026-12-24 16:35:53,788 INFO RX ACK_RESULT task=55 worker=3 attempt=1 seq=59 frag=1/1 len=5 crc=0x212267BF
+2026-12-24 16:35:53,788 INFO ACK task=55 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,794 INFO RX TASK_DISPATCH task=75 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x32EF925F
+2026-12-24 16:35:53,794 INFO EXECUTION_START worker=3 task=75 attempt=1 mono_ns=39854378389 busy_mono_ns=39854372653
+2026-12-24 16:35:53,794 INFO EXECUTION_FINISH worker=3 task=75 attempt=1 elapsed_us=182 mono_ns=39854557543
+2026-12-24 16:35:53,794 INFO TX TASK_RESULT    worker=3 task=75 attempt=1 bytes=37
+2026-12-24 16:35:53,795 INFO RX ACK_RESULT task=59 worker=3 attempt=1 seq=63 frag=1/1 len=5 crc=0x8D9728B3
+2026-12-24 16:35:53,795 INFO ACK task=59 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,800 INFO RX TASK_DISPATCH task=79 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xFE3E729C
+2026-12-24 16:35:53,800 INFO EXECUTION_START worker=3 task=79 attempt=1 mono_ns=39860921137 busy_mono_ns=39860915976
+2026-12-24 16:35:53,801 INFO EXECUTION_FINISH worker=3 task=79 attempt=1 elapsed_us=158 mono_ns=39861078063
+2026-12-24 16:35:53,801 INFO TX TASK_RESULT    worker=3 task=79 attempt=1 bytes=37
+2026-12-24 16:35:53,801 INFO RX ACK_RESULT task=63 worker=3 attempt=1 seq=67 frag=1/1 len=5 crc=0xE9FBEDB7
+2026-12-24 16:35:53,801 INFO ACK task=63 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,806 INFO RX TASK_DISPATCH task=83 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x069E0762
+2026-12-24 16:35:53,806 INFO EXECUTION_START worker=3 task=83 attempt=1 mono_ns=39866505426 busy_mono_ns=39866500282
+2026-12-24 16:35:53,806 INFO EXECUTION_FINISH worker=3 task=83 attempt=1 elapsed_us=164 mono_ns=39866667505
+2026-12-24 16:35:53,806 INFO TX TASK_RESULT    worker=3 task=83 attempt=1 bytes=37
+2026-12-24 16:35:53,807 INFO RX ACK_RESULT task=67 worker=3 attempt=1 seq=71 frag=1/1 len=5 crc=0x6A71DB4D
+2026-12-24 16:35:53,807 INFO ACK task=67 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,812 INFO RX TASK_DISPATCH task=87 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7B9ED697
+2026-12-24 16:35:53,812 INFO EXECUTION_START worker=3 task=87 attempt=1 mono_ns=39872973497 busy_mono_ns=39872968244
+2026-12-24 16:35:53,813 INFO EXECUTION_FINISH worker=3 task=87 attempt=1 elapsed_us=250 mono_ns=39873220910
+2026-12-24 16:35:53,813 INFO TX TASK_RESULT    worker=3 task=87 attempt=1 bytes=37
+2026-12-24 16:35:53,813 INFO RX ACK_RESULT task=71 worker=3 attempt=1 seq=75 frag=1/1 len=5 crc=0x0E1D1E49
+2026-12-24 16:35:53,813 INFO ACK task=71 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,818 INFO RX TASK_DISPATCH task=91 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x98152F48
+2026-12-24 16:35:53,818 INFO EXECUTION_START worker=3 task=91 attempt=1 mono_ns=39878687751 busy_mono_ns=39878682720
+2026-12-24 16:35:53,818 INFO EXECUTION_FINISH worker=3 task=91 attempt=1 elapsed_us=174 mono_ns=39878860584
+2026-12-24 16:35:53,819 INFO TX TASK_RESULT    worker=3 task=91 attempt=1 bytes=37
+2026-12-24 16:35:53,819 INFO RX ACK_RESULT task=75 worker=3 attempt=1 seq=79 frag=1/1 len=5 crc=0xA2A85145
+2026-12-24 16:35:53,819 INFO ACK task=75 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,824 INFO RX TASK_DISPATCH task=95 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xADAB8F3E
+2026-12-24 16:35:53,824 INFO EXECUTION_START worker=3 task=95 attempt=1 mono_ns=39884431141 busy_mono_ns=39884426024
+2026-12-24 16:35:53,824 INFO EXECUTION_FINISH worker=3 task=95 attempt=1 elapsed_us=188 mono_ns=39884617336
+2026-12-24 16:35:53,824 INFO TX TASK_RESULT    worker=3 task=95 attempt=1 bytes=37
+2026-12-24 16:35:53,825 INFO RX ACK_RESULT task=79 worker=3 attempt=1 seq=83 frag=1/1 len=5 crc=0xC6C49441
+2026-12-24 16:35:53,825 INFO ACK task=79 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,831 INFO RX TASK_DISPATCH task=99 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x40D35463
+2026-12-24 16:35:53,831 INFO EXECUTION_START worker=3 task=99 attempt=1 mono_ns=39891310493 busy_mono_ns=39891304627
+2026-12-24 16:35:53,831 INFO EXECUTION_FINISH worker=3 task=99 attempt=1 elapsed_us=184 mono_ns=39891491461
+2026-12-24 16:35:53,831 INFO TX TASK_RESULT    worker=3 task=99 attempt=1 bytes=37
+2026-12-24 16:35:53,831 INFO RX ACK_RESULT task=83 worker=3 attempt=1 seq=87 frag=1/1 len=5 crc=0x20B3C91C
+2026-12-24 16:35:53,832 INFO ACK task=83 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,836 INFO RX TASK_DISPATCH task=103 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF587829C
+2026-12-24 16:35:53,836 INFO EXECUTION_START worker=3 task=103 attempt=1 mono_ns=39896822129 busy_mono_ns=39896816315
+2026-12-24 16:35:53,836 INFO EXECUTION_FINISH worker=3 task=103 attempt=1 elapsed_us=158 mono_ns=39896977439
+2026-12-24 16:35:53,837 INFO TX TASK_RESULT    worker=3 task=103 attempt=1 bytes=37
+2026-12-24 16:35:53,837 INFO RX ACK_RESULT task=87 worker=3 attempt=1 seq=91 frag=1/1 len=5 crc=0x44DF0C18
+2026-12-24 16:35:53,837 INFO ACK task=87 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,842 INFO RX TASK_DISPATCH task=107 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCB6D527E
+2026-12-24 16:35:53,842 INFO EXECUTION_START worker=3 task=107 attempt=1 mono_ns=39902684783 busy_mono_ns=39902679428
+2026-12-24 16:35:53,842 INFO EXECUTION_FINISH worker=3 task=107 attempt=1 elapsed_us=210 mono_ns=39902892974
+2026-12-24 16:35:53,843 INFO TX TASK_RESULT    worker=3 task=107 attempt=1 bytes=37
+2026-12-24 16:35:53,843 INFO RX ACK_RESULT task=91 worker=3 attempt=1 seq=95 frag=1/1 len=5 crc=0xE86A4314
+2026-12-24 16:35:53,843 INFO ACK task=91 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,848 INFO RX TASK_DISPATCH task=111 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC890BB50
+2026-12-24 16:35:53,848 INFO EXECUTION_START worker=3 task=111 attempt=1 mono_ns=39908825872 busy_mono_ns=39908820752
+2026-12-24 16:35:53,849 INFO EXECUTION_FINISH worker=3 task=111 attempt=1 elapsed_us=165 mono_ns=39908990069
+2026-12-24 16:35:53,849 INFO TX TASK_RESULT    worker=3 task=111 attempt=1 bytes=37
+2026-12-24 16:35:53,849 INFO RX ACK_RESULT task=95 worker=3 attempt=1 seq=99 frag=1/1 len=5 crc=0x8C068610
+2026-12-24 16:35:53,849 INFO ACK task=95 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,854 INFO RX TASK_DISPATCH task=115 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2FBDA746
+2026-12-24 16:35:53,854 INFO EXECUTION_START worker=3 task=115 attempt=1 mono_ns=39914521532 busy_mono_ns=39914515956
+2026-12-24 16:35:53,854 INFO EXECUTION_FINISH worker=3 task=115 attempt=1 elapsed_us=159 mono_ns=39914678870
+2026-12-24 16:35:53,854 INFO TX TASK_RESULT    worker=3 task=115 attempt=1 bytes=37
+2026-12-24 16:35:53,855 INFO RX ACK_RESULT task=99 worker=3 attempt=1 seq=103 frag=1/1 len=5 crc=0xFFF5FFEF
+2026-12-24 16:35:53,855 INFO ACK task=99 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,860 INFO RX TASK_DISPATCH task=119 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2CE68615
+2026-12-24 16:35:53,860 INFO EXECUTION_START worker=3 task=119 attempt=1 mono_ns=39920745704 busy_mono_ns=39920739957
+2026-12-24 16:35:53,860 INFO EXECUTION_FINISH worker=3 task=119 attempt=1 elapsed_us=228 mono_ns=39920971089
+2026-12-24 16:35:53,861 INFO TX TASK_RESULT    worker=3 task=119 attempt=1 bytes=37
+2026-12-24 16:35:53,861 INFO RX ACK_RESULT task=103 worker=3 attempt=1 seq=107 frag=1/1 len=5 crc=0x9B993AEB
+2026-12-24 16:35:53,861 INFO ACK task=103 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,866 INFO RX TASK_DISPATCH task=123 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF69373AF
+2026-12-24 16:35:53,867 INFO EXECUTION_START worker=3 task=123 attempt=1 mono_ns=39927245383 busy_mono_ns=39927240245
+2026-12-24 16:35:53,867 INFO EXECUTION_FINISH worker=3 task=123 attempt=1 elapsed_us=174 mono_ns=39927417078
+2026-12-24 16:35:53,867 INFO TX TASK_RESULT    worker=3 task=123 attempt=1 bytes=37
+2026-12-24 16:35:53,867 INFO RX ACK_RESULT task=107 worker=3 attempt=1 seq=111 frag=1/1 len=5 crc=0x372C75E7
+2026-12-24 16:35:53,868 INFO ACK task=107 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,872 INFO RX TASK_DISPATCH task=127 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x9FC04E6A
+2026-12-24 16:35:53,872 INFO EXECUTION_START worker=3 task=127 attempt=1 mono_ns=39932677617 busy_mono_ns=39932672562
+2026-12-24 16:35:53,872 INFO EXECUTION_FINISH worker=3 task=127 attempt=1 elapsed_us=167 mono_ns=39932843775
+2026-12-24 16:35:53,873 INFO TX TASK_RESULT    worker=3 task=127 attempt=1 bytes=37
+2026-12-24 16:35:53,873 INFO RX ACK_RESULT task=111 worker=3 attempt=1 seq=115 frag=1/1 len=5 crc=0x5340B0E3
+2026-12-24 16:35:53,873 INFO ACK task=111 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,878 INFO RX TASK_DISPATCH task=131 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB21B5E36
+2026-12-24 16:35:53,878 INFO EXECUTION_START worker=3 task=131 attempt=1 mono_ns=39938900986 busy_mono_ns=39938894992
+2026-12-24 16:35:53,879 INFO EXECUTION_FINISH worker=3 task=131 attempt=1 elapsed_us=236 mono_ns=39939134526
+2026-12-24 16:35:53,879 INFO TX TASK_RESULT    worker=3 task=131 attempt=1 bytes=37
+2026-12-24 16:35:53,879 INFO RX ACK_RESULT task=115 worker=3 attempt=1 seq=119 frag=1/1 len=5 crc=0xB537EDBE
+2026-12-24 16:35:53,879 INFO ACK task=115 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,884 INFO RX TASK_DISPATCH task=135 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x41DDA4E5
+2026-12-24 16:35:53,884 INFO EXECUTION_START worker=3 task=135 attempt=1 mono_ns=39944743303 busy_mono_ns=39944738464
+2026-12-24 16:35:53,884 INFO EXECUTION_FINISH worker=3 task=135 attempt=1 elapsed_us=155 mono_ns=39944896826
+2026-12-24 16:35:53,885 INFO TX TASK_RESULT    worker=3 task=135 attempt=1 bytes=37
+2026-12-24 16:35:53,885 INFO RX ACK_RESULT task=119 worker=3 attempt=1 seq=123 frag=1/1 len=5 crc=0xD15B28BA
+2026-12-24 16:35:53,885 INFO ACK task=119 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,889 INFO RX TASK_DISPATCH task=139 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x46DC0A59
+2026-12-24 16:35:53,889 INFO EXECUTION_START worker=3 task=139 attempt=1 mono_ns=39949933872 busy_mono_ns=39949928801
+2026-12-24 16:35:53,890 INFO EXECUTION_FINISH worker=3 task=139 attempt=1 elapsed_us=185 mono_ns=39950116904
+2026-12-24 16:35:53,890 INFO TX TASK_RESULT    worker=3 task=139 attempt=1 bytes=37
+2026-12-24 16:35:53,890 INFO RX ACK_RESULT task=123 worker=3 attempt=1 seq=127 frag=1/1 len=5 crc=0x7DEE67B6
+2026-12-24 16:35:53,890 INFO ACK task=123 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,896 INFO RX TASK_DISPATCH task=143 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2B707700
+2026-12-24 16:35:53,896 INFO EXECUTION_START worker=3 task=143 attempt=1 mono_ns=39956496370 busy_mono_ns=39956489817
+2026-12-24 16:35:53,896 INFO EXECUTION_FINISH worker=3 task=143 attempt=1 elapsed_us=176 mono_ns=39956669436
+2026-12-24 16:35:53,896 INFO TX TASK_RESULT    worker=3 task=143 attempt=1 bytes=37
+2026-12-24 16:35:53,897 INFO RX ACK_RESULT task=127 worker=3 attempt=1 seq=131 frag=1/1 len=5 crc=0x1982A2B2
+2026-12-24 16:35:53,897 INFO ACK task=127 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,902 INFO RX TASK_DISPATCH task=147 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xDFDCF59F
+2026-12-24 16:35:53,902 INFO EXECUTION_START worker=3 task=147 attempt=1 mono_ns=39962409392 busy_mono_ns=39962404426
+2026-12-24 16:35:53,902 INFO EXECUTION_FINISH worker=3 task=147 attempt=1 elapsed_us=166 mono_ns=39962573048
+2026-12-24 16:35:53,902 INFO TX TASK_RESULT    worker=3 task=147 attempt=1 bytes=37
+2026-12-24 16:35:53,902 INFO RX ACK_RESULT task=131 worker=3 attempt=1 seq=135 frag=1/1 len=5 crc=0xA18B0C03
+2026-12-24 16:35:53,903 INFO ACK task=131 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,907 INFO RX TASK_DISPATCH task=151 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x0BB5F63A
+2026-12-24 16:35:53,907 INFO EXECUTION_START worker=3 task=151 attempt=1 mono_ns=39967753253 busy_mono_ns=39967748011
+2026-12-24 16:35:53,907 INFO EXECUTION_FINISH worker=3 task=151 attempt=1 elapsed_us=159 mono_ns=39967910173
+2026-12-24 16:35:53,908 INFO TX TASK_RESULT    worker=3 task=151 attempt=1 bytes=37
+2026-12-24 16:35:53,908 INFO RX ACK_RESULT task=135 worker=3 attempt=1 seq=139 frag=1/1 len=5 crc=0xC5E7C907
+2026-12-24 16:35:53,908 INFO ACK task=135 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,913 INFO RX TASK_DISPATCH task=155 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x79CB21CE
+2026-12-24 16:35:53,913 INFO EXECUTION_START worker=3 task=155 attempt=1 mono_ns=39973981765 busy_mono_ns=39973976050
+2026-12-24 16:35:53,914 INFO EXECUTION_FINISH worker=3 task=155 attempt=1 elapsed_us=187 mono_ns=39974166356
+2026-12-24 16:35:53,914 INFO TX TASK_RESULT    worker=3 task=155 attempt=1 bytes=37
+2026-12-24 16:35:53,914 INFO RX ACK_RESULT task=139 worker=3 attempt=1 seq=143 frag=1/1 len=5 crc=0x6952860B
+2026-12-24 16:35:53,914 INFO ACK task=139 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,919 INFO RX TASK_DISPATCH task=159 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1D1EBE57
+2026-12-24 16:35:53,919 INFO EXECUTION_START worker=3 task=159 attempt=1 mono_ns=39979713922 busy_mono_ns=39979708354
+2026-12-24 16:35:53,919 INFO EXECUTION_FINISH worker=3 task=159 attempt=1 elapsed_us=155 mono_ns=39979866066
+2026-12-24 16:35:53,920 INFO TX TASK_RESULT    worker=3 task=159 attempt=1 bytes=37
+2026-12-24 16:35:53,920 INFO RX ACK_RESULT task=143 worker=3 attempt=1 seq=147 frag=1/1 len=5 crc=0x0D3E430F
+2026-12-24 16:35:53,920 INFO ACK task=143 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,925 INFO RX TASK_DISPATCH task=163 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF2752C4C
+2026-12-24 16:35:53,925 INFO EXECUTION_START worker=3 task=163 attempt=1 mono_ns=39985541599 busy_mono_ns=39985536082
+2026-12-24 16:35:53,925 INFO EXECUTION_FINISH worker=3 task=163 attempt=1 elapsed_us=260 mono_ns=39985799411
+2026-12-24 16:35:53,926 INFO TX TASK_RESULT    worker=3 task=163 attempt=1 bytes=37
+2026-12-24 16:35:53,926 INFO RX ACK_RESULT task=147 worker=3 attempt=1 seq=151 frag=1/1 len=5 crc=0xEB491E52
+2026-12-24 16:35:53,926 INFO ACK task=147 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,931 INFO RX TASK_DISPATCH task=167 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB06C5CFC
+2026-12-24 16:35:53,932 INFO EXECUTION_START worker=3 task=167 attempt=1 mono_ns=39992096650 busy_mono_ns=39992091718
+2026-12-24 16:35:53,932 INFO EXECUTION_FINISH worker=3 task=167 attempt=1 elapsed_us=298 mono_ns=39992393392
+2026-12-24 16:35:53,932 INFO TX TASK_RESULT    worker=3 task=167 attempt=1 bytes=37
+2026-12-24 16:35:53,932 INFO RX ACK_RESULT task=151 worker=3 attempt=1 seq=155 frag=1/1 len=5 crc=0x8F25DB56
+2026-12-24 16:35:53,932 INFO ACK task=151 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,937 INFO RX TASK_DISPATCH task=171 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x85A05792
+2026-12-24 16:35:53,937 INFO EXECUTION_START worker=3 task=171 attempt=1 mono_ns=39997791586 busy_mono_ns=39997785483
+2026-12-24 16:35:53,937 INFO EXECUTION_FINISH worker=3 task=171 attempt=1 elapsed_us=165 mono_ns=39997953777
+2026-12-24 16:35:53,938 INFO TX TASK_RESULT    worker=3 task=171 attempt=1 bytes=37
+2026-12-24 16:35:53,938 INFO RX ACK_RESULT task=155 worker=3 attempt=1 seq=159 frag=1/1 len=5 crc=0x2390945A
+2026-12-24 16:35:53,938 INFO ACK task=155 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,943 INFO RX TASK_DISPATCH task=175 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x8F898BDF
+2026-12-24 16:35:53,943 INFO EXECUTION_START worker=3 task=175 attempt=1 mono_ns=40003912346 busy_mono_ns=40003907466
+2026-12-24 16:35:53,944 INFO EXECUTION_FINISH worker=3 task=175 attempt=1 elapsed_us=163 mono_ns=40004073347
+2026-12-24 16:35:53,944 INFO TX TASK_RESULT    worker=3 task=175 attempt=1 bytes=37
+2026-12-24 16:35:53,944 INFO RX ACK_RESULT task=159 worker=3 attempt=1 seq=163 frag=1/1 len=5 crc=0x47FC515E
+2026-12-24 16:35:53,944 INFO ACK task=159 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,949 INFO RX TASK_DISPATCH task=179 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x5710A095
+2026-12-24 16:35:53,949 INFO EXECUTION_START worker=3 task=179 attempt=1 mono_ns=40009808996 busy_mono_ns=40009803480
+2026-12-24 16:35:53,950 INFO EXECUTION_FINISH worker=3 task=179 attempt=1 elapsed_us=182 mono_ns=40009988566
+2026-12-24 16:35:53,950 INFO TX TASK_RESULT    worker=3 task=179 attempt=1 bytes=37
+2026-12-24 16:35:53,950 INFO RX ACK_RESULT task=163 worker=3 attempt=1 seq=167 frag=1/1 len=5 crc=0x340F28A1
+2026-12-24 16:35:53,950 INFO ACK task=163 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,955 INFO RX TASK_DISPATCH task=183 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE7E9CCE8
+2026-12-24 16:35:53,955 INFO EXECUTION_START worker=3 task=183 attempt=1 mono_ns=40015446963 busy_mono_ns=40015441892
+2026-12-24 16:35:53,955 INFO EXECUTION_FINISH worker=3 task=183 attempt=1 elapsed_us=192 mono_ns=40015637481
+2026-12-24 16:35:53,955 INFO TX TASK_RESULT    worker=3 task=183 attempt=1 bytes=37
+2026-12-24 16:35:53,956 INFO RX ACK_RESULT task=167 worker=3 attempt=1 seq=171 frag=1/1 len=5 crc=0x5063EDA5
+2026-12-24 16:35:53,956 INFO ACK task=167 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,961 INFO RX TASK_DISPATCH task=187 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1A3C3D60
+2026-12-24 16:35:53,961 INFO EXECUTION_START worker=3 task=187 attempt=1 mono_ns=40021633594 busy_mono_ns=40021626031
+2026-12-24 16:35:53,961 INFO EXECUTION_FINISH worker=3 task=187 attempt=1 elapsed_us=212 mono_ns=40021842022
+2026-12-24 16:35:53,962 INFO TX TASK_RESULT    worker=3 task=187 attempt=1 bytes=37
+2026-12-24 16:35:53,962 INFO RX ACK_RESULT task=171 worker=3 attempt=1 seq=175 frag=1/1 len=5 crc=0xFCD6A2A9
+2026-12-24 16:35:53,962 INFO ACK task=171 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,967 INFO RX TASK_DISPATCH task=191 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC4A7969C
+2026-12-24 16:35:53,967 INFO EXECUTION_START worker=3 task=191 attempt=1 mono_ns=40027655691 busy_mono_ns=40027649869
+2026-12-24 16:35:53,967 INFO EXECUTION_FINISH worker=3 task=191 attempt=1 elapsed_us=157 mono_ns=40027810197
+2026-12-24 16:35:53,968 INFO TX TASK_RESULT    worker=3 task=191 attempt=1 bytes=37
+2026-12-24 16:35:53,968 INFO RX ACK_RESULT task=175 worker=3 attempt=1 seq=179 frag=1/1 len=5 crc=0x98BA67AD
+2026-12-24 16:35:53,968 INFO ACK task=175 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,972 INFO RX TASK_DISPATCH task=195 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x36CAE72D
+2026-12-24 16:35:53,972 INFO EXECUTION_START worker=3 task=195 attempt=1 mono_ns=40032957130 busy_mono_ns=40032951441
+2026-12-24 16:35:53,973 INFO EXECUTION_FINISH worker=3 task=195 attempt=1 elapsed_us=170 mono_ns=40033123937
+2026-12-24 16:35:53,973 INFO TX TASK_RESULT    worker=3 task=195 attempt=1 bytes=37
+2026-12-24 16:35:53,973 INFO RX ACK_RESULT task=179 worker=3 attempt=1 seq=183 frag=1/1 len=5 crc=0x7ECD3AF0
+2026-12-24 16:35:53,973 INFO ACK task=179 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,978 INFO RX TASK_DISPATCH task=199 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7897C572
+2026-12-24 16:35:53,978 INFO EXECUTION_START worker=3 task=199 attempt=1 mono_ns=40038878807 busy_mono_ns=40038873676
+2026-12-24 16:35:53,979 INFO EXECUTION_FINISH worker=3 task=199 attempt=1 elapsed_us=231 mono_ns=40039108336
+2026-12-24 16:35:53,979 INFO TX TASK_RESULT    worker=3 task=199 attempt=1 bytes=37
+2026-12-24 16:35:53,979 INFO RX ACK_RESULT task=183 worker=3 attempt=1 seq=187 frag=1/1 len=5 crc=0x1AA1FFF4
+2026-12-24 16:35:53,979 INFO ACK task=183 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,984 INFO RX TASK_DISPATCH task=203 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCED99176
+2026-12-24 16:35:53,984 INFO EXECUTION_START worker=3 task=203 attempt=1 mono_ns=40044734967 busy_mono_ns=40044729360
+2026-12-24 16:35:53,984 INFO EXECUTION_FINISH worker=3 task=203 attempt=1 elapsed_us=171 mono_ns=40044903477
+2026-12-24 16:35:53,985 INFO TX TASK_RESULT    worker=3 task=203 attempt=1 bytes=37
+2026-12-24 16:35:53,985 INFO RX ACK_RESULT task=187 worker=3 attempt=1 seq=191 frag=1/1 len=5 crc=0xB614B0F8
+2026-12-24 16:35:53,985 INFO ACK task=187 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,990 INFO RX TASK_DISPATCH task=207 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x5BE9477A
+2026-12-24 16:35:53,990 INFO EXECUTION_START worker=3 task=207 attempt=1 mono_ns=40050317103 busy_mono_ns=40050311957
+2026-12-24 16:35:53,990 INFO EXECUTION_FINISH worker=3 task=207 attempt=1 elapsed_us=177 mono_ns=40050491620
+2026-12-24 16:35:53,990 INFO TX TASK_RESULT    worker=3 task=207 attempt=1 bytes=37
+2026-12-24 16:35:53,990 INFO RX ACK_RESULT task=191 worker=3 attempt=1 seq=195 frag=1/1 len=5 crc=0xD27875FC
+2026-12-24 16:35:53,991 INFO ACK task=191 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:53,996 INFO RX TASK_DISPATCH task=211 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x226E665B
+2026-12-24 16:35:53,996 INFO EXECUTION_START worker=3 task=211 attempt=1 mono_ns=40056347357 busy_mono_ns=40056342253
+2026-12-24 16:35:53,996 INFO EXECUTION_FINISH worker=3 task=211 attempt=1 elapsed_us=186 mono_ns=40056531556
+2026-12-24 16:35:53,996 INFO TX TASK_RESULT    worker=3 task=211 attempt=1 bytes=37
+2026-12-24 16:35:53,996 INFO RX ACK_RESULT task=195 worker=3 attempt=1 seq=199 frag=1/1 len=5 crc=0x51F24306
+2026-12-24 16:35:53,997 INFO ACK task=195 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,002 INFO RX TASK_DISPATCH task=215 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB2323831
+2026-12-24 16:35:54,002 INFO EXECUTION_START worker=3 task=215 attempt=1 mono_ns=40062254333 busy_mono_ns=40062249104
+2026-12-24 16:35:54,002 INFO EXECUTION_FINISH worker=3 task=215 attempt=1 elapsed_us=178 mono_ns=40062429894
+2026-12-24 16:35:54,002 INFO TX TASK_RESULT    worker=3 task=215 attempt=1 bytes=37
+2026-12-24 16:35:54,002 INFO RX ACK_RESULT task=199 worker=3 attempt=1 seq=203 frag=1/1 len=5 crc=0x359E8602
+2026-12-24 16:35:54,003 INFO ACK task=199 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,007 INFO RX TASK_DISPATCH task=219 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x0E2A73C1
+2026-12-24 16:35:54,007 INFO EXECUTION_START worker=3 task=219 attempt=1 mono_ns=40067763523 busy_mono_ns=40067757702
+2026-12-24 16:35:54,007 INFO EXECUTION_FINISH worker=3 task=219 attempt=1 elapsed_us=185 mono_ns=40067946650
+2026-12-24 16:35:54,008 INFO TX TASK_RESULT    worker=3 task=219 attempt=1 bytes=37
+2026-12-24 16:35:54,008 INFO RX ACK_RESULT task=203 worker=3 attempt=1 seq=207 frag=1/1 len=5 crc=0x992BC90E
+2026-12-24 16:35:54,008 INFO ACK task=203 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,013 INFO RX TASK_DISPATCH task=223 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x15195B55
+2026-12-24 16:35:54,014 INFO EXECUTION_START worker=3 task=223 attempt=1 mono_ns=40074052791 busy_mono_ns=40074047498
+2026-12-24 16:35:54,014 INFO EXECUTION_FINISH worker=3 task=223 attempt=1 elapsed_us=156 mono_ns=40074207243
+2026-12-24 16:35:54,014 INFO TX TASK_RESULT    worker=3 task=223 attempt=1 bytes=37
+2026-12-24 16:35:54,014 INFO RX ACK_RESULT task=207 worker=3 attempt=1 seq=211 frag=1/1 len=5 crc=0xFD470C0A
+2026-12-24 16:35:54,014 INFO ACK task=207 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,019 INFO RX TASK_DISPATCH task=227 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2711BB9F
+2026-12-24 16:35:54,019 INFO EXECUTION_START worker=3 task=227 attempt=1 mono_ns=40079656236 busy_mono_ns=40079651032
+2026-12-24 16:35:54,019 INFO EXECUTION_FINISH worker=3 task=227 attempt=1 elapsed_us=169 mono_ns=40079822987
+2026-12-24 16:35:54,020 INFO TX TASK_RESULT    worker=3 task=227 attempt=1 bytes=37
+2026-12-24 16:35:54,020 INFO RX ACK_RESULT task=211 worker=3 attempt=1 seq=215 frag=1/1 len=5 crc=0x1B305157
+2026-12-24 16:35:54,020 INFO ACK task=211 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,025 INFO RX TASK_DISPATCH task=231 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA7C1348C
+2026-12-24 16:35:54,025 INFO EXECUTION_START worker=3 task=231 attempt=1 mono_ns=40085280579 busy_mono_ns=40085275597
+2026-12-24 16:35:54,025 INFO EXECUTION_FINISH worker=3 task=231 attempt=1 elapsed_us=181 mono_ns=40085460601
+2026-12-24 16:35:54,025 INFO TX TASK_RESULT    worker=3 task=231 attempt=1 bytes=37
+2026-12-24 16:35:54,025 INFO RX ACK_RESULT task=215 worker=3 attempt=1 seq=219 frag=1/1 len=5 crc=0x7F5C9453
+2026-12-24 16:35:54,026 INFO ACK task=215 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,031 INFO RX TASK_DISPATCH task=235 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF3B7EA51
+2026-12-24 16:35:54,031 INFO EXECUTION_START worker=3 task=235 attempt=1 mono_ns=40091511092 busy_mono_ns=40091505575
+2026-12-24 16:35:54,031 INFO EXECUTION_FINISH worker=3 task=235 attempt=1 elapsed_us=159 mono_ns=40091667603
+2026-12-24 16:35:54,031 INFO TX TASK_RESULT    worker=3 task=235 attempt=1 bytes=37
+2026-12-24 16:35:54,032 INFO RX ACK_RESULT task=219 worker=3 attempt=1 seq=223 frag=1/1 len=5 crc=0xD3E9DB5F
+2026-12-24 16:35:54,032 INFO ACK task=219 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,036 INFO RX TASK_DISPATCH task=239 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6BD53C28
+2026-12-24 16:35:54,036 INFO EXECUTION_START worker=3 task=239 attempt=1 mono_ns=40096848081 busy_mono_ns=40096842995
+2026-12-24 16:35:54,037 INFO EXECUTION_FINISH worker=3 task=239 attempt=1 elapsed_us=224 mono_ns=40097070313
+2026-12-24 16:35:54,037 INFO TX TASK_RESULT    worker=3 task=239 attempt=1 bytes=37
+2026-12-24 16:35:54,037 INFO RX ACK_RESULT task=223 worker=3 attempt=1 seq=227 frag=1/1 len=5 crc=0xB7851E5B
+2026-12-24 16:35:54,037 INFO ACK task=223 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,042 INFO RX TASK_DISPATCH task=243 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7EBF50A1
+2026-12-24 16:35:54,042 INFO EXECUTION_START worker=3 task=243 attempt=1 mono_ns=40102462775 busy_mono_ns=40102456979
+2026-12-24 16:35:54,042 INFO EXECUTION_FINISH worker=3 task=243 attempt=1 elapsed_us=222 mono_ns=40102681755
+2026-12-24 16:35:54,042 INFO TX TASK_RESULT    worker=3 task=243 attempt=1 bytes=37
+2026-12-24 16:35:54,043 INFO RX ACK_RESULT task=227 worker=3 attempt=1 seq=231 frag=1/1 len=5 crc=0xC47667A4
+2026-12-24 16:35:54,043 INFO ACK task=227 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,048 INFO RX TASK_DISPATCH task=247 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x622D209A
+2026-12-24 16:35:54,048 INFO EXECUTION_START worker=3 task=247 attempt=1 mono_ns=40108970033 busy_mono_ns=40108964641
+2026-12-24 16:35:54,049 INFO EXECUTION_FINISH worker=3 task=247 attempt=1 elapsed_us=179 mono_ns=40109146762
+2026-12-24 16:35:54,049 INFO TX TASK_RESULT    worker=3 task=247 attempt=1 bytes=37
+2026-12-24 16:35:54,049 INFO RX ACK_RESULT task=231 worker=3 attempt=1 seq=235 frag=1/1 len=5 crc=0xA01AA2A0
+2026-12-24 16:35:54,049 INFO ACK task=231 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,054 INFO RX TASK_DISPATCH task=251 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x66049BAF
+2026-12-24 16:35:54,054 INFO EXECUTION_START worker=3 task=251 attempt=1 mono_ns=40114643193 busy_mono_ns=40114637994
+2026-12-24 16:35:54,054 INFO EXECUTION_FINISH worker=3 task=251 attempt=1 elapsed_us=177 mono_ns=40114818372
+2026-12-24 16:35:54,055 INFO TX TASK_RESULT    worker=3 task=251 attempt=1 bytes=37
+2026-12-24 16:35:54,055 INFO RX ACK_RESULT task=235 worker=3 attempt=1 seq=239 frag=1/1 len=5 crc=0x0CAFEDAC
+2026-12-24 16:35:54,055 INFO ACK task=235 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,060 INFO RX TASK_DISPATCH task=255 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x9D90FFC0
+2026-12-24 16:35:54,060 INFO EXECUTION_START worker=3 task=255 attempt=1 mono_ns=40120545242 busy_mono_ns=40120538980
+2026-12-24 16:35:54,060 INFO EXECUTION_FINISH worker=3 task=255 attempt=1 elapsed_us=257 mono_ns=40120805867
+2026-12-24 16:35:54,061 INFO TX TASK_RESULT    worker=3 task=255 attempt=1 bytes=37
+2026-12-24 16:35:54,061 INFO RX ACK_RESULT task=239 worker=3 attempt=1 seq=243 frag=1/1 len=5 crc=0x68C328A8
+2026-12-24 16:35:54,061 INFO ACK task=239 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,066 INFO RX TASK_DISPATCH task=259 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x00E00122
+2026-12-24 16:35:54,066 INFO EXECUTION_START worker=3 task=259 attempt=1 mono_ns=40126792517 busy_mono_ns=40126786752
+2026-12-24 16:35:54,066 INFO EXECUTION_FINISH worker=3 task=259 attempt=1 elapsed_us=172 mono_ns=40126962628
+2026-12-24 16:35:54,067 INFO TX TASK_RESULT    worker=3 task=259 attempt=1 bytes=37
+2026-12-24 16:35:54,067 INFO RX ACK_RESULT task=243 worker=3 attempt=1 seq=247 frag=1/1 len=5 crc=0x8EB475F5
+2026-12-24 16:35:54,067 INFO ACK task=243 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,072 INFO RX TASK_DISPATCH task=263 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xEECAF791
+2026-12-24 16:35:54,072 INFO EXECUTION_START worker=3 task=263 attempt=1 mono_ns=40132325358 busy_mono_ns=40132320211
+2026-12-24 16:35:54,072 INFO EXECUTION_FINISH worker=3 task=263 attempt=1 elapsed_us=200 mono_ns=40132523262
+2026-12-24 16:35:54,072 INFO TX TASK_RESULT    worker=3 task=263 attempt=1 bytes=37
+2026-12-24 16:35:54,072 INFO RX ACK_RESULT task=247 worker=3 attempt=1 seq=251 frag=1/1 len=5 crc=0xEAD8B0F1
+2026-12-24 16:35:54,073 INFO ACK task=247 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,078 INFO RX TASK_DISPATCH task=267 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD84C8985
+2026-12-24 16:35:54,078 INFO EXECUTION_START worker=3 task=267 attempt=1 mono_ns=40138601159 busy_mono_ns=40138596148
+2026-12-24 16:35:54,078 INFO EXECUTION_FINISH worker=3 task=267 attempt=1 elapsed_us=205 mono_ns=40138803988
+2026-12-24 16:35:54,079 INFO TX TASK_RESULT    worker=3 task=267 attempt=1 bytes=37
+2026-12-24 16:35:54,079 INFO RX ACK_RESULT task=251 worker=3 attempt=1 seq=255 frag=1/1 len=5 crc=0x466DFFFD
+2026-12-24 16:35:54,079 INFO ACK task=251 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,086 INFO RX TASK_DISPATCH task=271 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD567E404
+2026-12-24 16:35:54,086 INFO EXECUTION_START worker=3 task=271 attempt=1 mono_ns=40146886276 busy_mono_ns=40146880506
+2026-12-24 16:35:54,087 INFO EXECUTION_FINISH worker=3 task=271 attempt=1 elapsed_us=163 mono_ns=40147046520
+2026-12-24 16:35:54,087 INFO TX TASK_RESULT    worker=3 task=271 attempt=1 bytes=37
+2026-12-24 16:35:54,087 INFO RX ACK_RESULT task=255 worker=3 attempt=1 seq=259 frag=1/1 len=5 crc=0x22013AF9
+2026-12-24 16:35:54,087 INFO ACK task=255 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,092 INFO RX TASK_DISPATCH task=275 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC016210D
+2026-12-24 16:35:54,092 INFO EXECUTION_START worker=3 task=275 attempt=1 mono_ns=40152683013 busy_mono_ns=40152677558
+2026-12-24 16:35:54,093 INFO EXECUTION_FINISH worker=3 task=275 attempt=1 elapsed_us=350 mono_ns=40153031097
+2026-12-24 16:35:54,093 INFO TX TASK_RESULT    worker=3 task=275 attempt=1 bytes=37
+2026-12-24 16:35:54,093 INFO RX ACK_RESULT task=259 worker=3 attempt=1 seq=263 frag=1/1 len=5 crc=0x9BCAFE7F
+2026-12-24 16:35:54,093 INFO ACK task=259 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,099 INFO RX TASK_DISPATCH task=279 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4B3DDCFF
+2026-12-24 16:35:54,099 INFO EXECUTION_START worker=3 task=279 attempt=1 mono_ns=40159778202 busy_mono_ns=40159772448
+2026-12-24 16:35:54,099 INFO EXECUTION_FINISH worker=3 task=279 attempt=1 elapsed_us=191 mono_ns=40159967042
+2026-12-24 16:35:54,100 INFO TX TASK_RESULT    worker=3 task=279 attempt=1 bytes=37
+2026-12-24 16:35:54,100 INFO RX ACK_RESULT task=263 worker=3 attempt=1 seq=267 frag=1/1 len=5 crc=0xFFA63B7B
+2026-12-24 16:35:54,100 INFO ACK task=263 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,105 INFO RX TASK_DISPATCH task=283 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x3097938E
+2026-12-24 16:35:54,105 INFO EXECUTION_START worker=3 task=283 attempt=1 mono_ns=40165351123 busy_mono_ns=40165345675
+2026-12-24 16:35:54,105 INFO EXECUTION_FINISH worker=3 task=283 attempt=1 elapsed_us=156 mono_ns=40165505210
+2026-12-24 16:35:54,105 INFO TX TASK_RESULT    worker=3 task=283 attempt=1 bytes=37
+2026-12-24 16:35:54,105 INFO RX ACK_RESULT task=267 worker=3 attempt=1 seq=271 frag=1/1 len=5 crc=0x53137477
+2026-12-24 16:35:54,106 INFO ACK task=267 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,110 INFO RX TASK_DISPATCH task=287 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF8D29AFB
+2026-12-24 16:35:54,111 INFO EXECUTION_START worker=3 task=287 attempt=1 mono_ns=40171165070 busy_mono_ns=40171159635
+2026-12-24 16:35:54,111 INFO EXECUTION_FINISH worker=3 task=287 attempt=1 elapsed_us=185 mono_ns=40171348639
+2026-12-24 16:35:54,111 INFO TX TASK_RESULT    worker=3 task=287 attempt=1 bytes=37
+2026-12-24 16:35:54,112 INFO RX ACK_RESULT task=271 worker=3 attempt=1 seq=275 frag=1/1 len=5 crc=0x377FB173
+2026-12-24 16:35:54,112 INFO ACK task=271 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,117 INFO RX TASK_DISPATCH task=291 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE08010C7
+2026-12-24 16:35:54,117 INFO EXECUTION_START worker=3 task=291 attempt=1 mono_ns=40177979058 busy_mono_ns=40177973009
+2026-12-24 16:35:54,118 INFO EXECUTION_FINISH worker=3 task=291 attempt=1 elapsed_us=218 mono_ns=40178195156
+2026-12-24 16:35:54,118 INFO TX TASK_RESULT    worker=3 task=291 attempt=1 bytes=37
+2026-12-24 16:35:54,118 INFO RX ACK_RESULT task=275 worker=3 attempt=1 seq=279 frag=1/1 len=5 crc=0xD108EC2E
+2026-12-24 16:35:54,118 INFO ACK task=275 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,123 INFO RX TASK_DISPATCH task=295 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC2E383D4
+2026-12-24 16:35:54,123 INFO EXECUTION_START worker=3 task=295 attempt=1 mono_ns=40183509392 busy_mono_ns=40183504131
+2026-12-24 16:35:54,123 INFO EXECUTION_FINISH worker=3 task=295 attempt=1 elapsed_us=160 mono_ns=40183668903
+2026-12-24 16:35:54,123 INFO TX TASK_RESULT    worker=3 task=295 attempt=1 bytes=37
+2026-12-24 16:35:54,124 INFO RX ACK_RESULT task=279 worker=3 attempt=1 seq=283 frag=1/1 len=5 crc=0xB564292A
+2026-12-24 16:35:54,124 INFO ACK task=279 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,130 INFO RX TASK_DISPATCH task=299 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7C61FC1D
+2026-12-24 16:35:54,130 INFO EXECUTION_START worker=3 task=299 attempt=1 mono_ns=40190315531 busy_mono_ns=40190310096
+2026-12-24 16:35:54,130 INFO EXECUTION_FINISH worker=3 task=299 attempt=1 elapsed_us=164 mono_ns=40190477692
+2026-12-24 16:35:54,130 INFO TX TASK_RESULT    worker=3 task=299 attempt=1 bytes=37
+2026-12-24 16:35:54,130 INFO RX ACK_RESULT task=283 worker=3 attempt=1 seq=287 frag=1/1 len=5 crc=0x19D16626
+2026-12-24 16:35:54,131 INFO ACK task=283 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,137 INFO RX TASK_DISPATCH task=303 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2FBDFC0C
+2026-12-24 16:35:54,137 INFO EXECUTION_START worker=3 task=303 attempt=1 mono_ns=40197660046 busy_mono_ns=40197654687
+2026-12-24 16:35:54,137 INFO EXECUTION_FINISH worker=3 task=303 attempt=1 elapsed_us=269 mono_ns=40197927986
+2026-12-24 16:35:54,138 INFO TX TASK_RESULT    worker=3 task=303 attempt=1 bytes=37
+2026-12-24 16:35:54,138 INFO RX ACK_RESULT task=287 worker=3 attempt=1 seq=291 frag=1/1 len=5 crc=0x7DBDA322
+2026-12-24 16:35:54,138 INFO ACK task=287 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,144 INFO RX TASK_DISPATCH task=307 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x310DD214
+2026-12-24 16:35:54,145 INFO EXECUTION_START worker=3 task=307 attempt=1 mono_ns=40205116771 busy_mono_ns=40205110305
+2026-12-24 16:35:54,145 INFO EXECUTION_FINISH worker=3 task=307 attempt=1 elapsed_us=188 mono_ns=40205301526
+2026-12-24 16:35:54,145 INFO TX TASK_RESULT    worker=3 task=307 attempt=1 bytes=37
+2026-12-24 16:35:54,145 INFO RX ACK_RESULT task=291 worker=3 attempt=1 seq=295 frag=1/1 len=5 crc=0x0E4EDADD
+2026-12-24 16:35:54,145 INFO ACK task=291 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,151 INFO RX TASK_DISPATCH task=311 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x3EC33150
+2026-12-24 16:35:54,151 INFO EXECUTION_START worker=3 task=311 attempt=1 mono_ns=40211272181 busy_mono_ns=40211266660
+2026-12-24 16:35:54,151 INFO EXECUTION_FINISH worker=3 task=311 attempt=1 elapsed_us=168 mono_ns=40211437749
+2026-12-24 16:35:54,151 INFO TX TASK_RESULT    worker=3 task=311 attempt=1 bytes=37
+2026-12-24 16:35:54,151 INFO RX ACK_RESULT task=295 worker=3 attempt=1 seq=299 frag=1/1 len=5 crc=0x6A221FD9
+2026-12-24 16:35:54,152 INFO ACK task=295 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,156 INFO RX TASK_DISPATCH task=315 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD13DF29E
+2026-12-24 16:35:54,156 INFO EXECUTION_START worker=3 task=315 attempt=1 mono_ns=40216710566 busy_mono_ns=40216705521
+2026-12-24 16:35:54,156 INFO EXECUTION_FINISH worker=3 task=315 attempt=1 elapsed_us=163 mono_ns=40216871208
+2026-12-24 16:35:54,157 INFO TX TASK_RESULT    worker=3 task=315 attempt=1 bytes=37
+2026-12-24 16:35:54,157 INFO RX ACK_RESULT task=299 worker=3 attempt=1 seq=303 frag=1/1 len=5 crc=0xC69750D5
+2026-12-24 16:35:54,157 INFO ACK task=299 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,161 INFO RX ACK_RESULT task=303 worker=3 attempt=1 seq=306 frag=1/1 len=5 crc=0xA2FB95D1
+2026-12-24 16:35:54,162 INFO ACK task=303 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,163 INFO RX TASK_DISPATCH task=319 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xFE56C45C
+2026-12-24 16:35:54,163 INFO EXECUTION_START worker=3 task=319 attempt=1 mono_ns=40223329053 busy_mono_ns=40223323621
+2026-12-24 16:35:54,163 INFO EXECUTION_FINISH worker=3 task=319 attempt=1 elapsed_us=186 mono_ns=40223512793
+2026-12-24 16:35:54,163 INFO TX TASK_RESULT    worker=3 task=319 attempt=1 bytes=37
+2026-12-24 16:35:54,167 INFO RX ACK_RESULT task=307 worker=3 attempt=1 seq=309 frag=1/1 len=5 crc=0x448CC88C
+2026-12-24 16:35:54,167 INFO ACK task=307 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,169 INFO RX TASK_DISPATCH task=323 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7698F3BC
+2026-12-24 16:35:54,169 INFO EXECUTION_START worker=3 task=323 attempt=1 mono_ns=40229885459 busy_mono_ns=40229880274
+2026-12-24 16:35:54,170 INFO EXECUTION_FINISH worker=3 task=323 attempt=1 elapsed_us=162 mono_ns=40230045323
+2026-12-24 16:35:54,170 INFO TX TASK_RESULT    worker=3 task=323 attempt=1 bytes=37
+2026-12-24 16:35:54,171 INFO RX ACK_RESULT task=311 worker=3 attempt=1 seq=312 frag=1/1 len=5 crc=0x20E00D88
+2026-12-24 16:35:54,171 INFO ACK task=311 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,175 INFO RX TASK_DISPATCH task=327 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xFF1E13D9
+2026-12-24 16:35:54,175 INFO EXECUTION_START worker=3 task=327 attempt=1 mono_ns=40235817719 busy_mono_ns=40235812361
+2026-12-24 16:35:54,176 INFO EXECUTION_FINISH worker=3 task=327 attempt=1 elapsed_us=202 mono_ns=40236018183
+2026-12-24 16:35:54,176 INFO TX TASK_RESULT    worker=3 task=327 attempt=1 bytes=37
+2026-12-24 16:35:54,176 INFO RX ACK_RESULT task=315 worker=3 attempt=1 seq=315 frag=1/1 len=5 crc=0x8C554284
+2026-12-24 16:35:54,177 INFO ACK task=315 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,181 INFO RX ACK_RESULT task=319 worker=3 attempt=1 seq=318 frag=1/1 len=5 crc=0xE8398780
+2026-12-24 16:35:54,181 INFO ACK task=319 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,182 INFO RX TASK_DISPATCH task=331 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCEBCF13D
+2026-12-24 16:35:54,182 INFO EXECUTION_START worker=3 task=331 attempt=1 mono_ns=40242355070 busy_mono_ns=40242349822
+2026-12-24 16:35:54,182 INFO EXECUTION_FINISH worker=3 task=331 attempt=1 elapsed_us=182 mono_ns=40242534770
+2026-12-24 16:35:54,182 INFO TX TASK_RESULT    worker=3 task=331 attempt=1 bytes=37
+2026-12-24 16:35:54,183 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:54,185 INFO RX ACK_RESULT task=323 worker=3 attempt=1 seq=321 frag=1/1 len=5 crc=0x6BB3B17A
+2026-12-24 16:35:54,185 INFO ACK task=323 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,188 INFO RX TASK_DISPATCH task=335 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x41464E15
+2026-12-24 16:35:54,188 INFO EXECUTION_START worker=3 task=335 attempt=1 mono_ns=40248485068 busy_mono_ns=40248480297
+2026-12-24 16:35:54,188 INFO EXECUTION_FINISH worker=3 task=335 attempt=1 elapsed_us=160 mono_ns=40248643068
+2026-12-24 16:35:54,188 INFO TX TASK_RESULT    worker=3 task=335 attempt=1 bytes=37
+2026-12-24 16:35:54,190 INFO RX ACK_RESULT task=327 worker=3 attempt=1 seq=324 frag=1/1 len=5 crc=0x0FDF747E
+2026-12-24 16:35:54,190 INFO ACK task=327 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,194 INFO RX TASK_DISPATCH task=339 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xAFB9A4A4
+2026-12-24 16:35:54,194 INFO EXECUTION_START worker=3 task=339 attempt=1 mono_ns=40254918636 busy_mono_ns=40254913080
+2026-12-24 16:35:54,195 INFO EXECUTION_FINISH worker=3 task=339 attempt=1 elapsed_us=269 mono_ns=40255185880
+2026-12-24 16:35:54,195 INFO TX TASK_RESULT    worker=3 task=339 attempt=1 bytes=37
+2026-12-24 16:35:54,195 INFO RX ACK_RESULT task=331 worker=3 attempt=1 seq=327 frag=1/1 len=5 crc=0xA36A3B72
+2026-12-24 16:35:54,195 INFO ACK task=331 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,200 INFO RX ACK_RESULT task=335 worker=3 attempt=1 seq=330 frag=1/1 len=5 crc=0xC706FE76
+2026-12-24 16:35:54,200 INFO ACK task=335 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,201 INFO RX TASK_DISPATCH task=343 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xACF63D49
+2026-12-24 16:35:54,201 INFO EXECUTION_START worker=3 task=343 attempt=1 mono_ns=40261353285 busy_mono_ns=40261347510
+2026-12-24 16:35:54,201 INFO EXECUTION_FINISH worker=3 task=343 attempt=1 elapsed_us=154 mono_ns=40261505150
+2026-12-24 16:35:54,201 INFO TX TASK_RESULT    worker=3 task=343 attempt=1 bytes=37
+2026-12-24 16:35:54,204 INFO RX ACK_RESULT task=339 worker=3 attempt=1 seq=333 frag=1/1 len=5 crc=0x2171A32B
+2026-12-24 16:35:54,204 INFO ACK task=339 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,206 INFO RX TASK_DISPATCH task=347 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC8228F10
+2026-12-24 16:35:54,207 INFO EXECUTION_START worker=3 task=347 attempt=1 mono_ns=40267052396 busy_mono_ns=40267047388
+2026-12-24 16:35:54,207 INFO EXECUTION_FINISH worker=3 task=347 attempt=1 elapsed_us=173 mono_ns=40267223913
+2026-12-24 16:35:54,207 INFO TX TASK_RESULT    worker=3 task=347 attempt=1 bytes=37
+2026-12-24 16:35:54,208 INFO RX ACK_RESULT task=343 worker=3 attempt=1 seq=336 frag=1/1 len=5 crc=0x451D662F
+2026-12-24 16:35:54,209 INFO ACK task=343 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,213 INFO RX TASK_DISPATCH task=351 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x16EC9C6A
+2026-12-24 16:35:54,214 INFO EXECUTION_START worker=3 task=351 attempt=1 mono_ns=40274069239 busy_mono_ns=40274063793
+2026-12-24 16:35:54,214 INFO EXECUTION_FINISH worker=3 task=351 attempt=1 elapsed_us=191 mono_ns=40274258517
+2026-12-24 16:35:54,214 INFO TX TASK_RESULT    worker=3 task=351 attempt=1 bytes=37
+2026-12-24 16:35:54,214 INFO RX ACK_RESULT task=347 worker=3 attempt=1 seq=339 frag=1/1 len=5 crc=0xE9A82923
+2026-12-24 16:35:54,214 INFO ACK task=347 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,218 INFO RX ACK_RESULT task=351 worker=3 attempt=1 seq=342 frag=1/1 len=5 crc=0x8DC4EC27
+2026-12-24 16:35:54,218 INFO ACK task=351 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,219 INFO RX TASK_DISPATCH task=355 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xEA42C9BF
+2026-12-24 16:35:54,219 INFO EXECUTION_START worker=3 task=355 attempt=1 mono_ns=40279788664 busy_mono_ns=40279783331
+2026-12-24 16:35:54,219 INFO EXECUTION_FINISH worker=3 task=355 attempt=1 elapsed_us=170 mono_ns=40279956078
+2026-12-24 16:35:54,220 INFO TX TASK_RESULT    worker=3 task=355 attempt=1 bytes=37
+2026-12-24 16:35:54,222 INFO RX ACK_RESULT task=355 worker=3 attempt=1 seq=345 frag=1/1 len=5 crc=0xFE3795D8
+2026-12-24 16:35:54,223 INFO ACK task=355 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,225 INFO RX TASK_DISPATCH task=359 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x9C401012
+2026-12-24 16:35:54,225 INFO EXECUTION_START worker=3 task=359 attempt=1 mono_ns=40285835734 busy_mono_ns=40285830451
+2026-12-24 16:35:54,226 INFO EXECUTION_FINISH worker=3 task=359 attempt=1 elapsed_us=271 mono_ns=40286104720
+2026-12-24 16:35:54,226 INFO TX TASK_RESULT    worker=3 task=359 attempt=1 bytes=37
+2026-12-24 16:35:54,227 INFO RX ACK_RESULT task=359 worker=3 attempt=1 seq=348 frag=1/1 len=5 crc=0x9A5B50DC
+2026-12-24 16:35:54,228 INFO ACK task=359 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:54,684 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:54,824 INFO RX TASK_DISPATCH task=301 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x17BB6266
+2026-12-24 16:35:54,824 INFO EXECUTION_START worker=3 task=301 attempt=2 mono_ns=40884812563 busy_mono_ns=40884768190
+2026-12-24 16:35:55,069 INFO EXECUTION_FINISH worker=3 task=301 attempt=2 elapsed_us=244925 mono_ns=41129698388
+2026-12-24 16:35:55,070 INFO TX TASK_RESULT    worker=3 task=301 attempt=2 bytes=37
+2026-12-24 16:35:55,070 INFO RX TASK_DISPATCH task=364 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD1992D82
+2026-12-24 16:35:55,070 INFO EXECUTION_START worker=3 task=364 attempt=1 mono_ns=41130877414 busy_mono_ns=41130872638
+2026-12-24 16:35:55,071 INFO EXECUTION_FINISH worker=3 task=364 attempt=1 elapsed_us=283 mono_ns=41131158491
+2026-12-24 16:35:55,071 INFO TX TASK_RESULT    worker=3 task=364 attempt=1 bytes=37
+2026-12-24 16:35:55,071 INFO RX TASK_DISPATCH task=313 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xF65D1CD8
+2026-12-24 16:35:55,071 INFO EXECUTION_START worker=3 task=313 attempt=2 mono_ns=41131932396 busy_mono_ns=41131928464
+2026-12-24 16:35:55,072 INFO EXECUTION_FINISH worker=3 task=313 attempt=2 elapsed_us=159 mono_ns=41132089890
+2026-12-24 16:35:55,072 INFO TX TASK_RESULT    worker=3 task=313 attempt=2 bytes=37
+2026-12-24 16:35:55,072 INFO RX TASK_DISPATCH task=325 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x1C740484
+2026-12-24 16:35:55,072 INFO EXECUTION_START worker=3 task=325 attempt=2 mono_ns=41132735075 busy_mono_ns=41132730848
+2026-12-24 16:35:55,072 INFO EXECUTION_FINISH worker=3 task=325 attempt=2 elapsed_us=207 mono_ns=41132940483
+2026-12-24 16:35:55,073 INFO TX TASK_RESULT    worker=3 task=325 attempt=2 bytes=37
+2026-12-24 16:35:55,073 INFO RX TASK_DISPATCH task=368 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA279964B
+2026-12-24 16:35:55,073 INFO EXECUTION_START worker=3 task=368 attempt=1 mono_ns=41133585099 busy_mono_ns=41133581329
+2026-12-24 16:35:55,073 INFO EXECUTION_FINISH worker=3 task=368 attempt=1 elapsed_us=166 mono_ns=41133749492
+2026-12-24 16:35:55,073 INFO TX TASK_RESULT    worker=3 task=368 attempt=1 bytes=37
+2026-12-24 16:35:55,074 INFO RX TASK_DISPATCH task=333 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xBCA9B6D7
+2026-12-24 16:35:55,074 INFO EXECUTION_START worker=3 task=333 attempt=2 mono_ns=41134301303 busy_mono_ns=41134297084
+2026-12-24 16:35:55,074 INFO EXECUTION_FINISH worker=3 task=333 attempt=2 elapsed_us=200 mono_ns=41134500034
+2026-12-24 16:35:55,074 INFO TX TASK_RESULT    worker=3 task=333 attempt=2 bytes=37
+2026-12-24 16:35:55,075 INFO RX TASK_DISPATCH task=345 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xF266FAD4
+2026-12-24 16:35:55,075 INFO EXECUTION_START worker=3 task=345 attempt=2 mono_ns=41135394482 busy_mono_ns=41135389796
+2026-12-24 16:35:55,075 INFO EXECUTION_FINISH worker=3 task=345 attempt=2 elapsed_us=182 mono_ns=41135574387
+2026-12-24 16:35:55,075 INFO TX TASK_RESULT    worker=3 task=345 attempt=2 bytes=37
+2026-12-24 16:35:55,076 INFO RX TASK_DISPATCH task=371 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x184631E6
+2026-12-24 16:35:55,076 INFO EXECUTION_START worker=3 task=371 attempt=1 mono_ns=41136391942 busy_mono_ns=41136386564
+2026-12-24 16:35:55,076 INFO EXECUTION_FINISH worker=3 task=371 attempt=1 elapsed_us=252 mono_ns=41136642682
+2026-12-24 16:35:55,076 INFO TX TASK_RESULT    worker=3 task=371 attempt=1 bytes=37
+2026-12-24 16:35:55,077 INFO RX TASK_DISPATCH task=349 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x7CF457DD
+2026-12-24 16:35:55,077 INFO EXECUTION_START worker=3 task=349 attempt=2 mono_ns=41137379705 busy_mono_ns=41137374645
+2026-12-24 16:35:55,077 INFO EXECUTION_FINISH worker=3 task=349 attempt=2 elapsed_us=197 mono_ns=41137575208
+2026-12-24 16:35:55,077 INFO TX TASK_RESULT    worker=3 task=349 attempt=2 bytes=37
+2026-12-24 16:35:55,078 INFO RX TASK_DISPATCH task=361 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x7642BAE7
+2026-12-24 16:35:55,078 INFO EXECUTION_START worker=3 task=361 attempt=2 mono_ns=41138377362 busy_mono_ns=41138372661
+2026-12-24 16:35:55,078 INFO EXECUTION_FINISH worker=3 task=361 attempt=2 elapsed_us=211 mono_ns=41138586809
+2026-12-24 16:35:55,078 INFO TX TASK_RESULT    worker=3 task=361 attempt=2 bytes=37
+2026-12-24 16:35:55,079 INFO RX TASK_DISPATCH task=375 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x5DF08651
+2026-12-24 16:35:55,079 INFO EXECUTION_START worker=3 task=375 attempt=1 mono_ns=41139382448 busy_mono_ns=41139376514
+2026-12-24 16:35:55,079 INFO EXECUTION_FINISH worker=3 task=375 attempt=1 elapsed_us=295 mono_ns=41139675120
+2026-12-24 16:35:55,079 INFO TX TASK_RESULT    worker=3 task=375 attempt=1 bytes=37
+2026-12-24 16:35:55,080 INFO RX ACK_RESULT task=301 worker=3 attempt=2 seq=366 frag=1/1 len=5 crc=0x09C4A6E9
+2026-12-24 16:35:55,080 INFO ACK task=301 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,081 INFO RX TASK_DISPATCH task=379 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xBD53791B
+2026-12-24 16:35:55,081 INFO EXECUTION_START worker=3 task=379 attempt=1 mono_ns=41141450513 busy_mono_ns=41141442054
+2026-12-24 16:35:55,081 INFO EXECUTION_FINISH worker=3 task=379 attempt=1 elapsed_us=271 mono_ns=41141717184
+2026-12-24 16:35:55,082 INFO TX TASK_RESULT    worker=3 task=379 attempt=1 bytes=37
+2026-12-24 16:35:55,082 INFO RX ACK_RESULT task=364 worker=3 attempt=1 seq=367 frag=1/1 len=5 crc=0x79AF8917
+2026-12-24 16:35:55,082 INFO ACK task=364 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,082 INFO RX ACK_RESULT task=313 worker=3 attempt=2 seq=368 frag=1/1 len=5 crc=0x276A71BC
+2026-12-24 16:35:55,083 INFO ACK task=313 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,083 INFO RX ACK_RESULT task=325 worker=3 attempt=2 seq=370 frag=1/1 len=5 crc=0xA4E04746
+2026-12-24 16:35:55,083 INFO ACK task=325 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,084 INFO RX TASK_DISPATCH task=383 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCAF4FDD0
+2026-12-24 16:35:55,084 INFO EXECUTION_START worker=3 task=383 attempt=1 mono_ns=41144269699 busy_mono_ns=41144264314
+2026-12-24 16:35:55,084 INFO EXECUTION_FINISH worker=3 task=383 attempt=1 elapsed_us=181 mono_ns=41144448193
+2026-12-24 16:35:55,084 INFO TX TASK_RESULT    worker=3 task=383 attempt=1 bytes=37
+2026-12-24 16:35:55,084 INFO RX ACK_RESULT task=368 worker=3 attempt=1 seq=371 frag=1/1 len=5 crc=0x9FD8D44A
+2026-12-24 16:35:55,085 INFO ACK task=368 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,085 INFO RX ACK_RESULT task=333 worker=3 attempt=2 seq=372 frag=1/1 len=5 crc=0x6C39CD4E
+2026-12-24 16:35:55,085 INFO ACK task=333 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,086 INFO RX ACK_RESULT task=345 worker=3 attempt=2 seq=374 frag=1/1 len=5 crc=0x42971A1B
+2026-12-24 16:35:55,086 INFO ACK task=345 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,087 INFO RX TASK_DISPATCH task=387 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x547DF748
+2026-12-24 16:35:55,087 INFO EXECUTION_START worker=3 task=387 attempt=1 mono_ns=41147434864 busy_mono_ns=41147429924
+2026-12-24 16:35:55,087 INFO EXECUTION_FINISH worker=3 task=387 attempt=1 elapsed_us=150 mono_ns=41147583168
+2026-12-24 16:35:55,087 INFO TX TASK_RESULT    worker=3 task=387 attempt=1 bytes=37
+2026-12-24 16:35:55,088 INFO RX ACK_RESULT task=371 worker=3 attempt=1 seq=375 frag=1/1 len=5 crc=0xB4F58789
+2026-12-24 16:35:55,088 INFO ACK task=371 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,089 INFO RX ACK_RESULT task=349 worker=3 attempt=2 seq=376 frag=1/1 len=5 crc=0x26FBDF1F
+2026-12-24 16:35:55,089 INFO ACK task=349 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,092 INFO RX ACK_RESULT task=361 worker=3 attempt=2 seq=378 frag=1/1 len=5 crc=0x9DD12CE8
+2026-12-24 16:35:55,092 INFO ACK task=361 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,093 INFO RX TASK_DISPATCH task=391 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x88A42D16
+2026-12-24 16:35:55,094 INFO EXECUTION_START worker=3 task=391 attempt=1 mono_ns=41154241826 busy_mono_ns=41154234403
+2026-12-24 16:35:55,094 INFO EXECUTION_FINISH worker=3 task=391 attempt=1 elapsed_us=303 mono_ns=41154542652
+2026-12-24 16:35:55,094 INFO TX TASK_RESULT    worker=3 task=391 attempt=1 bytes=37
+2026-12-24 16:35:55,095 INFO RX ACK_RESULT task=375 worker=3 attempt=1 seq=379 frag=1/1 len=5 crc=0xD099428D
+2026-12-24 16:35:55,095 INFO ACK task=375 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,096 INFO RX ACK_RESULT task=379 worker=3 attempt=1 seq=380 frag=1/1 len=5 crc=0x7C2C0D81
+2026-12-24 16:35:55,097 INFO ACK task=379 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,099 INFO RX ACK_RESULT task=383 worker=3 attempt=1 seq=382 frag=1/1 len=5 crc=0x1840C885
+2026-12-24 16:35:55,099 INFO ACK task=383 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,100 INFO RX TASK_DISPATCH task=395 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x835180D9
+2026-12-24 16:35:55,100 INFO EXECUTION_START worker=3 task=395 attempt=1 mono_ns=41160674804 busy_mono_ns=41160669430
+2026-12-24 16:35:55,100 INFO EXECUTION_FINISH worker=3 task=395 attempt=1 elapsed_us=149 mono_ns=41160821800
+2026-12-24 16:35:55,101 INFO TX TASK_RESULT    worker=3 task=395 attempt=1 bytes=37
+2026-12-24 16:35:55,102 INFO RX ACK_RESULT task=387 worker=3 attempt=1 seq=384 frag=1/1 len=5 crc=0xA0496634
+2026-12-24 16:35:55,102 INFO ACK task=387 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,106 INFO RX TASK_DISPATCH task=399 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1008A948
+2026-12-24 16:35:55,106 INFO EXECUTION_START worker=3 task=399 attempt=1 mono_ns=41166221341 busy_mono_ns=41166216243
+2026-12-24 16:35:55,106 INFO EXECUTION_FINISH worker=3 task=399 attempt=1 elapsed_us=155 mono_ns=41166374909
+2026-12-24 16:35:55,106 INFO TX TASK_RESULT    worker=3 task=399 attempt=1 bytes=37
+2026-12-24 16:35:55,106 INFO RX ACK_RESULT task=391 worker=3 attempt=1 seq=387 frag=1/1 len=5 crc=0xC425A330
+2026-12-24 16:35:55,107 INFO ACK task=391 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,111 INFO RX ACK_RESULT task=395 worker=3 attempt=1 seq=390 frag=1/1 len=5 crc=0x6890EC3C
+2026-12-24 16:35:55,111 INFO ACK task=395 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,112 INFO RX TASK_DISPATCH task=403 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xFC05BD73
+2026-12-24 16:35:55,113 INFO EXECUTION_START worker=3 task=403 attempt=1 mono_ns=41173245527 busy_mono_ns=41173240176
+2026-12-24 16:35:55,113 INFO EXECUTION_FINISH worker=3 task=403 attempt=1 elapsed_us=191 mono_ns=41173434724
+2026-12-24 16:35:55,113 INFO TX TASK_RESULT    worker=3 task=403 attempt=1 bytes=37
+2026-12-24 16:35:55,116 INFO RX ACK_RESULT task=399 worker=3 attempt=1 seq=393 frag=1/1 len=5 crc=0x0CFC2938
+2026-12-24 16:35:55,116 INFO ACK task=399 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,118 INFO RX TASK_DISPATCH task=407 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCCA1C021
+2026-12-24 16:35:55,118 INFO EXECUTION_START worker=3 task=407 attempt=1 mono_ns=41178802039 busy_mono_ns=41178796413
+2026-12-24 16:35:55,119 INFO EXECUTION_FINISH worker=3 task=407 attempt=1 elapsed_us=186 mono_ns=41178985330
+2026-12-24 16:35:55,119 INFO TX TASK_RESULT    worker=3 task=407 attempt=1 bytes=37
+2026-12-24 16:35:55,120 INFO RX ACK_RESULT task=403 worker=3 attempt=1 seq=396 frag=1/1 len=5 crc=0xEA8B7465
+2026-12-24 16:35:55,120 INFO ACK task=403 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,124 INFO RX TASK_DISPATCH task=411 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF64B54AA
+2026-12-24 16:35:55,124 INFO EXECUTION_START worker=3 task=411 attempt=1 mono_ns=41184304911 busy_mono_ns=41184299764
+2026-12-24 16:35:55,124 INFO EXECUTION_FINISH worker=3 task=411 attempt=1 elapsed_us=212 mono_ns=41184515241
+2026-12-24 16:35:55,124 INFO TX TASK_RESULT    worker=3 task=411 attempt=1 bytes=37
+2026-12-24 16:35:55,124 INFO RX ACK_RESULT task=407 worker=3 attempt=1 seq=399 frag=1/1 len=5 crc=0x8EE7B161
+2026-12-24 16:35:55,125 INFO ACK task=407 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,129 INFO RX ACK_RESULT task=411 worker=3 attempt=1 seq=402 frag=1/1 len=5 crc=0x2252FE6D
+2026-12-24 16:35:55,129 INFO ACK task=411 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,130 INFO RX TASK_DISPATCH task=415 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD9ABA2E7
+2026-12-24 16:35:55,130 INFO EXECUTION_START worker=3 task=415 attempt=1 mono_ns=41190495359 busy_mono_ns=41190489889
+2026-12-24 16:35:55,130 INFO EXECUTION_FINISH worker=3 task=415 attempt=1 elapsed_us=176 mono_ns=41190669380
+2026-12-24 16:35:55,131 INFO TX TASK_RESULT    worker=3 task=415 attempt=1 bytes=37
+2026-12-24 16:35:55,133 INFO RX ACK_RESULT task=415 worker=3 attempt=1 seq=405 frag=1/1 len=5 crc=0x463E3B69
+2026-12-24 16:35:55,133 INFO ACK task=415 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,136 INFO RX TASK_DISPATCH task=419 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4D454194
+2026-12-24 16:35:55,136 INFO EXECUTION_START worker=3 task=419 attempt=1 mono_ns=41196534345 busy_mono_ns=41196528721
+2026-12-24 16:35:55,136 INFO EXECUTION_FINISH worker=3 task=419 attempt=1 elapsed_us=165 mono_ns=41196696693
+2026-12-24 16:35:55,136 INFO TX TASK_RESULT    worker=3 task=419 attempt=1 bytes=37
+2026-12-24 16:35:55,138 INFO RX ACK_RESULT task=419 worker=3 attempt=1 seq=408 frag=1/1 len=5 crc=0x35CD4296
+2026-12-24 16:35:55,138 INFO ACK task=419 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,186 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:55,498 INFO RX TASK_DISPATCH task=422 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x967821FB
+2026-12-24 16:35:55,498 INFO EXECUTION_START worker=3 task=422 attempt=1 mono_ns=41558382464 busy_mono_ns=41558376085
+2026-12-24 16:35:55,498 INFO EXECUTION_FINISH worker=3 task=422 attempt=1 elapsed_us=281 mono_ns=41558660983
+2026-12-24 16:35:55,499 INFO TX TASK_RESULT    worker=3 task=422 attempt=1 bytes=37
+2026-12-24 16:35:55,500 INFO RX ACK_RESULT task=422 worker=3 attempt=1 seq=411 frag=1/1 len=5 crc=0x48BAB6D3
+2026-12-24 16:35:55,501 INFO ACK task=422 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,519 INFO RX TASK_DISPATCH task=425 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x74B585E6
+2026-12-24 16:35:55,519 INFO EXECUTION_START worker=3 task=425 attempt=1 mono_ns=41579719430 busy_mono_ns=41579712977
+2026-12-24 16:35:55,519 INFO EXECUTION_FINISH worker=3 task=425 attempt=1 elapsed_us=211 mono_ns=41579927281
+2026-12-24 16:35:55,520 INFO TX TASK_RESULT    worker=3 task=425 attempt=1 bytes=37
+2026-12-24 16:35:55,522 INFO RX ACK_RESULT task=425 worker=3 attempt=1 seq=414 frag=1/1 len=5 crc=0xCF22AA1C
+2026-12-24 16:35:55,522 INFO ACK task=425 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,539 INFO RX TASK_DISPATCH task=369 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x1B9AD7BD
+2026-12-24 16:35:55,539 INFO EXECUTION_START worker=3 task=369 attempt=2 mono_ns=41599900478 busy_mono_ns=41599894861
+2026-12-24 16:35:55,540 INFO EXECUTION_FINISH worker=3 task=369 attempt=2 elapsed_us=297 mono_ns=41600195341
+2026-12-24 16:35:55,540 INFO TX TASK_RESULT    worker=3 task=369 attempt=2 bytes=37
+2026-12-24 16:35:55,542 INFO RX ACK_RESULT task=369 worker=3 attempt=2 seq=416 frag=1/1 len=5 crc=0x1FCAB4B1
+2026-12-24 16:35:55,542 INFO ACK task=369 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,547 INFO RX TASK_DISPATCH task=431 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCD33B342
+2026-12-24 16:35:55,547 INFO EXECUTION_START worker=3 task=431 attempt=1 mono_ns=41607976990 busy_mono_ns=41607970832
+2026-12-24 16:35:55,548 INFO EXECUTION_FINISH worker=3 task=431 attempt=1 elapsed_us=192 mono_ns=41608166000
+2026-12-24 16:35:55,548 INFO TX TASK_RESULT    worker=3 task=431 attempt=1 bytes=37
+2026-12-24 16:35:55,549 INFO RX ACK_RESULT task=431 worker=3 attempt=1 seq=420 frag=1/1 len=5 crc=0x99780D9A
+2026-12-24 16:35:55,550 INFO ACK task=431 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,564 INFO RX TASK_DISPATCH task=434 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xEE221B8C
+2026-12-24 16:35:55,565 INFO EXECUTION_START worker=3 task=434 attempt=1 mono_ns=41625082099 busy_mono_ns=41625075994
+2026-12-24 16:35:55,565 INFO EXECUTION_FINISH worker=3 task=434 attempt=1 elapsed_us=237 mono_ns=41625316309
+2026-12-24 16:35:55,565 INFO TX TASK_RESULT    worker=3 task=434 attempt=1 bytes=37
+2026-12-24 16:35:55,567 INFO RX ACK_RESULT task=434 worker=3 attempt=1 seq=423 frag=1/1 len=5 crc=0x66146186
+2026-12-24 16:35:55,567 INFO ACK task=434 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,688 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:55,756 INFO RX TASK_DISPATCH task=381 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xE4AEDC65
+2026-12-24 16:35:55,756 INFO EXECUTION_START worker=3 task=381 attempt=2 mono_ns=41816511524 busy_mono_ns=41816505212
+2026-12-24 16:35:55,756 INFO EXECUTION_FINISH worker=3 task=381 attempt=2 elapsed_us=306 mono_ns=41816814350
+2026-12-24 16:35:55,757 INFO TX TASK_RESULT    worker=3 task=381 attempt=2 bytes=37
+2026-12-24 16:35:55,758 INFO RX TASK_DISPATCH task=437 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD21DF221
+2026-12-24 16:35:55,758 INFO EXECUTION_START worker=3 task=437 attempt=1 mono_ns=41818817328 busy_mono_ns=41818811724
+2026-12-24 16:35:55,759 INFO EXECUTION_FINISH worker=3 task=437 attempt=1 elapsed_us=261 mono_ns=41819075689
+2026-12-24 16:35:55,759 INFO TX TASK_RESULT    worker=3 task=437 attempt=1 bytes=37
+2026-12-24 16:35:55,759 INFO RX ACK_RESULT task=381 worker=3 attempt=2 seq=425 frag=1/1 len=5 crc=0xB37FFBBD
+2026-12-24 16:35:55,760 INFO ACK task=381 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,761 INFO RX ACK_RESULT task=437 worker=3 attempt=1 seq=426 frag=1/1 len=5 crc=0x2955F741
+2026-12-24 16:35:55,762 INFO ACK task=437 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,800 INFO RX TASK_DISPATCH task=405 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x9066D0BF
+2026-12-24 16:35:55,800 INFO EXECUTION_START worker=3 task=405 attempt=2 mono_ns=41860881576 busy_mono_ns=41860875540
+2026-12-24 16:35:55,801 INFO EXECUTION_FINISH worker=3 task=405 attempt=2 elapsed_us=307 mono_ns=41861186465
+2026-12-24 16:35:55,801 INFO TX TASK_RESULT    worker=3 task=405 attempt=2 bytes=37
+2026-12-24 16:35:55,801 INFO RX TASK_DISPATCH task=417 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x74438E6A
+2026-12-24 16:35:55,802 INFO EXECUTION_START worker=3 task=417 attempt=2 mono_ns=41862167414 busy_mono_ns=41862161702
+2026-12-24 16:35:55,802 INFO EXECUTION_FINISH worker=3 task=417 attempt=2 elapsed_us=246 mono_ns=41862410887
+2026-12-24 16:35:55,802 INFO TX TASK_RESULT    worker=3 task=417 attempt=2 bytes=37
+2026-12-24 16:35:55,806 INFO RX TASK_DISPATCH task=441 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1DED184D
+2026-12-24 16:35:55,806 INFO EXECUTION_START worker=3 task=441 attempt=1 mono_ns=41866812410 busy_mono_ns=41866806790
+2026-12-24 16:35:55,807 INFO EXECUTION_FINISH worker=3 task=441 attempt=1 elapsed_us=405 mono_ns=41867214953
+2026-12-24 16:35:55,807 INFO TX TASK_RESULT    worker=3 task=441 attempt=1 bytes=37
+2026-12-24 16:35:55,809 INFO RX ACK_RESULT task=405 worker=3 attempt=2 seq=430 frag=1/1 len=5 crc=0x25D88259
+2026-12-24 16:35:55,809 INFO ACK task=405 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,812 INFO RX ACK_RESULT task=417 worker=3 attempt=2 seq=432 frag=1/1 len=5 crc=0x9EF271AE
+2026-12-24 16:35:55,812 INFO ACK task=417 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:55,813 INFO RX TASK_DISPATCH task=445 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC980BFB3
+2026-12-24 16:35:55,813 INFO EXECUTION_START worker=3 task=445 attempt=1 mono_ns=41873936331 busy_mono_ns=41873930317
+2026-12-24 16:35:55,814 INFO EXECUTION_FINISH worker=3 task=445 attempt=1 elapsed_us=182 mono_ns=41874115081
+2026-12-24 16:35:55,814 INFO TX TASK_RESULT    worker=3 task=445 attempt=1 bytes=37
+2026-12-24 16:35:55,819 INFO RX TASK_DISPATCH task=449 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x0E69004F
+2026-12-24 16:35:55,819 INFO EXECUTION_START worker=3 task=449 attempt=1 mono_ns=41879587716 busy_mono_ns=41879582414
+2026-12-24 16:35:55,819 INFO EXECUTION_FINISH worker=3 task=449 attempt=1 elapsed_us=146 mono_ns=41879731284
+2026-12-24 16:35:55,819 INFO TX TASK_RESULT    worker=3 task=449 attempt=1 bytes=37
+2026-12-24 16:35:55,820 INFO RX ACK_RESULT task=441 worker=3 attempt=1 seq=437 frag=1/1 len=5 crc=0x85E0B84D
+2026-12-24 16:35:55,820 INFO ACK task=441 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,823 INFO RX ACK_RESULT task=445 worker=3 attempt=1 seq=440 frag=1/1 len=5 crc=0xE18C7D49
+2026-12-24 16:35:55,824 INFO ACK task=445 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,824 INFO RX TASK_DISPATCH task=453 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x80DE3F1E
+2026-12-24 16:35:55,825 INFO EXECUTION_START worker=3 task=453 attempt=1 mono_ns=41885081987 busy_mono_ns=41885017941
+2026-12-24 16:35:55,825 INFO EXECUTION_FINISH worker=3 task=453 attempt=1 elapsed_us=253 mono_ns=41885274315
+2026-12-24 16:35:55,825 INFO TX TASK_RESULT    worker=3 task=453 attempt=1 bytes=37
+2026-12-24 16:35:55,829 INFO RX ACK_RESULT task=449 worker=3 attempt=1 seq=443 frag=1/1 len=5 crc=0x62064BB3
+2026-12-24 16:35:55,830 INFO ACK task=449 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,836 INFO RX ACK_RESULT task=453 worker=3 attempt=1 seq=446 frag=1/1 len=5 crc=0x066A8EB7
+2026-12-24 16:35:55,836 INFO ACK task=453 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,837 INFO RX TASK_DISPATCH task=459 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x8677645E
+2026-12-24 16:35:55,837 INFO EXECUTION_START worker=3 task=459 attempt=1 mono_ns=41897547666 busy_mono_ns=41897542180
+2026-12-24 16:35:55,837 INFO EXECUTION_FINISH worker=3 task=459 attempt=1 elapsed_us=240 mono_ns=41897785346
+2026-12-24 16:35:55,838 INFO TX TASK_RESULT    worker=3 task=459 attempt=1 bytes=37
+2026-12-24 16:35:55,843 INFO RX TASK_DISPATCH task=463 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4C469AE9
+2026-12-24 16:35:55,843 INFO EXECUTION_START worker=3 task=463 attempt=1 mono_ns=41903541372 busy_mono_ns=41903534143
+2026-12-24 16:35:55,843 INFO EXECUTION_FINISH worker=3 task=463 attempt=1 elapsed_us=171 mono_ns=41903709108
+2026-12-24 16:35:55,843 INFO TX TASK_RESULT    worker=3 task=463 attempt=1 bytes=37
+2026-12-24 16:35:55,845 INFO RX ACK_RESULT task=459 worker=3 attempt=1 seq=452 frag=1/1 len=5 crc=0x98E9A339
+2026-12-24 16:35:55,845 INFO ACK task=459 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,849 INFO RX TASK_DISPATCH task=467 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x847B67FF
+2026-12-24 16:35:55,849 INFO EXECUTION_START worker=3 task=467 attempt=1 mono_ns=41909710920 busy_mono_ns=41909705573
+2026-12-24 16:35:55,849 INFO EXECUTION_FINISH worker=3 task=467 attempt=1 elapsed_us=160 mono_ns=41909868386
+2026-12-24 16:35:55,850 INFO TX TASK_RESULT    worker=3 task=467 attempt=1 bytes=37
+2026-12-24 16:35:55,850 INFO RX ACK_RESULT task=463 worker=3 attempt=1 seq=455 frag=1/1 len=5 crc=0xFC85663D
+2026-12-24 16:35:55,850 INFO ACK task=463 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,853 INFO RX ACK_RESULT task=467 worker=3 attempt=1 seq=458 frag=1/1 len=5 crc=0x1AF23B60
+2026-12-24 16:35:55,853 INFO ACK task=467 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,854 INFO RX TASK_DISPATCH task=471 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF9D34025
+2026-12-24 16:35:55,854 INFO EXECUTION_START worker=3 task=471 attempt=1 mono_ns=41914770406 busy_mono_ns=41914765295
+2026-12-24 16:35:55,854 INFO EXECUTION_FINISH worker=3 task=471 attempt=1 elapsed_us=151 mono_ns=41914919094
+2026-12-24 16:35:55,855 INFO TX TASK_RESULT    worker=3 task=471 attempt=1 bytes=37
+2026-12-24 16:35:55,858 INFO RX ACK_RESULT task=471 worker=3 attempt=1 seq=461 frag=1/1 len=5 crc=0x7E9EFE64
+2026-12-24 16:35:55,858 INFO ACK task=471 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:55,861 INFO RX TASK_DISPATCH task=475 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xAD2C0A10
+2026-12-24 16:35:55,861 INFO EXECUTION_START worker=3 task=475 attempt=1 mono_ns=41921797965 busy_mono_ns=41921791877
+2026-12-24 16:35:55,862 INFO EXECUTION_FINISH worker=3 task=475 attempt=1 elapsed_us=194 mono_ns=41921989902
+2026-12-24 16:35:55,862 INFO TX TASK_RESULT    worker=3 task=475 attempt=1 bytes=37
+2026-12-24 16:35:55,863 INFO RX ACK_RESULT task=475 worker=3 attempt=1 seq=464 frag=1/1 len=5 crc=0xD22BB168
+2026-12-24 16:35:55,863 INFO ACK task=475 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,177 INFO RX TASK_DISPATCH task=478 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x872869FF
+2026-12-24 16:35:56,177 INFO EXECUTION_START worker=3 task=478 attempt=1 mono_ns=42237535938 busy_mono_ns=42237529322
+2026-12-24 16:35:56,177 INFO EXECUTION_FINISH worker=3 task=478 attempt=1 elapsed_us=260 mono_ns=42237793240
+2026-12-24 16:35:56,178 INFO TX TASK_RESULT    worker=3 task=478 attempt=1 bytes=37
+2026-12-24 16:35:56,180 INFO RX ACK_RESULT task=478 worker=3 attempt=1 seq=467 frag=1/1 len=5 crc=0xAF5C452D
+2026-12-24 16:35:56,180 INFO ACK task=478 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,190 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:56,198 INFO RX TASK_DISPATCH task=481 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6A8C7E14
+2026-12-24 16:35:56,199 INFO EXECUTION_START worker=3 task=481 attempt=1 mono_ns=42259058664 busy_mono_ns=42259052079
+2026-12-24 16:35:56,199 INFO EXECUTION_FINISH worker=3 task=481 attempt=1 elapsed_us=284 mono_ns=42259340305
+2026-12-24 16:35:56,199 INFO TX TASK_RESULT    worker=3 task=481 attempt=1 bytes=37
+2026-12-24 16:35:56,201 INFO RX ACK_RESULT task=481 worker=3 attempt=1 seq=470 frag=1/1 len=5 crc=0xF7826F11
+2026-12-24 16:35:56,201 INFO ACK task=481 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,218 INFO RX TASK_DISPATCH task=429 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x60746816
+2026-12-24 16:35:56,218 INFO EXECUTION_START worker=3 task=429 attempt=2 mono_ns=42278478218 busy_mono_ns=42278471467
+2026-12-24 16:35:56,218 INFO EXECUTION_FINISH worker=3 task=429 attempt=2 elapsed_us=289 mono_ns=42278764544
+2026-12-24 16:35:56,219 INFO TX TASK_RESULT    worker=3 task=429 attempt=2 bytes=37
+2026-12-24 16:35:56,220 INFO RX ACK_RESULT task=429 worker=3 attempt=2 seq=472 frag=1/1 len=5 crc=0x32473EA2
+2026-12-24 16:35:56,221 INFO ACK task=429 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:56,225 INFO RX TASK_DISPATCH task=487 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA48E5FAA
+2026-12-24 16:35:56,225 INFO EXECUTION_START worker=3 task=487 attempt=1 mono_ns=42285720224 busy_mono_ns=42285715324
+2026-12-24 16:35:56,225 INFO EXECUTION_FINISH worker=3 task=487 attempt=1 elapsed_us=153 mono_ns=42285870904
+2026-12-24 16:35:56,226 INFO TX TASK_RESULT    worker=3 task=487 attempt=1 bytes=37
+2026-12-24 16:35:56,228 INFO RX ACK_RESULT task=487 worker=3 attempt=1 seq=476 frag=1/1 len=5 crc=0xA1D8C897
+2026-12-24 16:35:56,228 INFO ACK task=487 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,242 INFO RX TASK_DISPATCH task=490 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF648D7BC
+2026-12-24 16:35:56,243 INFO EXECUTION_START worker=3 task=490 attempt=1 mono_ns=42303212738 busy_mono_ns=42303204145
+2026-12-24 16:35:56,243 INFO EXECUTION_FINISH worker=3 task=490 attempt=1 elapsed_us=372 mono_ns=42303582657
+2026-12-24 16:35:56,244 INFO TX TASK_RESULT    worker=3 task=490 attempt=1 bytes=37
+2026-12-24 16:35:56,246 INFO RX ACK_RESULT task=490 worker=3 attempt=1 seq=479 frag=1/1 len=5 crc=0x1476B6DA
+2026-12-24 16:35:56,247 INFO ACK task=490 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,432 INFO RX TASK_DISPATCH task=439 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xE18D2E2A
+2026-12-24 16:35:56,432 INFO EXECUTION_START worker=3 task=439 attempt=2 mono_ns=42492589332 busy_mono_ns=42492582873
+2026-12-24 16:35:56,432 INFO EXECUTION_FINISH worker=3 task=439 attempt=2 elapsed_us=282 mono_ns=42492869333
+2026-12-24 16:35:56,433 INFO TX TASK_RESULT    worker=3 task=439 attempt=2 bytes=37
+2026-12-24 16:35:56,434 INFO RX TASK_DISPATCH task=493 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x8619F322
+2026-12-24 16:35:56,434 INFO EXECUTION_START worker=3 task=493 attempt=1 mono_ns=42494788091 busy_mono_ns=42494782589
+2026-12-24 16:35:56,435 INFO EXECUTION_FINISH worker=3 task=493 attempt=1 elapsed_us=260 mono_ns=42495045341
+2026-12-24 16:35:56,435 INFO TX TASK_RESULT    worker=3 task=493 attempt=1 bytes=37
+2026-12-24 16:35:56,435 INFO RX ACK_RESULT task=439 worker=3 attempt=2 seq=481 frag=1/1 len=5 crc=0x826AC479
+2026-12-24 16:35:56,436 INFO ACK task=439 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:56,437 INFO RX ACK_RESULT task=493 worker=3 attempt=1 seq=482 frag=1/1 len=5 crc=0x5B37201D
+2026-12-24 16:35:56,437 INFO ACK task=493 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,484 INFO RX TASK_DISPATCH task=499 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x90189FD6
+2026-12-24 16:35:56,484 INFO EXECUTION_START worker=3 task=499 attempt=1 mono_ns=42544458658 busy_mono_ns=42544453214
+2026-12-24 16:35:56,484 INFO EXECUTION_FINISH worker=3 task=499 attempt=1 elapsed_us=190 mono_ns=42544646121
+2026-12-24 16:35:56,484 INFO TX TASK_RESULT    worker=3 task=499 attempt=1 bytes=37
+2026-12-24 16:35:56,486 INFO RX ACK_RESULT task=499 worker=3 attempt=1 seq=488 frag=1/1 len=5 crc=0x8F761FC2
+2026-12-24 16:35:56,486 INFO ACK task=499 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,498 INFO RX TASK_DISPATCH task=451 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x4CADEE59
+2026-12-24 16:35:56,498 INFO EXECUTION_START worker=3 task=451 attempt=2 mono_ns=42558416999 busy_mono_ns=42558410609
+2026-12-24 16:35:56,498 INFO EXECUTION_FINISH worker=3 task=451 attempt=2 elapsed_us=243 mono_ns=42558656995
+2026-12-24 16:35:56,499 INFO TX TASK_RESULT    worker=3 task=451 attempt=2 bytes=37
+2026-12-24 16:35:56,500 INFO RX ACK_RESULT task=451 worker=3 attempt=2 seq=490 frag=1/1 len=5 crc=0xC939788B
+2026-12-24 16:35:56,500 INFO ACK task=451 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:56,502 INFO RX TASK_DISPATCH task=504 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x05345EDA
+2026-12-24 16:35:56,502 INFO EXECUTION_START worker=3 task=504 attempt=1 mono_ns=42562915346 busy_mono_ns=42562910279
+2026-12-24 16:35:56,503 INFO EXECUTION_FINISH worker=3 task=504 attempt=1 elapsed_us=159 mono_ns=42563072505
+2026-12-24 16:35:56,503 INFO TX TASK_RESULT    worker=3 task=504 attempt=1 bytes=37
+2026-12-24 16:35:56,505 INFO RX ACK_RESULT task=504 worker=3 attempt=1 seq=494 frag=1/1 len=5 crc=0x6C82C609
+2026-12-24 16:35:56,506 INFO ACK task=504 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,508 INFO RX TASK_DISPATCH task=508 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA51BF9B5
+2026-12-24 16:35:56,508 INFO EXECUTION_START worker=3 task=508 attempt=1 mono_ns=42568329554 busy_mono_ns=42568323560
+2026-12-24 16:35:56,508 INFO EXECUTION_FINISH worker=3 task=508 attempt=1 elapsed_us=174 mono_ns=42568501003
+2026-12-24 16:35:56,508 INFO TX TASK_RESULT    worker=3 task=508 attempt=1 bytes=37
+2026-12-24 16:35:56,510 INFO RX ACK_RESULT task=508 worker=3 attempt=1 seq=497 frag=1/1 len=5 crc=0x08EE030D
+2026-12-24 16:35:56,510 INFO ACK task=508 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,521 INFO RX TASK_DISPATCH task=461 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x6EAB3D42
+2026-12-24 16:35:56,521 INFO EXECUTION_START worker=3 task=461 attempt=2 mono_ns=42581533454 busy_mono_ns=42581527113
+2026-12-24 16:35:56,521 INFO EXECUTION_FINISH worker=3 task=461 attempt=2 elapsed_us=269 mono_ns=42581800556
+2026-12-24 16:35:56,522 INFO TX TASK_RESULT    worker=3 task=461 attempt=2 bytes=37
+2026-12-24 16:35:56,522 INFO RX TASK_DISPATCH task=473 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xF0001778
+2026-12-24 16:35:56,523 INFO EXECUTION_START worker=3 task=473 attempt=2 mono_ns=42583449162 busy_mono_ns=42583439486
+2026-12-24 16:35:56,523 INFO EXECUTION_FINISH worker=3 task=473 attempt=2 elapsed_us=457 mono_ns=42583901928
+2026-12-24 16:35:56,524 INFO TX TASK_RESULT    worker=3 task=473 attempt=2 bytes=37
+2026-12-24 16:35:56,524 INFO RX TASK_DISPATCH task=511 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF1DFEA51
+2026-12-24 16:35:56,525 INFO EXECUTION_START worker=3 task=511 attempt=1 mono_ns=42585023594 busy_mono_ns=42585013463
+2026-12-24 16:35:56,525 INFO EXECUTION_FINISH worker=3 task=511 attempt=1 elapsed_us=453 mono_ns=42585472244
+2026-12-24 16:35:56,526 INFO TX TASK_RESULT    worker=3 task=511 attempt=1 bytes=37
+2026-12-24 16:35:56,526 INFO RX ACK_RESULT task=461 worker=3 attempt=2 seq=499 frag=1/1 len=5 crc=0x57BA5505
+2026-12-24 16:35:56,527 INFO ACK task=461 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:56,534 INFO RX ACK_RESULT task=473 worker=3 attempt=2 seq=502 frag=1/1 len=5 crc=0x79148250
+2026-12-24 16:35:56,534 INFO ACK task=473 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:56,535 INFO RX TASK_DISPATCH task=515 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x21602F30
+2026-12-24 16:35:56,535 INFO EXECUTION_START worker=3 task=515 attempt=1 mono_ns=42595884814 busy_mono_ns=42595865911
+2026-12-24 16:35:56,536 INFO EXECUTION_FINISH worker=3 task=515 attempt=1 elapsed_us=197 mono_ns=42596079401
+2026-12-24 16:35:56,536 INFO TX TASK_RESULT    worker=3 task=515 attempt=1 bytes=37
+2026-12-24 16:35:56,536 INFO RX ACK_RESULT task=511 worker=3 attempt=1 seq=503 frag=1/1 len=5 crc=0x23C350CE
+2026-12-24 16:35:56,536 INFO ACK task=511 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,542 INFO RX TASK_DISPATCH task=519 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x888CF94A
+2026-12-24 16:35:56,542 INFO EXECUTION_START worker=3 task=519 attempt=1 mono_ns=42602603582 busy_mono_ns=42602596643
+2026-12-24 16:35:56,542 INFO EXECUTION_FINISH worker=3 task=519 attempt=1 elapsed_us=305 mono_ns=42602905994
+2026-12-24 16:35:56,543 INFO TX TASK_RESULT    worker=3 task=519 attempt=1 bytes=37
+2026-12-24 16:35:56,543 INFO RX ACK_RESULT task=515 worker=3 attempt=1 seq=507 frag=1/1 len=5 crc=0x998C4026
+2026-12-24 16:35:56,543 INFO ACK task=515 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,549 INFO RX ACK_RESULT task=519 worker=3 attempt=1 seq=510 frag=1/1 len=5 crc=0xFDE08522
+2026-12-24 16:35:56,549 INFO ACK task=519 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,550 INFO RX TASK_DISPATCH task=523 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x0AA90EF3
+2026-12-24 16:35:56,550 INFO EXECUTION_START worker=3 task=523 attempt=1 mono_ns=42610573303 busy_mono_ns=42610568214
+2026-12-24 16:35:56,550 INFO EXECUTION_FINISH worker=3 task=523 attempt=1 elapsed_us=160 mono_ns=42610731009
+2026-12-24 16:35:56,551 INFO TX TASK_RESULT    worker=3 task=523 attempt=1 bytes=37
+2026-12-24 16:35:56,553 INFO RX ACK_RESULT task=523 worker=3 attempt=1 seq=513 frag=1/1 len=5 crc=0x5155CA2E
+2026-12-24 16:35:56,553 INFO ACK task=523 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,555 INFO RX TASK_DISPATCH task=527 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA463AAAE
+2026-12-24 16:35:56,555 INFO EXECUTION_START worker=3 task=527 attempt=1 mono_ns=42615821761 busy_mono_ns=42615816529
+2026-12-24 16:35:56,555 INFO EXECUTION_FINISH worker=3 task=527 attempt=1 elapsed_us=154 mono_ns=42615973318
+2026-12-24 16:35:56,556 INFO TX TASK_RESULT    worker=3 task=527 attempt=1 bytes=37
+2026-12-24 16:35:56,557 INFO RX ACK_RESULT task=527 worker=3 attempt=1 seq=516 frag=1/1 len=5 crc=0x35390F2A
+2026-12-24 16:35:56,557 INFO ACK task=527 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,692 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:56,846 INFO RX TASK_DISPATCH task=480 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xF5AA2FCC
+2026-12-24 16:35:56,846 INFO EXECUTION_START worker=3 task=480 attempt=2 mono_ns=42906883124 busy_mono_ns=42906875477
+2026-12-24 16:35:56,847 INFO EXECUTION_FINISH worker=3 task=480 attempt=2 elapsed_us=280 mono_ns=42907159395
+2026-12-24 16:35:56,847 INFO TX TASK_RESULT    worker=3 task=480 attempt=2 bytes=37
+2026-12-24 16:35:56,848 INFO RX TASK_DISPATCH task=530 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x39972005
+2026-12-24 16:35:56,849 INFO EXECUTION_START worker=3 task=530 attempt=1 mono_ns=42909169688 busy_mono_ns=42909164316
+2026-12-24 16:35:56,849 INFO EXECUTION_FINISH worker=3 task=530 attempt=1 elapsed_us=216 mono_ns=42909383663
+2026-12-24 16:35:56,849 INFO TX TASK_RESULT    worker=3 task=530 attempt=1 bytes=37
+2026-12-24 16:35:56,850 INFO RX ACK_RESULT task=480 worker=3 attempt=2 seq=518 frag=1/1 len=5 crc=0x77900FEA
+2026-12-24 16:35:56,850 INFO ACK task=480 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:56,851 INFO RX ACK_RESULT task=530 worker=3 attempt=1 seq=519 frag=1/1 len=5 crc=0xCA556336
+2026-12-24 16:35:56,851 INFO ACK task=530 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,870 INFO RX TASK_DISPATCH task=533 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7F57DFEC
+2026-12-24 16:35:56,870 INFO EXECUTION_START worker=3 task=533 attempt=1 mono_ns=42930380865 busy_mono_ns=42930374607
+2026-12-24 16:35:56,870 INFO EXECUTION_FINISH worker=3 task=533 attempt=1 elapsed_us=246 mono_ns=42930624862
+2026-12-24 16:35:56,870 INFO TX TASK_RESULT    worker=3 task=533 attempt=1 bytes=37
+2026-12-24 16:35:56,872 INFO RX ACK_RESULT task=533 worker=3 attempt=1 seq=522 frag=1/1 len=5 crc=0x8514F5F1
+2026-12-24 16:35:56,872 INFO ACK task=533 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,890 INFO RX TASK_DISPATCH task=489 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x29223287
+2026-12-24 16:35:56,891 INFO EXECUTION_START worker=3 task=489 attempt=2 mono_ns=42951096381 busy_mono_ns=42951084542
+2026-12-24 16:35:56,891 INFO EXECUTION_FINISH worker=3 task=489 attempt=2 elapsed_us=315 mono_ns=42951404034
+2026-12-24 16:35:56,891 INFO TX TASK_RESULT    worker=3 task=489 attempt=2 bytes=37
+2026-12-24 16:35:56,896 INFO RX ACK_RESULT task=489 worker=3 attempt=2 seq=525 frag=1/1 len=5 crc=0xA652B4A3
+2026-12-24 16:35:56,896 INFO ACK task=489 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:56,899 INFO RX TASK_DISPATCH task=539 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC1EA1E02
+2026-12-24 16:35:56,900 INFO EXECUTION_START worker=3 task=539 attempt=1 mono_ns=42960282446 busy_mono_ns=42960276240
+2026-12-24 16:35:56,900 INFO EXECUTION_FINISH worker=3 task=539 attempt=1 elapsed_us=201 mono_ns=42960480611
+2026-12-24 16:35:56,900 INFO TX TASK_RESULT    worker=3 task=539 attempt=1 bytes=37
+2026-12-24 16:35:56,903 INFO RX ACK_RESULT task=539 worker=3 attempt=1 seq=528 frag=1/1 len=5 crc=0x1B97D87F
+2026-12-24 16:35:56,903 INFO ACK task=539 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:56,916 INFO RX TASK_DISPATCH task=542 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x52DEBB39
+2026-12-24 16:35:56,916 INFO EXECUTION_START worker=3 task=542 attempt=1 mono_ns=42976781240 busy_mono_ns=42976773037
+2026-12-24 16:35:56,917 INFO EXECUTION_FINISH worker=3 task=542 attempt=1 elapsed_us=260 mono_ns=42977037979
+2026-12-24 16:35:56,917 INFO TX TASK_RESULT    worker=3 task=542 attempt=1 bytes=37
+2026-12-24 16:35:56,919 INFO RX ACK_RESULT task=542 worker=3 attempt=1 seq=531 frag=1/1 len=5 crc=0x66E02C3A
+2026-12-24 16:35:56,919 INFO ACK task=542 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,108 INFO RX TASK_DISPATCH task=545 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x37C84598
+2026-12-24 16:35:57,109 INFO EXECUTION_START worker=3 task=545 attempt=1 mono_ns=43169129317 busy_mono_ns=43169117524
+2026-12-24 16:35:57,109 INFO EXECUTION_FINISH worker=3 task=545 attempt=1 elapsed_us=342 mono_ns=43169465755
+2026-12-24 16:35:57,110 INFO TX TASK_RESULT    worker=3 task=545 attempt=1 bytes=37
+2026-12-24 16:35:57,112 INFO RX ACK_RESULT task=545 worker=3 attempt=1 seq=534 frag=1/1 len=5 crc=0x3E3E0606
+2026-12-24 16:35:57,112 INFO ACK task=545 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,149 INFO RX TASK_DISPATCH task=497 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xEB5FB199
+2026-12-24 16:35:57,149 INFO EXECUTION_START worker=3 task=497 attempt=2 mono_ns=43209734306 busy_mono_ns=43209727044
+2026-12-24 16:35:57,150 INFO EXECUTION_FINISH worker=3 task=497 attempt=2 elapsed_us=335 mono_ns=43210066520
+2026-12-24 16:35:57,150 INFO TX TASK_RESULT    worker=3 task=497 attempt=2 bytes=37
+2026-12-24 16:35:57,152 INFO RX ACK_RESULT task=497 worker=3 attempt=2 seq=536 frag=1/1 len=5 crc=0x24492CFA
+2026-12-24 16:35:57,152 INFO ACK task=497 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,156 INFO RX TASK_DISPATCH task=551 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x614EC2FB
+2026-12-24 16:35:57,156 INFO EXECUTION_START worker=3 task=551 attempt=1 mono_ns=43216692889 busy_mono_ns=43216687249
+2026-12-24 16:35:57,156 INFO EXECUTION_FINISH worker=3 task=551 attempt=1 elapsed_us=195 mono_ns=43216885494
+2026-12-24 16:35:57,157 INFO TX TASK_RESULT    worker=3 task=551 attempt=1 bytes=37
+2026-12-24 16:35:57,158 INFO RX ACK_RESULT task=551 worker=3 attempt=1 seq=540 frag=1/1 len=5 crc=0x6864A180
+2026-12-24 16:35:57,159 INFO ACK task=551 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,172 INFO RX TASK_DISPATCH task=506 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x28CB10D9
+2026-12-24 16:35:57,172 INFO EXECUTION_START worker=3 task=506 attempt=2 mono_ns=43232710779 busy_mono_ns=43232703497
+2026-12-24 16:35:57,172 INFO EXECUTION_FINISH worker=3 task=506 attempt=2 elapsed_us=267 mono_ns=43232974178
+2026-12-24 16:35:57,173 INFO TX TASK_RESULT    worker=3 task=506 attempt=2 bytes=37
+2026-12-24 16:35:57,177 INFO RX ACK_RESULT task=506 worker=3 attempt=2 seq=543 frag=1/1 len=5 crc=0xC7BDF531
+2026-12-24 16:35:57,177 INFO ACK task=506 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,178 INFO RX TASK_DISPATCH task=556 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x25E13787
+2026-12-24 16:35:57,179 INFO EXECUTION_START worker=3 task=556 attempt=1 mono_ns=43239271887 busy_mono_ns=43239262176
+2026-12-24 16:35:57,179 INFO EXECUTION_FINISH worker=3 task=556 attempt=1 elapsed_us=303 mono_ns=43239569274
+2026-12-24 16:35:57,179 INFO TX TASK_RESULT    worker=3 task=556 attempt=1 bytes=37
+2026-12-24 16:35:57,182 INFO RX ACK_RESULT task=556 worker=3 attempt=1 seq=546 frag=1/1 len=5 crc=0x8B90784B
+2026-12-24 16:35:57,183 INFO ACK task=556 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,185 INFO RX TASK_DISPATCH task=560 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2A5C841B
+2026-12-24 16:35:57,185 INFO EXECUTION_START worker=3 task=560 attempt=1 mono_ns=43245773665 busy_mono_ns=43245768352
+2026-12-24 16:35:57,185 INFO EXECUTION_FINISH worker=3 task=560 attempt=1 elapsed_us=158 mono_ns=43245929935
+2026-12-24 16:35:57,186 INFO TX TASK_RESULT    worker=3 task=560 attempt=1 bytes=37
+2026-12-24 16:35:57,187 INFO RX ACK_RESULT task=560 worker=3 attempt=1 seq=549 frag=1/1 len=5 crc=0x6DE72516
+2026-12-24 16:35:57,187 INFO ACK task=560 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,193 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:57,195 INFO RX TASK_DISPATCH task=517 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xD091D9B1
+2026-12-24 16:35:57,195 INFO EXECUTION_START worker=3 task=517 attempt=2 mono_ns=43255788457 busy_mono_ns=43255782462
+2026-12-24 16:35:57,196 INFO EXECUTION_FINISH worker=3 task=517 attempt=2 elapsed_us=197 mono_ns=43255983200
+2026-12-24 16:35:57,196 INFO TX TASK_RESULT    worker=3 task=517 attempt=2 bytes=37
+2026-12-24 16:35:57,199 INFO RX ACK_RESULT task=517 worker=3 attempt=2 seq=552 frag=1/1 len=5 crc=0x56DFB61A
+2026-12-24 16:35:57,199 INFO ACK task=517 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,201 INFO RX TASK_DISPATCH task=566 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xDADED2BE
+2026-12-24 16:35:57,201 INFO EXECUTION_START worker=3 task=566 attempt=1 mono_ns=43261852525 busy_mono_ns=43261847129
+2026-12-24 16:35:57,202 INFO EXECUTION_FINISH worker=3 task=566 attempt=1 elapsed_us=164 mono_ns=43262065702
+2026-12-24 16:35:57,202 INFO TX TASK_RESULT    worker=3 task=566 attempt=1 bytes=37
+2026-12-24 16:35:57,203 INFO RX ACK_RESULT task=566 worker=3 attempt=1 seq=555 frag=1/1 len=5 crc=0x3BBD8290
+2026-12-24 16:35:57,203 INFO ACK task=566 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,217 INFO RX TASK_DISPATCH task=529 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x2D9DB993
+2026-12-24 16:35:57,218 INFO EXECUTION_START worker=3 task=529 attempt=2 mono_ns=43278225378 busy_mono_ns=43278219313
+2026-12-24 16:35:57,218 INFO EXECUTION_FINISH worker=3 task=529 attempt=2 elapsed_us=217 mono_ns=43278439723
+2026-12-24 16:35:57,218 INFO TX TASK_RESULT    worker=3 task=529 attempt=2 bytes=37
+2026-12-24 16:35:57,222 INFO RX TASK_DISPATCH task=571 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA7B40767
+2026-12-24 16:35:57,222 INFO EXECUTION_START worker=3 task=571 attempt=1 mono_ns=43282717263 busy_mono_ns=43282712640
+2026-12-24 16:35:57,222 INFO EXECUTION_FINISH worker=3 task=571 attempt=1 elapsed_us=160 mono_ns=43282875948
+2026-12-24 16:35:57,223 INFO TX TASK_RESULT    worker=3 task=571 attempt=1 bytes=37
+2026-12-24 16:35:57,223 INFO RX ACK_RESULT task=529 worker=3 attempt=2 seq=559 frag=1/1 len=5 crc=0x7871614F
+2026-12-24 16:35:57,223 INFO ACK task=529 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,225 INFO RX ACK_RESULT task=571 worker=3 attempt=1 seq=561 frag=1/1 len=5 crc=0x8E13FCDD
+2026-12-24 16:35:57,226 INFO ACK task=571 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,230 INFO RX TASK_DISPATCH task=575 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2276DDFE
+2026-12-24 16:35:57,230 INFO EXECUTION_START worker=3 task=575 attempt=1 mono_ns=43290434618 busy_mono_ns=43290427686
+2026-12-24 16:35:57,230 INFO EXECUTION_FINISH worker=3 task=575 attempt=1 elapsed_us=223 mono_ns=43290655690
+2026-12-24 16:35:57,230 INFO TX TASK_RESULT    worker=3 task=575 attempt=1 bytes=37
+2026-12-24 16:35:57,232 INFO RX ACK_RESULT task=575 worker=3 attempt=1 seq=564 frag=1/1 len=5 crc=0xEA7F39D9
+2026-12-24 16:35:57,233 INFO ACK task=575 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,248 INFO RX TASK_DISPATCH task=537 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x5D323A6A
+2026-12-24 16:35:57,249 INFO EXECUTION_START worker=3 task=537 attempt=2 mono_ns=43309276749 busy_mono_ns=43309269426
+2026-12-24 16:35:57,249 INFO EXECUTION_FINISH worker=3 task=537 attempt=2 elapsed_us=278 mono_ns=43309551218
+2026-12-24 16:35:57,249 INFO TX TASK_RESULT    worker=3 task=537 attempt=2 bytes=37
+2026-12-24 16:35:57,252 INFO RX TASK_DISPATCH task=547 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x069A31E7
+2026-12-24 16:35:57,253 INFO EXECUTION_START worker=3 task=547 attempt=2 mono_ns=43313025589 busy_mono_ns=43313012272
+2026-12-24 16:35:57,253 INFO EXECUTION_FINISH worker=3 task=547 attempt=2 elapsed_us=316 mono_ns=43313331728
+2026-12-24 16:35:57,253 INFO TX TASK_RESULT    worker=3 task=547 attempt=2 bytes=37
+2026-12-24 16:35:57,254 INFO RX TASK_DISPATCH task=579 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE8959882
+2026-12-24 16:35:57,254 INFO EXECUTION_START worker=3 task=579 attempt=1 mono_ns=43314738958 busy_mono_ns=43314733899
+2026-12-24 16:35:57,254 INFO EXECUTION_FINISH worker=3 task=579 attempt=1 elapsed_us=184 mono_ns=43314921269
+2026-12-24 16:35:57,255 INFO TX TASK_RESULT    worker=3 task=579 attempt=1 bytes=37
+2026-12-24 16:35:57,256 INFO RX TASK_DISPATCH task=554 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0xAFAFFE08
+2026-12-24 16:35:57,256 INFO EXECUTION_START worker=3 task=554 attempt=2 mono_ns=43316395880 busy_mono_ns=43316390703
+2026-12-24 16:35:57,256 INFO EXECUTION_FINISH worker=3 task=554 attempt=2 elapsed_us=323 mono_ns=43316716310
+2026-12-24 16:35:57,256 INFO TX TASK_RESULT    worker=3 task=554 attempt=2 bytes=37
+2026-12-24 16:35:57,258 INFO RX ACK_RESULT task=537 worker=3 attempt=2 seq=568 frag=1/1 len=5 crc=0xB0A8EB47
+2026-12-24 16:35:57,258 INFO ACK task=537 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,263 INFO RX TASK_DISPATCH task=564 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x1D1221E8
+2026-12-24 16:35:57,264 INFO EXECUTION_START worker=3 task=564 attempt=2 mono_ns=43324369551 busy_mono_ns=43324361421
+2026-12-24 16:35:57,264 INFO EXECUTION_FINISH worker=3 task=564 attempt=2 elapsed_us=254 mono_ns=43324620066
+2026-12-24 16:35:57,264 INFO TX TASK_RESULT    worker=3 task=564 attempt=2 bytes=37
+2026-12-24 16:35:57,265 INFO RX TASK_DISPATCH task=582 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB926E2FF
+2026-12-24 16:35:57,265 INFO EXECUTION_START worker=3 task=582 attempt=1 mono_ns=43325348084 busy_mono_ns=43325342947
+2026-12-24 16:35:57,265 INFO EXECUTION_FINISH worker=3 task=582 attempt=1 elapsed_us=180 mono_ns=43325525794
+2026-12-24 16:35:57,265 INFO TX TASK_RESULT    worker=3 task=582 attempt=1 bytes=37
+2026-12-24 16:35:57,269 INFO RX TASK_DISPATCH task=573 worker=3 attempt=2 seq=0 frag=1/1 len=25 crc=0x36C802C9
+2026-12-24 16:35:57,269 INFO EXECUTION_START worker=3 task=573 attempt=2 mono_ns=43329444421 busy_mono_ns=43329438744
+2026-12-24 16:35:57,269 INFO EXECUTION_FINISH worker=3 task=573 attempt=2 elapsed_us=306 mono_ns=43329748854
+2026-12-24 16:35:57,270 INFO TX TASK_RESULT    worker=3 task=573 attempt=2 bytes=37
+2026-12-24 16:35:57,271 INFO RX ACK_RESULT task=547 worker=3 attempt=2 seq=572 frag=1/1 len=5 crc=0x9501353E
+2026-12-24 16:35:57,271 INFO ACK task=547 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,272 INFO RX TASK_DISPATCH task=585 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xBA2AD213
+2026-12-24 16:35:57,272 INFO EXECUTION_START worker=3 task=585 attempt=1 mono_ns=43332919720 busy_mono_ns=43332914054
+2026-12-24 16:35:57,273 INFO EXECUTION_FINISH worker=3 task=585 attempt=1 elapsed_us=170 mono_ns=43333088015
+2026-12-24 16:35:57,273 INFO TX TASK_RESULT    worker=3 task=585 attempt=1 bytes=37
+2026-12-24 16:35:57,274 INFO RX ACK_RESULT task=579 worker=3 attempt=1 seq=574 frag=1/1 len=5 crc=0x69F50F23
+2026-12-24 16:35:57,274 INFO ACK task=579 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,279 INFO RX TASK_DISPATCH task=588 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF96BF1FB
+2026-12-24 16:35:57,280 INFO EXECUTION_START worker=3 task=588 attempt=1 mono_ns=43340091851 busy_mono_ns=43340085704
+2026-12-24 16:35:57,280 INFO EXECUTION_FINISH worker=3 task=588 attempt=1 elapsed_us=233 mono_ns=43340323274
+2026-12-24 16:35:57,280 INFO TX TASK_RESULT    worker=3 task=588 attempt=1 bytes=37
+2026-12-24 16:35:57,280 INFO RX ACK_RESULT task=554 worker=3 attempt=2 seq=576 frag=1/1 len=5 crc=0x44C38E77
+2026-12-24 16:35:57,281 INFO ACK task=554 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,285 INFO RX TASK_DISPATCH task=591 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF36DABF6
+2026-12-24 16:35:57,286 INFO EXECUTION_START worker=3 task=591 attempt=1 mono_ns=43346275666 busy_mono_ns=43346269931
+2026-12-24 16:35:57,286 INFO EXECUTION_FINISH worker=3 task=591 attempt=1 elapsed_us=284 mono_ns=43346558143
+2026-12-24 16:35:57,286 INFO TX TASK_RESULT    worker=3 task=591 attempt=1 bytes=37
+2026-12-24 16:35:57,291 INFO RX ACK_RESULT task=564 worker=3 attempt=2 seq=581 frag=1/1 len=5 crc=0x9082B1A8
+2026-12-24 16:35:57,291 INFO ACK task=564 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,292 INFO RX TASK_DISPATCH task=594 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF9F13A88
+2026-12-24 16:35:57,292 INFO EXECUTION_START worker=3 task=594 attempt=1 mono_ns=43352709551 busy_mono_ns=43352702532
+2026-12-24 16:35:57,293 INFO EXECUTION_FINISH worker=3 task=594 attempt=1 elapsed_us=409 mono_ns=43353116353
+2026-12-24 16:35:57,293 INFO TX TASK_RESULT    worker=3 task=594 attempt=1 bytes=37
+2026-12-24 16:35:57,294 INFO RX ACK_RESULT task=582 worker=3 attempt=1 seq=582 frag=1/1 len=5 crc=0x1482FB66
+2026-12-24 16:35:57,294 INFO ACK task=582 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,300 INFO RX TASK_DISPATCH task=597 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1B4463B6
+2026-12-24 16:35:57,300 INFO EXECUTION_START worker=3 task=597 attempt=1 mono_ns=43360930232 busy_mono_ns=43360923939
+2026-12-24 16:35:57,301 INFO EXECUTION_FINISH worker=3 task=597 attempt=1 elapsed_us=284 mono_ns=43361211956
+2026-12-24 16:35:57,301 INFO TX TASK_RESULT    worker=3 task=597 attempt=1 bytes=37
+2026-12-24 16:35:57,303 INFO RX ACK_RESULT task=573 worker=3 attempt=2 seq=586 frag=1/1 len=5 crc=0x41400AE1
+2026-12-24 16:35:57,303 INFO ACK task=573 attempt=2 receipt_status=ACCEPTED
+2026-12-24 16:35:57,306 INFO RX TASK_DISPATCH task=600 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xFD5CC3AA
+2026-12-24 16:35:57,306 INFO EXECUTION_START worker=3 task=600 attempt=1 mono_ns=43366777717 busy_mono_ns=43366772347
+2026-12-24 16:35:57,307 INFO EXECUTION_FINISH worker=3 task=600 attempt=1 elapsed_us=256 mono_ns=43367031859
+2026-12-24 16:35:57,307 INFO TX TASK_RESULT    worker=3 task=600 attempt=1 bytes=37
+2026-12-24 16:35:57,309 INFO RX ACK_RESULT task=585 worker=3 attempt=1 seq=589 frag=1/1 len=5 crc=0x931AE7A9
+2026-12-24 16:35:57,309 INFO ACK task=585 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,313 INFO RX TASK_DISPATCH task=603 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6E6FC249
+2026-12-24 16:35:57,314 INFO EXECUTION_START worker=3 task=603 attempt=1 mono_ns=43374088500 busy_mono_ns=43374081933
+2026-12-24 16:35:57,314 INFO EXECUTION_FINISH worker=3 task=603 attempt=1 elapsed_us=191 mono_ns=43374276479
+2026-12-24 16:35:57,314 INFO TX TASK_RESULT    worker=3 task=603 attempt=1 bytes=37
+2026-12-24 16:35:57,317 INFO RX ACK_RESULT task=588 worker=3 attempt=1 seq=592 frag=1/1 len=5 crc=0xEE6D13EC
+2026-12-24 16:35:57,318 INFO ACK task=588 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,321 INFO RX TASK_DISPATCH task=606 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x197E5C5F
+2026-12-24 16:35:57,321 INFO EXECUTION_START worker=3 task=606 attempt=1 mono_ns=43381616374 busy_mono_ns=43381608277
+2026-12-24 16:35:57,321 INFO EXECUTION_FINISH worker=3 task=606 attempt=1 elapsed_us=255 mono_ns=43381867266
+2026-12-24 16:35:57,322 INFO TX TASK_RESULT    worker=3 task=606 attempt=1 bytes=37
+2026-12-24 16:35:57,324 INFO RX ACK_RESULT task=591 worker=3 attempt=1 seq=595 frag=1/1 len=5 crc=0xC540402F
+2026-12-24 16:35:57,324 INFO ACK task=591 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,330 INFO RX TASK_DISPATCH task=609 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x8DB753D6
+2026-12-24 16:35:57,330 INFO EXECUTION_START worker=3 task=609 attempt=1 mono_ns=43390763113 busy_mono_ns=43390752740
+2026-12-24 16:35:57,331 INFO EXECUTION_FINISH worker=3 task=609 attempt=1 elapsed_us=460 mono_ns=43391220531
+2026-12-24 16:35:57,331 INFO TX TASK_RESULT    worker=3 task=609 attempt=1 bytes=37
+2026-12-24 16:35:57,333 INFO RX ACK_RESULT task=594 worker=3 attempt=1 seq=598 frag=1/1 len=5 crc=0x3A2C2C33
+2026-12-24 16:35:57,333 INFO ACK task=594 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,336 INFO RX TASK_DISPATCH task=612 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2D04EF84
+2026-12-24 16:35:57,337 INFO EXECUTION_START worker=3 task=612 attempt=1 mono_ns=43397009128 busy_mono_ns=43397002463
+2026-12-24 16:35:57,337 INFO EXECUTION_FINISH worker=3 task=612 attempt=1 elapsed_us=322 mono_ns=43397327823
+2026-12-24 16:35:57,337 INFO TX TASK_RESULT    worker=3 task=612 attempt=1 bytes=37
+2026-12-24 16:35:57,339 INFO RX ACK_RESULT task=597 worker=3 attempt=1 seq=601 frag=1/1 len=5 crc=0x756DBAF4
+2026-12-24 16:35:57,339 INFO ACK task=597 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,344 INFO RX TASK_DISPATCH task=615 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA72013E1
+2026-12-24 16:35:57,345 INFO EXECUTION_START worker=3 task=615 attempt=1 mono_ns=43405179904 busy_mono_ns=43405171435
+2026-12-24 16:35:57,345 INFO EXECUTION_FINISH worker=3 task=615 attempt=1 elapsed_us=358 mono_ns=43405533777
+2026-12-24 16:35:57,346 INFO TX TASK_RESULT    worker=3 task=615 attempt=1 bytes=37
+2026-12-24 16:35:57,348 INFO RX ACK_RESULT task=600 worker=3 attempt=1 seq=604 frag=1/1 len=5 crc=0xC0C3C4B9
+2026-12-24 16:35:57,348 INFO ACK task=600 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,352 INFO RX TASK_DISPATCH task=618 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x33A7AB86
+2026-12-24 16:35:57,353 INFO EXECUTION_START worker=3 task=618 attempt=1 mono_ns=43413207954 busy_mono_ns=43413200712
+2026-12-24 16:35:57,353 INFO EXECUTION_FINISH worker=3 task=618 attempt=1 elapsed_us=262 mono_ns=43413467447
+2026-12-24 16:35:57,353 INFO TX TASK_RESULT    worker=3 task=618 attempt=1 bytes=37
+2026-12-24 16:35:57,356 INFO RX ACK_RESULT task=603 worker=3 attempt=1 seq=607 frag=1/1 len=5 crc=0xEBEE977A
+2026-12-24 16:35:57,356 INFO ACK task=603 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,359 INFO RX TASK_DISPATCH task=621 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA482434D
+2026-12-24 16:35:57,359 INFO EXECUTION_START worker=3 task=621 attempt=1 mono_ns=43419499075 busy_mono_ns=43419493436
+2026-12-24 16:35:57,359 INFO EXECUTION_FINISH worker=3 task=621 attempt=1 elapsed_us=263 mono_ns=43419759862
+2026-12-24 16:35:57,360 INFO TX TASK_RESULT    worker=3 task=621 attempt=1 bytes=37
+2026-12-24 16:35:57,362 INFO RX ACK_RESULT task=606 worker=3 attempt=1 seq=610 frag=1/1 len=5 crc=0x9699633F
+2026-12-24 16:35:57,363 INFO ACK task=606 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,366 INFO RX TASK_DISPATCH task=624 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4A11DE5A
+2026-12-24 16:35:57,366 INFO EXECUTION_START worker=3 task=624 attempt=1 mono_ns=43426271814 busy_mono_ns=43426266691
+2026-12-24 16:35:57,366 INFO EXECUTION_FINISH worker=3 task=624 attempt=1 elapsed_us=252 mono_ns=43426543272
+2026-12-24 16:35:57,366 INFO TX TASK_RESULT    worker=3 task=624 attempt=1 bytes=37
+2026-12-24 16:35:57,368 INFO RX ACK_RESULT task=609 worker=3 attempt=1 seq=613 frag=1/1 len=5 crc=0xCE474903
+2026-12-24 16:35:57,368 INFO ACK task=609 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,371 INFO RX TASK_DISPATCH task=627 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD99DCA25
+2026-12-24 16:35:57,372 INFO EXECUTION_START worker=3 task=627 attempt=1 mono_ns=43432023591 busy_mono_ns=43432018209
+2026-12-24 16:35:57,372 INFO EXECUTION_FINISH worker=3 task=627 attempt=1 elapsed_us=274 mono_ns=43432296179
+2026-12-24 16:35:57,372 INFO TX TASK_RESULT    worker=3 task=627 attempt=1 bytes=37
+2026-12-24 16:35:57,374 INFO RX ACK_RESULT task=612 worker=3 attempt=1 seq=616 frag=1/1 len=5 crc=0xB330BD46
+2026-12-24 16:35:57,374 INFO ACK task=612 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,377 INFO RX TASK_DISPATCH task=630 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x44854A28
+2026-12-24 16:35:57,378 INFO EXECUTION_START worker=3 task=630 attempt=1 mono_ns=43438147233 busy_mono_ns=43438141725
+2026-12-24 16:35:57,378 INFO EXECUTION_FINISH worker=3 task=630 attempt=1 elapsed_us=238 mono_ns=43438383759
+2026-12-24 16:35:57,378 INFO TX TASK_RESULT    worker=3 task=630 attempt=1 bytes=37
+2026-12-24 16:35:57,380 INFO RX ACK_RESULT task=615 worker=3 attempt=1 seq=619 frag=1/1 len=5 crc=0x981DEE85
+2026-12-24 16:35:57,380 INFO ACK task=615 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,383 INFO RX TASK_DISPATCH task=633 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC28A27E6
+2026-12-24 16:35:57,383 INFO EXECUTION_START worker=3 task=633 attempt=1 mono_ns=43443622298 busy_mono_ns=43443616959
+2026-12-24 16:35:57,383 INFO EXECUTION_FINISH worker=3 task=633 attempt=1 elapsed_us=201 mono_ns=43443821659
+2026-12-24 16:35:57,384 INFO TX TASK_RESULT    worker=3 task=633 attempt=1 bytes=37
+2026-12-24 16:35:57,385 INFO RX ACK_RESULT task=618 worker=3 attempt=1 seq=622 frag=1/1 len=5 crc=0x2DB390C8
+2026-12-24 16:35:57,385 INFO ACK task=618 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,387 INFO RX TASK_DISPATCH task=636 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x048A783A
+2026-12-24 16:35:57,388 INFO EXECUTION_START worker=3 task=636 attempt=1 mono_ns=43448299983 busy_mono_ns=43448294721
+2026-12-24 16:35:57,388 INFO EXECUTION_FINISH worker=3 task=636 attempt=1 elapsed_us=156 mono_ns=43448453599
+2026-12-24 16:35:57,388 INFO TX TASK_RESULT    worker=3 task=636 attempt=1 bytes=37
+2026-12-24 16:35:57,390 INFO RX ACK_RESULT task=621 worker=3 attempt=1 seq=625 frag=1/1 len=5 crc=0x62F2060F
+2026-12-24 16:35:57,390 INFO ACK task=621 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,393 INFO RX TASK_DISPATCH task=639 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF4D6A030
+2026-12-24 16:35:57,393 INFO EXECUTION_START worker=3 task=639 attempt=1 mono_ns=43453938441 busy_mono_ns=43453932298
+2026-12-24 16:35:57,394 INFO EXECUTION_FINISH worker=3 task=639 attempt=1 elapsed_us=223 mono_ns=43454159087
+2026-12-24 16:35:57,394 INFO TX TASK_RESULT    worker=3 task=639 attempt=1 bytes=37
+2026-12-24 16:35:57,396 INFO RX ACK_RESULT task=624 worker=3 attempt=1 seq=628 frag=1/1 len=5 crc=0x9D9E6A13
+2026-12-24 16:35:57,396 INFO ACK task=624 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,398 INFO RX TASK_DISPATCH task=642 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x66B7A921
+2026-12-24 16:35:57,399 INFO EXECUTION_START worker=3 task=642 attempt=1 mono_ns=43459086735 busy_mono_ns=43459080673
+2026-12-24 16:35:57,399 INFO EXECUTION_FINISH worker=3 task=642 attempt=1 elapsed_us=155 mono_ns=43459238990
+2026-12-24 16:35:57,399 INFO TX TASK_RESULT    worker=3 task=642 attempt=1 bytes=37
+2026-12-24 16:35:57,400 INFO RX ACK_RESULT task=627 worker=3 attempt=1 seq=631 frag=1/1 len=5 crc=0xB6B339D0
+2026-12-24 16:35:57,400 INFO ACK task=627 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,403 INFO RX TASK_DISPATCH task=645 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA53395D7
+2026-12-24 16:35:57,403 INFO EXECUTION_START worker=3 task=645 attempt=1 mono_ns=43463453780 busy_mono_ns=43463449254
+2026-12-24 16:35:57,403 INFO EXECUTION_FINISH worker=3 task=645 attempt=1 elapsed_us=159 mono_ns=43463611502
+2026-12-24 16:35:57,403 INFO TX TASK_RESULT    worker=3 task=645 attempt=1 bytes=37
+2026-12-24 16:35:57,405 INFO RX ACK_RESULT task=630 worker=3 attempt=1 seq=634 frag=1/1 len=5 crc=0xCBC4CD95
+2026-12-24 16:35:57,405 INFO ACK task=630 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,407 INFO RX TASK_DISPATCH task=648 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2FA50EBF
+2026-12-24 16:35:57,407 INFO EXECUTION_START worker=3 task=648 attempt=1 mono_ns=43467692836 busy_mono_ns=43467656098
+2026-12-24 16:35:57,407 INFO EXECUTION_FINISH worker=3 task=648 attempt=1 elapsed_us=215 mono_ns=43467904009
+2026-12-24 16:35:57,408 INFO TX TASK_RESULT    worker=3 task=648 attempt=1 bytes=37
+2026-12-24 16:35:57,409 INFO RX ACK_RESULT task=633 worker=3 attempt=1 seq=637 frag=1/1 len=5 crc=0x4C5CD15A
+2026-12-24 16:35:57,410 INFO ACK task=633 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,412 INFO RX TASK_DISPATCH task=651 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6FF432D4
+2026-12-24 16:35:57,412 INFO EXECUTION_START worker=3 task=651 attempt=1 mono_ns=43472772814 busy_mono_ns=43472768066
+2026-12-24 16:35:57,412 INFO EXECUTION_FINISH worker=3 task=651 attempt=1 elapsed_us=149 mono_ns=43472919575
+2026-12-24 16:35:57,413 INFO TX TASK_RESULT    worker=3 task=651 attempt=1 bytes=37
+2026-12-24 16:35:57,414 INFO RX ACK_RESULT task=636 worker=3 attempt=1 seq=640 frag=1/1 len=5 crc=0x312B251F
+2026-12-24 16:35:57,414 INFO ACK task=636 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,417 INFO RX TASK_DISPATCH task=654 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF787F5C7
+2026-12-24 16:35:57,417 INFO EXECUTION_START worker=3 task=654 attempt=1 mono_ns=43477521093 busy_mono_ns=43477516137
+2026-12-24 16:35:57,417 INFO EXECUTION_FINISH worker=3 task=654 attempt=1 elapsed_us=166 mono_ns=43477684841
+2026-12-24 16:35:57,417 INFO TX TASK_RESULT    worker=3 task=654 attempt=1 bytes=37
+2026-12-24 16:35:57,419 INFO RX ACK_RESULT task=639 worker=3 attempt=1 seq=643 frag=1/1 len=5 crc=0x1A0676DC
+2026-12-24 16:35:57,419 INFO ACK task=639 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,421 INFO RX TASK_DISPATCH task=657 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC40AA230
+2026-12-24 16:35:57,422 INFO EXECUTION_START worker=3 task=657 attempt=1 mono_ns=43482015048 busy_mono_ns=43482010085
+2026-12-24 16:35:57,422 INFO EXECUTION_FINISH worker=3 task=657 attempt=1 elapsed_us=217 mono_ns=43482230092
+2026-12-24 16:35:57,422 INFO TX TASK_RESULT    worker=3 task=657 attempt=1 bytes=37
+2026-12-24 16:35:57,423 INFO RX ACK_RESULT task=642 worker=3 attempt=1 seq=646 frag=1/1 len=5 crc=0xBB14E92C
+2026-12-24 16:35:57,423 INFO ACK task=642 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,426 INFO RX TASK_DISPATCH task=660 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x96621104
+2026-12-24 16:35:57,426 INFO EXECUTION_START worker=3 task=660 attempt=1 mono_ns=43486458686 busy_mono_ns=43486453688
+2026-12-24 16:35:57,426 INFO EXECUTION_FINISH worker=3 task=660 attempt=1 elapsed_us=173 mono_ns=43486629121
+2026-12-24 16:35:57,426 INFO TX TASK_RESULT    worker=3 task=660 attempt=1 bytes=37
+2026-12-24 16:35:57,428 INFO RX ACK_RESULT task=645 worker=3 attempt=1 seq=649 frag=1/1 len=5 crc=0xF4557FEB
+2026-12-24 16:35:57,428 INFO ACK task=645 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,431 INFO RX TASK_DISPATCH task=663 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCB880BD1
+2026-12-24 16:35:57,431 INFO EXECUTION_START worker=3 task=663 attempt=1 mono_ns=43491863163 busy_mono_ns=43491857609
+2026-12-24 16:35:57,432 INFO EXECUTION_FINISH worker=3 task=663 attempt=1 elapsed_us=210 mono_ns=43492070257
+2026-12-24 16:35:57,432 INFO TX TASK_RESULT    worker=3 task=663 attempt=1 bytes=37
+2026-12-24 16:35:57,433 INFO RX ACK_RESULT task=648 worker=3 attempt=1 seq=652 frag=1/1 len=5 crc=0x41FB01A6
+2026-12-24 16:35:57,433 INFO ACK task=648 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,436 INFO RX TASK_DISPATCH task=666 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x45B5E1A6
+2026-12-24 16:35:57,436 INFO EXECUTION_START worker=3 task=666 attempt=1 mono_ns=43496792359 busy_mono_ns=43496787326
+2026-12-24 16:35:57,436 INFO EXECUTION_FINISH worker=3 task=666 attempt=1 elapsed_us=166 mono_ns=43496956914
+2026-12-24 16:35:57,437 INFO TX TASK_RESULT    worker=3 task=666 attempt=1 bytes=37
+2026-12-24 16:35:57,438 INFO RX ACK_RESULT task=651 worker=3 attempt=1 seq=655 frag=1/1 len=5 crc=0x6AD65265
+2026-12-24 16:35:57,438 INFO ACK task=651 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,440 INFO RX TASK_DISPATCH task=669 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD4232CE2
+2026-12-24 16:35:57,440 INFO EXECUTION_START worker=3 task=669 attempt=1 mono_ns=43500728289 busy_mono_ns=43500723165
+2026-12-24 16:35:57,440 INFO EXECUTION_FINISH worker=3 task=669 attempt=1 elapsed_us=158 mono_ns=43500884338
+2026-12-24 16:35:57,441 INFO TX TASK_RESULT    worker=3 task=669 attempt=1 bytes=37
+2026-12-24 16:35:57,442 INFO RX ACK_RESULT task=654 worker=3 attempt=1 seq=658 frag=1/1 len=5 crc=0x17A1A620
+2026-12-24 16:35:57,443 INFO ACK task=654 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,445 INFO RX TASK_DISPATCH task=672 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x41266C50
+2026-12-24 16:35:57,445 INFO EXECUTION_START worker=3 task=672 attempt=1 mono_ns=43505897776 busy_mono_ns=43505891493
+2026-12-24 16:35:57,446 INFO EXECUTION_FINISH worker=3 task=672 attempt=1 elapsed_us=176 mono_ns=43506070810
+2026-12-24 16:35:57,446 INFO TX TASK_RESULT    worker=3 task=672 attempt=1 bytes=37
+2026-12-24 16:35:57,447 INFO RX ACK_RESULT task=657 worker=3 attempt=1 seq=661 frag=1/1 len=5 crc=0xDAFBA8BE
+2026-12-24 16:35:57,448 INFO ACK task=657 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,450 INFO RX TASK_DISPATCH task=675 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xAD46CCB1
+2026-12-24 16:35:57,450 INFO EXECUTION_START worker=3 task=675 attempt=1 mono_ns=43510664575 busy_mono_ns=43510659040
+2026-12-24 16:35:57,450 INFO EXECUTION_FINISH worker=3 task=675 attempt=1 elapsed_us=171 mono_ns=43510833203
+2026-12-24 16:35:57,451 INFO TX TASK_RESULT    worker=3 task=675 attempt=1 bytes=37
+2026-12-24 16:35:57,452 INFO RX ACK_RESULT task=660 worker=3 attempt=1 seq=664 frag=1/1 len=5 crc=0xA78C5CFB
+2026-12-24 16:35:57,452 INFO ACK task=660 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,454 INFO RX TASK_DISPATCH task=678 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC801E5D5
+2026-12-24 16:35:57,455 INFO EXECUTION_START worker=3 task=678 attempt=1 mono_ns=43515174018 busy_mono_ns=43515169291
+2026-12-24 16:35:57,455 INFO EXECUTION_FINISH worker=3 task=678 attempt=1 elapsed_us=165 mono_ns=43515337100
+2026-12-24 16:35:57,455 INFO TX TASK_RESULT    worker=3 task=678 attempt=1 bytes=37
+2026-12-24 16:35:57,456 INFO RX ACK_RESULT task=663 worker=3 attempt=1 seq=667 frag=1/1 len=5 crc=0x8CA10F38
+2026-12-24 16:35:57,457 INFO ACK task=663 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,460 INFO RX TASK_DISPATCH task=681 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD85BA431
+2026-12-24 16:35:57,460 INFO EXECUTION_START worker=3 task=681 attempt=1 mono_ns=43520364538 busy_mono_ns=43520359016
+2026-12-24 16:35:57,460 INFO EXECUTION_FINISH worker=3 task=681 attempt=1 elapsed_us=246 mono_ns=43520607894
+2026-12-24 16:35:57,460 INFO TX TASK_RESULT    worker=3 task=681 attempt=1 bytes=37
+2026-12-24 16:35:57,462 INFO RX ACK_RESULT task=666 worker=3 attempt=1 seq=670 frag=1/1 len=5 crc=0x390F7175
+2026-12-24 16:35:57,462 INFO ACK task=666 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,465 INFO RX TASK_DISPATCH task=684 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB0FA5868
+2026-12-24 16:35:57,465 INFO EXECUTION_START worker=3 task=684 attempt=1 mono_ns=43525698398 busy_mono_ns=43525693432
+2026-12-24 16:35:57,465 INFO EXECUTION_FINISH worker=3 task=684 attempt=1 elapsed_us=156 mono_ns=43525852241
+2026-12-24 16:35:57,466 INFO TX TASK_RESULT    worker=3 task=684 attempt=1 bytes=37
+2026-12-24 16:35:57,467 INFO RX ACK_RESULT task=669 worker=3 attempt=1 seq=673 frag=1/1 len=5 crc=0x764EE7B2
+2026-12-24 16:35:57,467 INFO ACK task=669 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,469 INFO RX TASK_DISPATCH task=687 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x32943B5B
+2026-12-24 16:35:57,470 INFO EXECUTION_START worker=3 task=687 attempt=1 mono_ns=43530139678 busy_mono_ns=43530134089
+2026-12-24 16:35:57,470 INFO EXECUTION_FINISH worker=3 task=687 attempt=1 elapsed_us=160 mono_ns=43530297067
+2026-12-24 16:35:57,470 INFO TX TASK_RESULT    worker=3 task=687 attempt=1 bytes=37
+2026-12-24 16:35:57,471 INFO RX ACK_RESULT task=672 worker=3 attempt=1 seq=676 frag=1/1 len=5 crc=0x1CA6AF0C
+2026-12-24 16:35:57,471 INFO ACK task=672 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,474 INFO RX TASK_DISPATCH task=690 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCEB3ECD1
+2026-12-24 16:35:57,474 INFO EXECUTION_START worker=3 task=690 attempt=1 mono_ns=43534469595 busy_mono_ns=43534464326
+2026-12-24 16:35:57,474 INFO EXECUTION_FINISH worker=3 task=690 attempt=1 elapsed_us=167 mono_ns=43534634199
+2026-12-24 16:35:57,474 INFO TX TASK_RESULT    worker=3 task=690 attempt=1 bytes=37
+2026-12-24 16:35:57,476 INFO RX ACK_RESULT task=675 worker=3 attempt=1 seq=679 frag=1/1 len=5 crc=0x378BFCCF
+2026-12-24 16:35:57,476 INFO ACK task=675 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,480 INFO RX TASK_DISPATCH task=693 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE743538B
+2026-12-24 16:35:57,480 INFO EXECUTION_START worker=3 task=693 attempt=1 mono_ns=43540622436 busy_mono_ns=43540616161
+2026-12-24 16:35:57,480 INFO EXECUTION_FINISH worker=3 task=693 attempt=1 elapsed_us=164 mono_ns=43540784153
+2026-12-24 16:35:57,481 INFO TX TASK_RESULT    worker=3 task=693 attempt=1 bytes=37
+2026-12-24 16:35:57,482 INFO RX ACK_RESULT task=678 worker=3 attempt=1 seq=682 frag=1/1 len=5 crc=0x4AFC088A
+2026-12-24 16:35:57,482 INFO ACK task=678 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,485 INFO RX TASK_DISPATCH task=696 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4D4DB1C3
+2026-12-24 16:35:57,485 INFO EXECUTION_START worker=3 task=696 attempt=1 mono_ns=43545524094 busy_mono_ns=43545519086
+2026-12-24 16:35:57,485 INFO EXECUTION_FINISH worker=3 task=696 attempt=1 elapsed_us=164 mono_ns=43545685849
+2026-12-24 16:35:57,486 INFO TX TASK_RESULT    worker=3 task=696 attempt=1 bytes=37
+2026-12-24 16:35:57,487 INFO RX ACK_RESULT task=681 worker=3 attempt=1 seq=685 frag=1/1 len=5 crc=0xCD641445
+2026-12-24 16:35:57,487 INFO ACK task=681 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,489 INFO RX TASK_DISPATCH task=699 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7E35078B
+2026-12-24 16:35:57,490 INFO EXECUTION_START worker=3 task=699 attempt=1 mono_ns=43550038895 busy_mono_ns=43550033882
+2026-12-24 16:35:57,490 INFO EXECUTION_FINISH worker=3 task=699 attempt=1 elapsed_us=159 mono_ns=43550196365
+2026-12-24 16:35:57,490 INFO TX TASK_RESULT    worker=3 task=699 attempt=1 bytes=37
+2026-12-24 16:35:57,491 INFO RX ACK_RESULT task=684 worker=3 attempt=1 seq=688 frag=1/1 len=5 crc=0xB013E000
+2026-12-24 16:35:57,492 INFO ACK task=684 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,494 INFO RX TASK_DISPATCH task=702 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4023CFED
+2026-12-24 16:35:57,495 INFO EXECUTION_START worker=3 task=702 attempt=1 mono_ns=43555355006 busy_mono_ns=43555347026
+2026-12-24 16:35:57,495 INFO EXECUTION_FINISH worker=3 task=702 attempt=1 elapsed_us=272 mono_ns=43555623545
+2026-12-24 16:35:57,496 INFO TX TASK_RESULT    worker=3 task=702 attempt=1 bytes=37
+2026-12-24 16:35:57,497 INFO RX ACK_RESULT task=687 worker=3 attempt=1 seq=691 frag=1/1 len=5 crc=0x9B3EB3C3
+2026-12-24 16:35:57,497 INFO ACK task=687 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,500 INFO RX TASK_DISPATCH task=705 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x39CFECA2
+2026-12-24 16:35:57,500 INFO EXECUTION_START worker=3 task=705 attempt=1 mono_ns=43560852382 busy_mono_ns=43560845113
+2026-12-24 16:35:57,501 INFO EXECUTION_FINISH worker=3 task=705 attempt=1 elapsed_us=226 mono_ns=43561075530
+2026-12-24 16:35:57,501 INFO TX TASK_RESULT    worker=3 task=705 attempt=1 bytes=37
+2026-12-24 16:35:57,503 INFO RX ACK_RESULT task=690 worker=3 attempt=1 seq=694 frag=1/1 len=5 crc=0x6452DFDF
+2026-12-24 16:35:57,503 INFO ACK task=690 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,505 INFO RX TASK_DISPATCH task=708 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x2AF130AB
+2026-12-24 16:35:57,506 INFO EXECUTION_START worker=3 task=708 attempt=1 mono_ns=43566101650 busy_mono_ns=43566096064
+2026-12-24 16:35:57,506 INFO EXECUTION_FINISH worker=3 task=708 attempt=1 elapsed_us=184 mono_ns=43566283250
+2026-12-24 16:35:57,506 INFO TX TASK_RESULT    worker=3 task=708 attempt=1 bytes=37
+2026-12-24 16:35:57,507 INFO RX ACK_RESULT task=693 worker=3 attempt=1 seq=697 frag=1/1 len=5 crc=0x2B134918
+2026-12-24 16:35:57,508 INFO ACK task=693 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,510 INFO RX TASK_DISPATCH task=711 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x47E05828
+2026-12-24 16:35:57,510 INFO EXECUTION_START worker=3 task=711 attempt=1 mono_ns=43570922901 busy_mono_ns=43570917427
+2026-12-24 16:35:57,511 INFO EXECUTION_FINISH worker=3 task=711 attempt=1 elapsed_us=209 mono_ns=43571130529
+2026-12-24 16:35:57,511 INFO TX TASK_RESULT    worker=3 task=711 attempt=1 bytes=37
+2026-12-24 16:35:57,513 INFO RX ACK_RESULT task=696 worker=3 attempt=1 seq=700 frag=1/1 len=5 crc=0x9EBD3755
+2026-12-24 16:35:57,513 INFO ACK task=696 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,516 INFO RX TASK_DISPATCH task=714 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x806092A0
+2026-12-24 16:35:57,516 INFO EXECUTION_START worker=3 task=714 attempt=1 mono_ns=43576424343 busy_mono_ns=43576419058
+2026-12-24 16:35:57,516 INFO EXECUTION_FINISH worker=3 task=714 attempt=1 elapsed_us=159 mono_ns=43576581047
+2026-12-24 16:35:57,516 INFO TX TASK_RESULT    worker=3 task=714 attempt=1 bytes=37
+2026-12-24 16:35:57,518 INFO RX ACK_RESULT task=699 worker=3 attempt=1 seq=703 frag=1/1 len=5 crc=0xB5906496
+2026-12-24 16:35:57,518 INFO ACK task=699 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,520 INFO RX TASK_DISPATCH task=717 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x35A6760F
+2026-12-24 16:35:57,521 INFO EXECUTION_START worker=3 task=717 attempt=1 mono_ns=43581253505 busy_mono_ns=43581248463
+2026-12-24 16:35:57,521 INFO EXECUTION_FINISH worker=3 task=717 attempt=1 elapsed_us=170 mono_ns=43581421797
+2026-12-24 16:35:57,521 INFO TX TASK_RESULT    worker=3 task=717 attempt=1 bytes=37
+2026-12-24 16:35:57,523 INFO RX ACK_RESULT task=702 worker=3 attempt=1 seq=706 frag=1/1 len=5 crc=0xC8E790D3
+2026-12-24 16:35:57,523 INFO ACK task=702 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,526 INFO RX TASK_DISPATCH task=720 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCBC351E5
+2026-12-24 16:35:57,526 INFO EXECUTION_START worker=3 task=720 attempt=1 mono_ns=43586382179 busy_mono_ns=43586376990
+2026-12-24 16:35:57,526 INFO EXECUTION_FINISH worker=3 task=720 attempt=1 elapsed_us=222 mono_ns=43586602658
+2026-12-24 16:35:57,526 INFO TX TASK_RESULT    worker=3 task=720 attempt=1 bytes=37
+2026-12-24 16:35:57,528 INFO RX ACK_RESULT task=705 worker=3 attempt=1 seq=709 frag=1/1 len=5 crc=0x6040F5EA
+2026-12-24 16:35:57,528 INFO ACK task=705 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,531 INFO RX TASK_DISPATCH task=723 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x3BEBFD2C
+2026-12-24 16:35:57,531 INFO EXECUTION_START worker=3 task=723 attempt=1 mono_ns=43591588510 busy_mono_ns=43591583795
+2026-12-24 16:35:57,531 INFO EXECUTION_FINISH worker=3 task=723 attempt=1 elapsed_us=154 mono_ns=43591740757
+2026-12-24 16:35:57,531 INFO TX TASK_RESULT    worker=3 task=723 attempt=1 bytes=37
+2026-12-24 16:35:57,533 INFO RX ACK_RESULT task=708 worker=3 attempt=1 seq=712 frag=1/1 len=5 crc=0x1D3701AF
+2026-12-24 16:35:57,533 INFO ACK task=708 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,535 INFO RX TASK_DISPATCH task=726 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6AD01321
+2026-12-24 16:35:57,536 INFO EXECUTION_START worker=3 task=726 attempt=1 mono_ns=43596150619 busy_mono_ns=43596146123
+2026-12-24 16:35:57,536 INFO EXECUTION_FINISH worker=3 task=726 attempt=1 elapsed_us=252 mono_ns=43596401809
+2026-12-24 16:35:57,536 INFO TX TASK_RESULT    worker=3 task=726 attempt=1 bytes=37
+2026-12-24 16:35:57,537 INFO RX ACK_RESULT task=711 worker=3 attempt=1 seq=715 frag=1/1 len=5 crc=0x361A526C
+2026-12-24 16:35:57,538 INFO ACK task=711 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,540 INFO RX TASK_DISPATCH task=729 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE3723F55
+2026-12-24 16:35:57,540 INFO EXECUTION_START worker=3 task=729 attempt=1 mono_ns=43600706757 busy_mono_ns=43600702202
+2026-12-24 16:35:57,540 INFO EXECUTION_FINISH worker=3 task=729 attempt=1 elapsed_us=157 mono_ns=43600862472
+2026-12-24 16:35:57,541 INFO TX TASK_RESULT    worker=3 task=729 attempt=1 bytes=37
+2026-12-24 16:35:57,542 INFO RX ACK_RESULT task=714 worker=3 attempt=1 seq=718 frag=1/1 len=5 crc=0x83B42C21
+2026-12-24 16:35:57,542 INFO ACK task=714 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,546 INFO RX TASK_DISPATCH task=732 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x075BFED2
+2026-12-24 16:35:57,547 INFO EXECUTION_START worker=3 task=732 attempt=1 mono_ns=43607119646 busy_mono_ns=43607113983
+2026-12-24 16:35:57,547 INFO EXECUTION_FINISH worker=3 task=732 attempt=1 elapsed_us=180 mono_ns=43607296939
+2026-12-24 16:35:57,547 INFO TX TASK_RESULT    worker=3 task=732 attempt=1 bytes=37
+2026-12-24 16:35:57,548 INFO RX ACK_RESULT task=717 worker=3 attempt=1 seq=721 frag=1/1 len=5 crc=0xCCF5BAE6
+2026-12-24 16:35:57,548 INFO ACK task=717 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,551 INFO RX TASK_DISPATCH task=735 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x0B82461C
+2026-12-24 16:35:57,551 INFO EXECUTION_START worker=3 task=735 attempt=1 mono_ns=43611613893 busy_mono_ns=43611609183
+2026-12-24 16:35:57,551 INFO EXECUTION_FINISH worker=3 task=735 attempt=1 elapsed_us=151 mono_ns=43611763250
+2026-12-24 16:35:57,551 INFO TX TASK_RESULT    worker=3 task=735 attempt=1 bytes=37
+2026-12-24 16:35:57,553 INFO RX ACK_RESULT task=720 worker=3 attempt=1 seq=724 frag=1/1 len=5 crc=0x3399D6FA
+2026-12-24 16:35:57,553 INFO ACK task=720 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,556 INFO RX TASK_DISPATCH task=738 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC789A305
+2026-12-24 16:35:57,556 INFO EXECUTION_START worker=3 task=738 attempt=1 mono_ns=43616287831 busy_mono_ns=43616282869
+2026-12-24 16:35:57,556 INFO EXECUTION_FINISH worker=3 task=738 attempt=1 elapsed_us=157 mono_ns=43616442524
+2026-12-24 16:35:57,556 INFO TX TASK_RESULT    worker=3 task=738 attempt=1 bytes=37
+2026-12-24 16:35:57,557 INFO RX ACK_RESULT task=723 worker=3 attempt=1 seq=727 frag=1/1 len=5 crc=0x18B48539
+2026-12-24 16:35:57,558 INFO ACK task=723 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,560 INFO RX TASK_DISPATCH task=741 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x3CA287E8
+2026-12-24 16:35:57,560 INFO EXECUTION_START worker=3 task=741 attempt=1 mono_ns=43620636569 busy_mono_ns=43620631106
+2026-12-24 16:35:57,560 INFO EXECUTION_FINISH worker=3 task=741 attempt=1 elapsed_us=199 mono_ns=43620833080
+2026-12-24 16:35:57,561 INFO TX TASK_RESULT    worker=3 task=741 attempt=1 bytes=37
+2026-12-24 16:35:57,562 INFO RX ACK_RESULT task=726 worker=3 attempt=1 seq=730 frag=1/1 len=5 crc=0x65C3717C
+2026-12-24 16:35:57,563 INFO ACK task=726 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,565 INFO RX TASK_DISPATCH task=744 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF3C36126
+2026-12-24 16:35:57,565 INFO EXECUTION_START worker=3 task=744 attempt=1 mono_ns=43625892337 busy_mono_ns=43625886934
+2026-12-24 16:35:57,566 INFO EXECUTION_FINISH worker=3 task=744 attempt=1 elapsed_us=184 mono_ns=43626074102
+2026-12-24 16:35:57,566 INFO TX TASK_RESULT    worker=3 task=744 attempt=1 bytes=37
+2026-12-24 16:35:57,568 INFO RX ACK_RESULT task=729 worker=3 attempt=1 seq=733 frag=1/1 len=5 crc=0xE25B6DB3
+2026-12-24 16:35:57,568 INFO ACK task=729 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,570 INFO RX TASK_DISPATCH task=747 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA1E03A8C
+2026-12-24 16:35:57,570 INFO EXECUTION_START worker=3 task=747 attempt=1 mono_ns=43630633986 busy_mono_ns=43630629343
+2026-12-24 16:35:57,570 INFO EXECUTION_FINISH worker=3 task=747 attempt=1 elapsed_us=184 mono_ns=43630815774
+2026-12-24 16:35:57,571 INFO TX TASK_RESULT    worker=3 task=747 attempt=1 bytes=37
+2026-12-24 16:35:57,572 INFO RX ACK_RESULT task=732 worker=3 attempt=1 seq=736 frag=1/1 len=5 crc=0x9F2C99F6
+2026-12-24 16:35:57,572 INFO ACK task=732 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,575 INFO RX TASK_DISPATCH task=750 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x688AFDE9
+2026-12-24 16:35:57,575 INFO EXECUTION_START worker=3 task=750 attempt=1 mono_ns=43635269097 busy_mono_ns=43635263945
+2026-12-24 16:35:57,575 INFO EXECUTION_FINISH worker=3 task=750 attempt=1 elapsed_us=188 mono_ns=43635455317
+2026-12-24 16:35:57,575 INFO TX TASK_RESULT    worker=3 task=750 attempt=1 bytes=37
+2026-12-24 16:35:57,577 INFO RX ACK_RESULT task=735 worker=3 attempt=1 seq=739 frag=1/1 len=5 crc=0xB401CA35
+2026-12-24 16:35:57,577 INFO ACK task=735 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,580 INFO RX TASK_DISPATCH task=753 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x5BFF4D34
+2026-12-24 16:35:57,580 INFO EXECUTION_START worker=3 task=753 attempt=1 mono_ns=43640798959 busy_mono_ns=43640793745
+2026-12-24 16:35:57,580 INFO EXECUTION_FINISH worker=3 task=753 attempt=1 elapsed_us=158 mono_ns=43640954864
+2026-12-24 16:35:57,581 INFO TX TASK_RESULT    worker=3 task=753 attempt=1 bytes=37
+2026-12-24 16:35:57,582 INFO RX ACK_RESULT task=738 worker=3 attempt=1 seq=742 frag=1/1 len=5 crc=0xDEE9828B
+2026-12-24 16:35:57,582 INFO ACK task=738 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,585 INFO RX TASK_DISPATCH task=756 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xDC9BB6FF
+2026-12-24 16:35:57,585 INFO EXECUTION_START worker=3 task=756 attempt=1 mono_ns=43645261732 busy_mono_ns=43645256049
+2026-12-24 16:35:57,585 INFO EXECUTION_FINISH worker=3 task=756 attempt=1 elapsed_us=164 mono_ns=43645423584
+2026-12-24 16:35:57,585 INFO TX TASK_RESULT    worker=3 task=756 attempt=1 bytes=37
+2026-12-24 16:35:57,587 INFO RX ACK_RESULT task=741 worker=3 attempt=1 seq=745 frag=1/1 len=5 crc=0x91A8144C
+2026-12-24 16:35:57,587 INFO ACK task=741 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,590 INFO RX TASK_DISPATCH task=759 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x17098C50
+2026-12-24 16:35:57,590 INFO EXECUTION_START worker=3 task=759 attempt=1 mono_ns=43650355527 busy_mono_ns=43650350673
+2026-12-24 16:35:57,590 INFO EXECUTION_FINISH worker=3 task=759 attempt=1 elapsed_us=166 mono_ns=43650519329
+2026-12-24 16:35:57,590 INFO TX TASK_RESULT    worker=3 task=759 attempt=1 bytes=37
+2026-12-24 16:35:57,592 INFO RX ACK_RESULT task=744 worker=3 attempt=1 seq=748 frag=1/1 len=5 crc=0x24066A01
+2026-12-24 16:35:57,592 INFO ACK task=744 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,595 INFO RX TASK_DISPATCH task=762 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD7A34B0F
+2026-12-24 16:35:57,595 INFO EXECUTION_START worker=3 task=762 attempt=1 mono_ns=43655552705 busy_mono_ns=43655546977
+2026-12-24 16:35:57,595 INFO EXECUTION_FINISH worker=3 task=762 attempt=1 elapsed_us=188 mono_ns=43655739077
+2026-12-24 16:35:57,596 INFO TX TASK_RESULT    worker=3 task=762 attempt=1 bytes=37
+2026-12-24 16:35:57,597 INFO RX ACK_RESULT task=747 worker=3 attempt=1 seq=751 frag=1/1 len=5 crc=0x0F2B39C2
+2026-12-24 16:35:57,598 INFO ACK task=747 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,600 INFO RX TASK_DISPATCH task=765 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xED2FF27C
+2026-12-24 16:35:57,600 INFO EXECUTION_START worker=3 task=765 attempt=1 mono_ns=43660479886 busy_mono_ns=43660474709
+2026-12-24 16:35:57,600 INFO EXECUTION_FINISH worker=3 task=765 attempt=1 elapsed_us=168 mono_ns=43660645913
+2026-12-24 16:35:57,600 INFO TX TASK_RESULT    worker=3 task=765 attempt=1 bytes=37
+2026-12-24 16:35:57,602 INFO RX ACK_RESULT task=750 worker=3 attempt=1 seq=754 frag=1/1 len=5 crc=0x725CCD87
+2026-12-24 16:35:57,602 INFO ACK task=750 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,604 INFO RX TASK_DISPATCH task=768 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x339D30D2
+2026-12-24 16:35:57,604 INFO EXECUTION_START worker=3 task=768 attempt=1 mono_ns=43664677392 busy_mono_ns=43664672671
+2026-12-24 16:35:57,604 INFO EXECUTION_FINISH worker=3 task=768 attempt=1 elapsed_us=152 mono_ns=43664827569
+2026-12-24 16:35:57,605 INFO TX TASK_RESULT    worker=3 task=768 attempt=1 bytes=37
+2026-12-24 16:35:57,606 INFO RX ACK_RESULT task=753 worker=3 attempt=1 seq=757 frag=1/1 len=5 crc=0xBF06C319
+2026-12-24 16:35:57,606 INFO ACK task=753 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,609 INFO RX TASK_DISPATCH task=771 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1FFAAF8B
+2026-12-24 16:35:57,609 INFO EXECUTION_START worker=3 task=771 attempt=1 mono_ns=43669915791 busy_mono_ns=43669910345
+2026-12-24 16:35:57,610 INFO EXECUTION_FINISH worker=3 task=771 attempt=1 elapsed_us=253 mono_ns=43670166747
+2026-12-24 16:35:57,610 INFO TX TASK_RESULT    worker=3 task=771 attempt=1 bytes=37
+2026-12-24 16:35:57,612 INFO RX ACK_RESULT task=756 worker=3 attempt=1 seq=760 frag=1/1 len=5 crc=0xC271375C
+2026-12-24 16:35:57,612 INFO ACK task=756 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,615 INFO RX TASK_DISPATCH task=774 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x31137ECD
+2026-12-24 16:35:57,615 INFO EXECUTION_START worker=3 task=774 attempt=1 mono_ns=43675258355 busy_mono_ns=43675253482
+2026-12-24 16:35:57,615 INFO EXECUTION_FINISH worker=3 task=774 attempt=1 elapsed_us=152 mono_ns=43675408285
+2026-12-24 16:35:57,615 INFO TX TASK_RESULT    worker=3 task=774 attempt=1 bytes=37
+2026-12-24 16:35:57,616 INFO RX ACK_RESULT task=759 worker=3 attempt=1 seq=763 frag=1/1 len=5 crc=0xE95C649F
+2026-12-24 16:35:57,617 INFO ACK task=759 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,620 INFO RX TASK_DISPATCH task=777 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x1FC6153A
+2026-12-24 16:35:57,620 INFO EXECUTION_START worker=3 task=777 attempt=1 mono_ns=43680432822 busy_mono_ns=43680426816
+2026-12-24 16:35:57,620 INFO EXECUTION_FINISH worker=3 task=777 attempt=1 elapsed_us=189 mono_ns=43680619025
+2026-12-24 16:35:57,620 INFO TX TASK_RESULT    worker=3 task=777 attempt=1 bytes=37
+2026-12-24 16:35:57,622 INFO RX ACK_RESULT task=762 worker=3 attempt=1 seq=766 frag=1/1 len=5 crc=0x5CF21AD2
+2026-12-24 16:35:57,622 INFO ACK task=762 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,627 INFO RX TASK_DISPATCH task=780 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xBBA2C37C
+2026-12-24 16:35:57,627 INFO EXECUTION_START worker=3 task=780 attempt=1 mono_ns=43687840241 busy_mono_ns=43687833843
+2026-12-24 16:35:57,628 INFO EXECUTION_FINISH worker=3 task=780 attempt=1 elapsed_us=356 mono_ns=43688193286
+2026-12-24 16:35:57,628 INFO TX TASK_RESULT    worker=3 task=780 attempt=1 bytes=37
+2026-12-24 16:35:57,630 INFO RX ACK_RESULT task=765 worker=3 attempt=1 seq=769 frag=1/1 len=5 crc=0x13B38C15
+2026-12-24 16:35:57,631 INFO ACK task=765 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,633 INFO RX TASK_DISPATCH task=783 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x71FF8E4B
+2026-12-24 16:35:57,633 INFO EXECUTION_START worker=3 task=783 attempt=1 mono_ns=43693815978 busy_mono_ns=43693810534
+2026-12-24 16:35:57,633 INFO EXECUTION_FINISH worker=3 task=783 attempt=1 elapsed_us=159 mono_ns=43693972208
+2026-12-24 16:35:57,634 INFO TX TASK_RESULT    worker=3 task=783 attempt=1 bytes=37
+2026-12-24 16:35:57,635 INFO RX ACK_RESULT task=768 worker=3 attempt=1 seq=772 frag=1/1 len=5 crc=0xB36379D2
+2026-12-24 16:35:57,635 INFO ACK task=768 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,638 INFO RX TASK_DISPATCH task=786 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x8C62E054
+2026-12-24 16:35:57,638 INFO EXECUTION_START worker=3 task=786 attempt=1 mono_ns=43698305356 busy_mono_ns=43698300294
+2026-12-24 16:35:57,638 INFO EXECUTION_FINISH worker=3 task=786 attempt=1 elapsed_us=190 mono_ns=43698494052
+2026-12-24 16:35:57,638 INFO TX TASK_RESULT    worker=3 task=786 attempt=1 bytes=37
+2026-12-24 16:35:57,640 INFO RX ACK_RESULT task=771 worker=3 attempt=1 seq=775 frag=1/1 len=5 crc=0x984E2A11
+2026-12-24 16:35:57,640 INFO ACK task=771 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,642 INFO RX TASK_DISPATCH task=789 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x118BFE44
+2026-12-24 16:35:57,643 INFO EXECUTION_START worker=3 task=789 attempt=1 mono_ns=43703128985 busy_mono_ns=43703122911
+2026-12-24 16:35:57,643 INFO EXECUTION_FINISH worker=3 task=789 attempt=1 elapsed_us=237 mono_ns=43703363579
+2026-12-24 16:35:57,643 INFO TX TASK_RESULT    worker=3 task=789 attempt=1 bytes=37
+2026-12-24 16:35:57,645 INFO RX ACK_RESULT task=774 worker=3 attempt=1 seq=778 frag=1/1 len=5 crc=0xE539DE54
+2026-12-24 16:35:57,645 INFO ACK task=774 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,648 INFO RX TASK_DISPATCH task=792 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x161C9095
+2026-12-24 16:35:57,648 INFO EXECUTION_START worker=3 task=792 attempt=1 mono_ns=43708291552 busy_mono_ns=43708286563
+2026-12-24 16:35:57,648 INFO EXECUTION_FINISH worker=3 task=792 attempt=1 elapsed_us=178 mono_ns=43708467092
+2026-12-24 16:35:57,648 INFO TX TASK_RESULT    worker=3 task=792 attempt=1 bytes=37
+2026-12-24 16:35:57,649 INFO RX ACK_RESULT task=777 worker=3 attempt=1 seq=781 frag=1/1 len=5 crc=0x62A1C29B
+2026-12-24 16:35:57,650 INFO ACK task=777 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,653 INFO RX TASK_DISPATCH task=795 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6E017015
+2026-12-24 16:35:57,653 INFO EXECUTION_START worker=3 task=795 attempt=1 mono_ns=43713604535 busy_mono_ns=43713598627
+2026-12-24 16:35:57,653 INFO EXECUTION_FINISH worker=3 task=795 attempt=1 elapsed_us=220 mono_ns=43713822813
+2026-12-24 16:35:57,654 INFO TX TASK_RESULT    worker=3 task=795 attempt=1 bytes=37
+2026-12-24 16:35:57,655 INFO RX ACK_RESULT task=780 worker=3 attempt=1 seq=784 frag=1/1 len=5 crc=0x1FD636DE
+2026-12-24 16:35:57,655 INFO ACK task=780 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,658 INFO RX TASK_DISPATCH task=798 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE27DD704
+2026-12-24 16:35:57,658 INFO EXECUTION_START worker=3 task=798 attempt=1 mono_ns=43718800355 busy_mono_ns=43718788500
+2026-12-24 16:35:57,659 INFO EXECUTION_FINISH worker=3 task=798 attempt=1 elapsed_us=283 mono_ns=43719075900
+2026-12-24 16:35:57,659 INFO TX TASK_RESULT    worker=3 task=798 attempt=1 bytes=37
+2026-12-24 16:35:57,661 INFO RX ACK_RESULT task=783 worker=3 attempt=1 seq=787 frag=1/1 len=5 crc=0x34FB651D
+2026-12-24 16:35:57,661 INFO ACK task=783 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,664 INFO RX TASK_DISPATCH task=801 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6CCB0322
+2026-12-24 16:35:57,664 INFO EXECUTION_START worker=3 task=801 attempt=1 mono_ns=43724610432 busy_mono_ns=43724604915
+2026-12-24 16:35:57,664 INFO EXECUTION_FINISH worker=3 task=801 attempt=1 elapsed_us=191 mono_ns=43724799258
+2026-12-24 16:35:57,665 INFO TX TASK_RESULT    worker=3 task=801 attempt=1 bytes=37
+2026-12-24 16:35:57,666 INFO RX ACK_RESULT task=786 worker=3 attempt=1 seq=790 frag=1/1 len=5 crc=0xCB970901
+2026-12-24 16:35:57,666 INFO ACK task=786 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,669 INFO RX TASK_DISPATCH task=804 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC6285954
+2026-12-24 16:35:57,669 INFO EXECUTION_START worker=3 task=804 attempt=1 mono_ns=43729684442 busy_mono_ns=43729678929
+2026-12-24 16:35:57,669 INFO EXECUTION_FINISH worker=3 task=804 attempt=1 elapsed_us=187 mono_ns=43729868434
+2026-12-24 16:35:57,670 INFO TX TASK_RESULT    worker=3 task=804 attempt=1 bytes=37
+2026-12-24 16:35:57,671 INFO RX ACK_RESULT task=789 worker=3 attempt=1 seq=793 frag=1/1 len=5 crc=0x84D69FC6
+2026-12-24 16:35:57,671 INFO ACK task=789 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,674 INFO RX TASK_DISPATCH task=807 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x68022BEE
+2026-12-24 16:35:57,674 INFO EXECUTION_START worker=3 task=807 attempt=1 mono_ns=43734708322 busy_mono_ns=43734702561
+2026-12-24 16:35:57,674 INFO EXECUTION_FINISH worker=3 task=807 attempt=1 elapsed_us=234 mono_ns=43734940302
+2026-12-24 16:35:57,675 INFO TX TASK_RESULT    worker=3 task=807 attempt=1 bytes=37
+2026-12-24 16:35:57,676 INFO RX ACK_RESULT task=792 worker=3 attempt=1 seq=796 frag=1/1 len=5 crc=0x3178E18B
+2026-12-24 16:35:57,677 INFO ACK task=792 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,680 INFO RX TASK_DISPATCH task=810 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6640A177
+2026-12-24 16:35:57,680 INFO EXECUTION_START worker=3 task=810 attempt=1 mono_ns=43740412472 busy_mono_ns=43740407367
+2026-12-24 16:35:57,680 INFO EXECUTION_FINISH worker=3 task=810 attempt=1 elapsed_us=172 mono_ns=43740582805
+2026-12-24 16:35:57,680 INFO TX TASK_RESULT    worker=3 task=810 attempt=1 bytes=37
+2026-12-24 16:35:57,682 INFO RX ACK_RESULT task=795 worker=3 attempt=1 seq=799 frag=1/1 len=5 crc=0x1A55B248
+2026-12-24 16:35:57,682 INFO ACK task=795 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,684 INFO RX TASK_DISPATCH task=813 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x937DBFE4
+2026-12-24 16:35:57,685 INFO EXECUTION_START worker=3 task=813 attempt=1 mono_ns=43745068070 busy_mono_ns=43745062538
+2026-12-24 16:35:57,685 INFO EXECUTION_FINISH worker=3 task=813 attempt=1 elapsed_us=180 mono_ns=43745245163
+2026-12-24 16:35:57,685 INFO TX TASK_RESULT    worker=3 task=813 attempt=1 bytes=37
+2026-12-24 16:35:57,686 INFO RX ACK_RESULT task=798 worker=3 attempt=1 seq=802 frag=1/1 len=5 crc=0x6722460D
+2026-12-24 16:35:57,687 INFO ACK task=798 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,689 INFO RX TASK_DISPATCH task=816 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xAC0317DD
+2026-12-24 16:35:57,689 INFO EXECUTION_START worker=3 task=816 attempt=1 mono_ns=43749573449 busy_mono_ns=43749568433
+2026-12-24 16:35:57,689 INFO EXECUTION_FINISH worker=3 task=816 attempt=1 elapsed_us=169 mono_ns=43749740074
+2026-12-24 16:35:57,689 INFO TX TASK_RESULT    worker=3 task=816 attempt=1 bytes=37
+2026-12-24 16:35:57,691 INFO RX ACK_RESULT task=801 worker=3 attempt=1 seq=805 frag=1/1 len=5 crc=0x3FFC6C31
+2026-12-24 16:35:57,691 INFO ACK task=801 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,694 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:57,695 INFO RX TASK_DISPATCH task=819 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xFF817303
+2026-12-24 16:35:57,695 INFO EXECUTION_START worker=3 task=819 attempt=1 mono_ns=43755527907 busy_mono_ns=43755522663
+2026-12-24 16:35:57,695 INFO EXECUTION_FINISH worker=3 task=819 attempt=1 elapsed_us=173 mono_ns=43755699382
+2026-12-24 16:35:57,695 INFO TX TASK_RESULT    worker=3 task=819 attempt=1 bytes=37
+2026-12-24 16:35:57,697 INFO RX ACK_RESULT task=804 worker=3 attempt=1 seq=808 frag=1/1 len=5 crc=0x428B9874
+2026-12-24 16:35:57,697 INFO ACK task=804 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,700 INFO RX TASK_DISPATCH task=822 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x93579C4F
+2026-12-24 16:35:57,700 INFO EXECUTION_START worker=3 task=822 attempt=1 mono_ns=43760578268 busy_mono_ns=43760572782
+2026-12-24 16:35:57,700 INFO EXECUTION_FINISH worker=3 task=822 attempt=1 elapsed_us=162 mono_ns=43760737856
+2026-12-24 16:35:57,700 INFO TX TASK_RESULT    worker=3 task=822 attempt=1 bytes=37
+2026-12-24 16:35:57,702 INFO RX ACK_RESULT task=807 worker=3 attempt=1 seq=811 frag=1/1 len=5 crc=0x69A6CBB7
+2026-12-24 16:35:57,702 INFO ACK task=807 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,704 INFO RX TASK_DISPATCH task=825 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCF72A7E4
+2026-12-24 16:35:57,704 INFO EXECUTION_START worker=3 task=825 attempt=1 mono_ns=43764814881 busy_mono_ns=43764810413
+2026-12-24 16:35:57,704 INFO EXECUTION_FINISH worker=3 task=825 attempt=1 elapsed_us=157 mono_ns=43764970245
+2026-12-24 16:35:57,705 INFO TX TASK_RESULT    worker=3 task=825 attempt=1 bytes=37
+2026-12-24 16:35:57,706 INFO RX ACK_RESULT task=810 worker=3 attempt=1 seq=814 frag=1/1 len=5 crc=0xDC08B5FA
+2026-12-24 16:35:57,706 INFO ACK task=810 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,710 INFO RX TASK_DISPATCH task=828 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC0B0CDE3
+2026-12-24 16:35:57,710 INFO EXECUTION_START worker=3 task=828 attempt=1 mono_ns=43770407324 busy_mono_ns=43770401056
+2026-12-24 16:35:57,710 INFO EXECUTION_FINISH worker=3 task=828 attempt=1 elapsed_us=291 mono_ns=43770696264
+2026-12-24 16:35:57,711 INFO TX TASK_RESULT    worker=3 task=828 attempt=1 bytes=37
+2026-12-24 16:35:57,712 INFO RX ACK_RESULT task=813 worker=3 attempt=1 seq=817 frag=1/1 len=5 crc=0x9349233D
+2026-12-24 16:35:57,712 INFO ACK task=813 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,715 INFO RX TASK_DISPATCH task=831 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB39A54EA
+2026-12-24 16:35:57,716 INFO EXECUTION_START worker=3 task=831 attempt=1 mono_ns=43775986934 busy_mono_ns=43775980659
+2026-12-24 16:35:57,716 INFO EXECUTION_FINISH worker=3 task=831 attempt=1 elapsed_us=240 mono_ns=43776224105
+2026-12-24 16:35:57,716 INFO TX TASK_RESULT    worker=3 task=831 attempt=1 bytes=37
+2026-12-24 16:35:57,718 INFO RX ACK_RESULT task=816 worker=3 attempt=1 seq=820 frag=1/1 len=5 crc=0x6C254F21
+2026-12-24 16:35:57,718 INFO ACK task=816 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,720 INFO RX TASK_DISPATCH task=834 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x367D526C
+2026-12-24 16:35:57,720 INFO EXECUTION_START worker=3 task=834 attempt=1 mono_ns=43780902703 busy_mono_ns=43780897816
+2026-12-24 16:35:57,721 INFO EXECUTION_FINISH worker=3 task=834 attempt=1 elapsed_us=195 mono_ns=43781095722
+2026-12-24 16:35:57,721 INFO TX TASK_RESULT    worker=3 task=834 attempt=1 bytes=37
+2026-12-24 16:35:57,723 INFO RX ACK_RESULT task=819 worker=3 attempt=1 seq=823 frag=1/1 len=5 crc=0x47081CE2
+2026-12-24 16:35:57,723 INFO ACK task=819 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,726 INFO RX TASK_DISPATCH task=837 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x14D2F47F
+2026-12-24 16:35:57,727 INFO EXECUTION_START worker=3 task=837 attempt=1 mono_ns=43787126082 busy_mono_ns=43787118362
+2026-12-24 16:35:57,727 INFO EXECUTION_FINISH worker=3 task=837 attempt=1 elapsed_us=237 mono_ns=43787358780
+2026-12-24 16:35:57,727 INFO TX TASK_RESULT    worker=3 task=837 attempt=1 bytes=37
+2026-12-24 16:35:57,729 INFO RX ACK_RESULT task=822 worker=3 attempt=1 seq=826 frag=1/1 len=5 crc=0x3A7FE8A7
+2026-12-24 16:35:57,729 INFO ACK task=822 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,732 INFO RX TASK_DISPATCH task=840 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x43EDDFD7
+2026-12-24 16:35:57,732 INFO EXECUTION_START worker=3 task=840 attempt=1 mono_ns=43792748375 busy_mono_ns=43792743154
+2026-12-24 16:35:57,732 INFO EXECUTION_FINISH worker=3 task=840 attempt=1 elapsed_us=182 mono_ns=43792928153
+2026-12-24 16:35:57,733 INFO TX TASK_RESULT    worker=3 task=840 attempt=1 bytes=37
+2026-12-24 16:35:57,734 INFO RX ACK_RESULT task=825 worker=3 attempt=1 seq=829 frag=1/1 len=5 crc=0xBDE7F468
+2026-12-24 16:35:57,735 INFO ACK task=825 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,738 INFO RX TASK_DISPATCH task=843 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6AB49B6B
+2026-12-24 16:35:57,739 INFO EXECUTION_START worker=3 task=843 attempt=1 mono_ns=43799120835 busy_mono_ns=43799115391
+2026-12-24 16:35:57,739 INFO EXECUTION_FINISH worker=3 task=843 attempt=1 elapsed_us=219 mono_ns=43799337019
+2026-12-24 16:35:57,739 INFO TX TASK_RESULT    worker=3 task=843 attempt=1 bytes=37
+2026-12-24 16:35:57,741 INFO RX ACK_RESULT task=828 worker=3 attempt=1 seq=832 frag=1/1 len=5 crc=0xC090002D
+2026-12-24 16:35:57,741 INFO ACK task=828 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,744 INFO RX TASK_DISPATCH task=846 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA54DCE71
+2026-12-24 16:35:57,744 INFO EXECUTION_START worker=3 task=846 attempt=1 mono_ns=43804912928 busy_mono_ns=43804905700
+2026-12-24 16:35:57,745 INFO EXECUTION_FINISH worker=3 task=846 attempt=1 elapsed_us=254 mono_ns=43805164118
+2026-12-24 16:35:57,745 INFO TX TASK_RESULT    worker=3 task=846 attempt=1 bytes=37
+2026-12-24 16:35:57,746 INFO RX ACK_RESULT task=831 worker=3 attempt=1 seq=835 frag=1/1 len=5 crc=0xEBBD53EE
+2026-12-24 16:35:57,747 INFO ACK task=831 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,749 INFO RX TASK_DISPATCH task=849 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x8E5F0500
+2026-12-24 16:35:57,750 INFO EXECUTION_START worker=3 task=849 attempt=1 mono_ns=43810075140 busy_mono_ns=43810016543
+2026-12-24 16:35:57,750 INFO EXECUTION_FINISH worker=3 task=849 attempt=1 elapsed_us=184 mono_ns=43810255997
+2026-12-24 16:35:57,750 INFO TX TASK_RESULT    worker=3 task=849 attempt=1 bytes=37
+2026-12-24 16:35:57,751 INFO RX ACK_RESULT task=834 worker=3 attempt=1 seq=838 frag=1/1 len=5 crc=0x712C5455
+2026-12-24 16:35:57,752 INFO ACK task=834 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,754 INFO RX TASK_DISPATCH task=852 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x93E95881
+2026-12-24 16:35:57,754 INFO EXECUTION_START worker=3 task=852 attempt=1 mono_ns=43814653522 busy_mono_ns=43814648327
+2026-12-24 16:35:57,754 INFO EXECUTION_FINISH worker=3 task=852 attempt=1 elapsed_us=204 mono_ns=43814856240
+2026-12-24 16:35:57,755 INFO TX TASK_RESULT    worker=3 task=852 attempt=1 bytes=37
+2026-12-24 16:35:57,756 INFO RX ACK_RESULT task=837 worker=3 attempt=1 seq=841 frag=1/1 len=5 crc=0x3E6DC292
+2026-12-24 16:35:57,756 INFO ACK task=837 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,759 INFO RX TASK_DISPATCH task=855 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xDCF4E45C
+2026-12-24 16:35:57,760 INFO EXECUTION_START worker=3 task=855 attempt=1 mono_ns=43820138634 busy_mono_ns=43820131022
+2026-12-24 16:35:57,760 INFO EXECUTION_FINISH worker=3 task=855 attempt=1 elapsed_us=365 mono_ns=43820500542
+2026-12-24 16:35:57,760 INFO TX TASK_RESULT    worker=3 task=855 attempt=1 bytes=37
+2026-12-24 16:35:57,763 INFO RX ACK_RESULT task=840 worker=3 attempt=1 seq=844 frag=1/1 len=5 crc=0x8BC3BCDF
+2026-12-24 16:35:57,764 INFO ACK task=840 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,767 INFO RX TASK_DISPATCH task=858 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xBA075294
+2026-12-24 16:35:57,768 INFO EXECUTION_START worker=3 task=858 attempt=1 mono_ns=43828100033 busy_mono_ns=43828093355
+2026-12-24 16:35:57,768 INFO EXECUTION_FINISH worker=3 task=858 attempt=1 elapsed_us=534 mono_ns=43828631410
+2026-12-24 16:35:57,768 INFO TX TASK_RESULT    worker=3 task=858 attempt=1 bytes=37
+2026-12-24 16:35:57,770 INFO RX ACK_RESULT task=843 worker=3 attempt=1 seq=847 frag=1/1 len=5 crc=0xA0EEEF1C
+2026-12-24 16:35:57,770 INFO ACK task=843 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,773 INFO RX TASK_DISPATCH task=861 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x89B367C5
+2026-12-24 16:35:57,773 INFO EXECUTION_START worker=3 task=861 attempt=1 mono_ns=43833655464 busy_mono_ns=43833649843
+2026-12-24 16:35:57,773 INFO EXECUTION_FINISH worker=3 task=861 attempt=1 elapsed_us=193 mono_ns=43833846063
+2026-12-24 16:35:57,774 INFO TX TASK_RESULT    worker=3 task=861 attempt=1 bytes=37
+2026-12-24 16:35:57,775 INFO RX ACK_RESULT task=846 worker=3 attempt=1 seq=850 frag=1/1 len=5 crc=0xDD991B59
+2026-12-24 16:35:57,776 INFO ACK task=846 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,780 INFO RX TASK_DISPATCH task=864 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF8123C8D
+2026-12-24 16:35:57,780 INFO EXECUTION_START worker=3 task=864 attempt=1 mono_ns=43840311196 busy_mono_ns=43840305646
+2026-12-24 16:35:57,780 INFO EXECUTION_FINISH worker=3 task=864 attempt=1 elapsed_us=157 mono_ns=43840465745
+2026-12-24 16:35:57,780 INFO TX TASK_RESULT    worker=3 task=864 attempt=1 bytes=37
+2026-12-24 16:35:57,781 INFO RX ACK_RESULT task=849 worker=3 attempt=1 seq=853 frag=1/1 len=5 crc=0x10C315C7
+2026-12-24 16:35:57,782 INFO ACK task=849 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,784 INFO RX TASK_DISPATCH task=867 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xDC210C66
+2026-12-24 16:35:57,785 INFO EXECUTION_START worker=3 task=867 attempt=1 mono_ns=43845004726 busy_mono_ns=43844999550
+2026-12-24 16:35:57,785 INFO EXECUTION_FINISH worker=3 task=867 attempt=1 elapsed_us=199 mono_ns=43845201707
+2026-12-24 16:35:57,785 INFO TX TASK_RESULT    worker=3 task=867 attempt=1 bytes=37
+2026-12-24 16:35:57,786 INFO RX ACK_RESULT task=852 worker=3 attempt=1 seq=856 frag=1/1 len=5 crc=0x6DB4E182
+2026-12-24 16:35:57,787 INFO ACK task=852 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,789 INFO RX TASK_DISPATCH task=870 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x7BFC3752
+2026-12-24 16:35:57,789 INFO EXECUTION_START worker=3 task=870 attempt=1 mono_ns=43849656240 busy_mono_ns=43849651173
+2026-12-24 16:35:57,789 INFO EXECUTION_FINISH worker=3 task=870 attempt=1 elapsed_us=184 mono_ns=43849837991
+2026-12-24 16:35:57,790 INFO TX TASK_RESULT    worker=3 task=870 attempt=1 bytes=37
+2026-12-24 16:35:57,791 INFO RX ACK_RESULT task=855 worker=3 attempt=1 seq=859 frag=1/1 len=5 crc=0x4699B241
+2026-12-24 16:35:57,791 INFO ACK task=855 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,794 INFO RX TASK_DISPATCH task=873 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x52E25099
+2026-12-24 16:35:57,794 INFO EXECUTION_START worker=3 task=873 attempt=1 mono_ns=43854657820 busy_mono_ns=43854652901
+2026-12-24 16:35:57,794 INFO EXECUTION_FINISH worker=3 task=873 attempt=1 elapsed_us=285 mono_ns=43854941887
+2026-12-24 16:35:57,795 INFO TX TASK_RESULT    worker=3 task=873 attempt=1 bytes=37
+2026-12-24 16:35:57,796 INFO RX ACK_RESULT task=858 worker=3 attempt=1 seq=862 frag=1/1 len=5 crc=0xF337CC0C
+2026-12-24 16:35:57,797 INFO ACK task=858 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,799 INFO RX TASK_DISPATCH task=876 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD2E047AB
+2026-12-24 16:35:57,799 INFO EXECUTION_START worker=3 task=876 attempt=1 mono_ns=43859631371 busy_mono_ns=43859626235
+2026-12-24 16:35:57,799 INFO EXECUTION_FINISH worker=3 task=876 attempt=1 elapsed_us=182 mono_ns=43859810955
+2026-12-24 16:35:57,800 INFO TX TASK_RESULT    worker=3 task=876 attempt=1 bytes=37
+2026-12-24 16:35:57,801 INFO RX ACK_RESULT task=861 worker=3 attempt=1 seq=865 frag=1/1 len=5 crc=0xBC765ACB
+2026-12-24 16:35:57,801 INFO ACK task=861 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,803 INFO RX TASK_DISPATCH task=879 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4563A19F
+2026-12-24 16:35:57,804 INFO EXECUTION_START worker=3 task=879 attempt=1 mono_ns=43864269155 busy_mono_ns=43864264019
+2026-12-24 16:35:57,804 INFO EXECUTION_FINISH worker=3 task=879 attempt=1 elapsed_us=156 mono_ns=43864423115
+2026-12-24 16:35:57,804 INFO TX TASK_RESULT    worker=3 task=879 attempt=1 bytes=37
+2026-12-24 16:35:57,806 INFO RX ACK_RESULT task=864 worker=3 attempt=1 seq=868 frag=1/1 len=5 crc=0xD69E1275
+2026-12-24 16:35:57,806 INFO ACK task=864 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,808 INFO RX TASK_DISPATCH task=882 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCCE72E3E
+2026-12-24 16:35:57,808 INFO EXECUTION_START worker=3 task=882 attempt=1 mono_ns=43868926828 busy_mono_ns=43868921637
+2026-12-24 16:35:57,809 INFO EXECUTION_FINISH worker=3 task=882 attempt=1 elapsed_us=215 mono_ns=43869139859
+2026-12-24 16:35:57,809 INFO TX TASK_RESULT    worker=3 task=882 attempt=1 bytes=37
+2026-12-24 16:35:57,811 INFO RX ACK_RESULT task=867 worker=3 attempt=1 seq=871 frag=1/1 len=5 crc=0xFDB341B6
+2026-12-24 16:35:57,811 INFO ACK task=867 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,813 INFO RX TASK_DISPATCH task=885 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC32E1BF7
+2026-12-24 16:35:57,814 INFO EXECUTION_START worker=3 task=885 attempt=1 mono_ns=43874062525 busy_mono_ns=43874057146
+2026-12-24 16:35:57,814 INFO EXECUTION_FINISH worker=3 task=885 attempt=1 elapsed_us=157 mono_ns=43874218031
+2026-12-24 16:35:57,814 INFO TX TASK_RESULT    worker=3 task=885 attempt=1 bytes=37
+2026-12-24 16:35:57,815 INFO RX ACK_RESULT task=870 worker=3 attempt=1 seq=874 frag=1/1 len=5 crc=0x80C4B5F3
+2026-12-24 16:35:57,816 INFO ACK task=870 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,818 INFO RX TASK_DISPATCH task=888 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC88E60AF
+2026-12-24 16:35:57,818 INFO EXECUTION_START worker=3 task=888 attempt=1 mono_ns=43878901950 busy_mono_ns=43878896914
+2026-12-24 16:35:57,819 INFO EXECUTION_FINISH worker=3 task=888 attempt=1 elapsed_us=183 mono_ns=43879082248
+2026-12-24 16:35:57,819 INFO TX TASK_RESULT    worker=3 task=888 attempt=1 bytes=37
+2026-12-24 16:35:57,820 INFO RX ACK_RESULT task=873 worker=3 attempt=1 seq=877 frag=1/1 len=5 crc=0x075CA93C
+2026-12-24 16:35:57,820 INFO ACK task=873 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,823 INFO RX TASK_DISPATCH task=891 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x602CBEBA
+2026-12-24 16:35:57,823 INFO EXECUTION_START worker=3 task=891 attempt=1 mono_ns=43883675096 busy_mono_ns=43883670574
+2026-12-24 16:35:57,823 INFO EXECUTION_FINISH worker=3 task=891 attempt=1 elapsed_us=176 mono_ns=43883849384
+2026-12-24 16:35:57,824 INFO TX TASK_RESULT    worker=3 task=891 attempt=1 bytes=37
+2026-12-24 16:35:57,825 INFO RX ACK_RESULT task=876 worker=3 attempt=1 seq=880 frag=1/1 len=5 crc=0x7A2B5D79
+2026-12-24 16:35:57,825 INFO ACK task=876 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,828 INFO RX TASK_DISPATCH task=894 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xAF8C6095
+2026-12-24 16:35:57,828 INFO EXECUTION_START worker=3 task=894 attempt=1 mono_ns=43888607766 busy_mono_ns=43888602611
+2026-12-24 16:35:57,828 INFO EXECUTION_FINISH worker=3 task=894 attempt=1 elapsed_us=201 mono_ns=43888806877
+2026-12-24 16:35:57,829 INFO TX TASK_RESULT    worker=3 task=894 attempt=1 bytes=37
+2026-12-24 16:35:57,831 INFO RX ACK_RESULT task=879 worker=3 attempt=1 seq=883 frag=1/1 len=5 crc=0x51060EBA
+2026-12-24 16:35:57,831 INFO ACK task=879 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,834 INFO RX TASK_DISPATCH task=897 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x57F60F4C
+2026-12-24 16:35:57,834 INFO EXECUTION_START worker=3 task=897 attempt=1 mono_ns=43894587453 busy_mono_ns=43894582534
+2026-12-24 16:35:57,834 INFO EXECUTION_FINISH worker=3 task=897 attempt=1 elapsed_us=182 mono_ns=43894767612
+2026-12-24 16:35:57,835 INFO TX TASK_RESULT    worker=3 task=897 attempt=1 bytes=37
+2026-12-24 16:35:57,836 INFO RX ACK_RESULT task=882 worker=3 attempt=1 seq=886 frag=1/1 len=5 crc=0xAE6A62A6
+2026-12-24 16:35:57,836 INFO ACK task=882 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,839 INFO RX TASK_DISPATCH task=900 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x0E756879
+2026-12-24 16:35:57,839 INFO EXECUTION_START worker=3 task=900 attempt=1 mono_ns=43899533734 busy_mono_ns=43899528412
+2026-12-24 16:35:57,839 INFO EXECUTION_FINISH worker=3 task=900 attempt=1 elapsed_us=187 mono_ns=43899718923
+2026-12-24 16:35:57,840 INFO TX TASK_RESULT    worker=3 task=900 attempt=1 bytes=37
+2026-12-24 16:35:57,841 INFO RX ACK_RESULT task=885 worker=3 attempt=1 seq=889 frag=1/1 len=5 crc=0xE12BF461
+2026-12-24 16:35:57,841 INFO ACK task=885 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,845 INFO RX TASK_DISPATCH task=903 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xBEE4D601
+2026-12-24 16:35:57,845 INFO EXECUTION_START worker=3 task=903 attempt=1 mono_ns=43905971255 busy_mono_ns=43905965508
+2026-12-24 16:35:57,846 INFO EXECUTION_FINISH worker=3 task=903 attempt=1 elapsed_us=196 mono_ns=43906165399
+2026-12-24 16:35:57,846 INFO TX TASK_RESULT    worker=3 task=903 attempt=1 bytes=37
+2026-12-24 16:35:57,847 INFO RX ACK_RESULT task=888 worker=3 attempt=1 seq=892 frag=1/1 len=5 crc=0x54858A2C
+2026-12-24 16:35:57,848 INFO ACK task=888 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,851 INFO RX TASK_DISPATCH task=906 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xC1E61EE7
+2026-12-24 16:35:57,851 INFO EXECUTION_START worker=3 task=906 attempt=1 mono_ns=43911369461 busy_mono_ns=43911364035
+2026-12-24 16:35:57,851 INFO EXECUTION_FINISH worker=3 task=906 attempt=1 elapsed_us=168 mono_ns=43911535094
+2026-12-24 16:35:57,851 INFO TX TASK_RESULT    worker=3 task=906 attempt=1 bytes=37
+2026-12-24 16:35:57,853 INFO RX ACK_RESULT task=891 worker=3 attempt=1 seq=895 frag=1/1 len=5 crc=0x7FA8D9EF
+2026-12-24 16:35:57,853 INFO ACK task=891 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,855 INFO RX TASK_DISPATCH task=909 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA4BCA032
+2026-12-24 16:35:57,855 INFO EXECUTION_START worker=3 task=909 attempt=1 mono_ns=43915955973 busy_mono_ns=43915950889
+2026-12-24 16:35:57,856 INFO EXECUTION_FINISH worker=3 task=909 attempt=1 elapsed_us=185 mono_ns=43916138838
+2026-12-24 16:35:57,856 INFO TX TASK_RESULT    worker=3 task=909 attempt=1 bytes=37
+2026-12-24 16:35:57,857 INFO RX ACK_RESULT task=894 worker=3 attempt=1 seq=898 frag=1/1 len=5 crc=0x02DF2DAA
+2026-12-24 16:35:57,858 INFO ACK task=894 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,860 INFO RX TASK_DISPATCH task=912 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x95A4C7C3
+2026-12-24 16:35:57,860 INFO EXECUTION_START worker=3 task=912 attempt=1 mono_ns=43920431828 busy_mono_ns=43920426387
+2026-12-24 16:35:57,860 INFO EXECUTION_FINISH worker=3 task=912 attempt=1 elapsed_us=244 mono_ns=43920674156
+2026-12-24 16:35:57,861 INFO TX TASK_RESULT    worker=3 task=912 attempt=1 bytes=37
+2026-12-24 16:35:57,862 INFO RX ACK_RESULT task=897 worker=3 attempt=1 seq=901 frag=1/1 len=5 crc=0x91FBD0D8
+2026-12-24 16:35:57,863 INFO ACK task=897 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,865 INFO RX TASK_DISPATCH task=915 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x0F869A81
+2026-12-24 16:35:57,865 INFO EXECUTION_START worker=3 task=915 attempt=1 mono_ns=43925657261 busy_mono_ns=43925651786
+2026-12-24 16:35:57,865 INFO EXECUTION_FINISH worker=3 task=915 attempt=1 elapsed_us=161 mono_ns=43925816145
+2026-12-24 16:35:57,866 INFO TX TASK_RESULT    worker=3 task=915 attempt=1 bytes=37
+2026-12-24 16:35:57,867 INFO RX ACK_RESULT task=900 worker=3 attempt=1 seq=904 frag=1/1 len=5 crc=0xEC8C249D
+2026-12-24 16:35:57,867 INFO ACK task=900 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,870 INFO RX TASK_DISPATCH task=918 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x01CA2A87
+2026-12-24 16:35:57,870 INFO EXECUTION_START worker=3 task=918 attempt=1 mono_ns=43930373860 busy_mono_ns=43930368944
+2026-12-24 16:35:57,870 INFO EXECUTION_FINISH worker=3 task=918 attempt=1 elapsed_us=159 mono_ns=43930531593
+2026-12-24 16:35:57,870 INFO TX TASK_RESULT    worker=3 task=918 attempt=1 bytes=37
+2026-12-24 16:35:57,871 INFO RX ACK_RESULT task=903 worker=3 attempt=1 seq=907 frag=1/1 len=5 crc=0xC7A1775E
+2026-12-24 16:35:57,872 INFO ACK task=903 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,874 INFO RX TASK_DISPATCH task=921 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xCE3A5E4F
+2026-12-24 16:35:57,874 INFO EXECUTION_START worker=3 task=921 attempt=1 mono_ns=43934384502 busy_mono_ns=43934379416
+2026-12-24 16:35:57,874 INFO EXECUTION_FINISH worker=3 task=921 attempt=1 elapsed_us=189 mono_ns=43934570667
+2026-12-24 16:35:57,874 INFO TX TASK_RESULT    worker=3 task=921 attempt=1 bytes=37
+2026-12-24 16:35:57,876 INFO RX ACK_RESULT task=906 worker=3 attempt=1 seq=910 frag=1/1 len=5 crc=0x720F0913
+2026-12-24 16:35:57,876 INFO ACK task=906 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,879 INFO RX TASK_DISPATCH task=924 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE2B81D27
+2026-12-24 16:35:57,879 INFO EXECUTION_START worker=3 task=924 attempt=1 mono_ns=43939914727 busy_mono_ns=43939908420
+2026-12-24 16:35:57,880 INFO EXECUTION_FINISH worker=3 task=924 attempt=1 elapsed_us=185 mono_ns=43940096723
+2026-12-24 16:35:57,880 INFO TX TASK_RESULT    worker=3 task=924 attempt=1 bytes=37
+2026-12-24 16:35:57,881 INFO RX ACK_RESULT task=909 worker=3 attempt=1 seq=913 frag=1/1 len=5 crc=0x3D4E9FD4
+2026-12-24 16:35:57,881 INFO ACK task=909 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,884 INFO RX TASK_DISPATCH task=927 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x01CA2DB8
+2026-12-24 16:35:57,884 INFO EXECUTION_START worker=3 task=927 attempt=1 mono_ns=43944396406 busy_mono_ns=43944390849
+2026-12-24 16:35:57,884 INFO EXECUTION_FINISH worker=3 task=927 attempt=1 elapsed_us=178 mono_ns=43944572588
+2026-12-24 16:35:57,884 INFO TX TASK_RESULT    worker=3 task=927 attempt=1 bytes=37
+2026-12-24 16:35:57,886 INFO RX ACK_RESULT task=912 worker=3 attempt=1 seq=916 frag=1/1 len=5 crc=0xC222F3C8
+2026-12-24 16:35:57,886 INFO ACK task=912 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,889 INFO RX TASK_DISPATCH task=930 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x3EFF4E36
+2026-12-24 16:35:57,889 INFO EXECUTION_START worker=3 task=930 attempt=1 mono_ns=43949689537 busy_mono_ns=43949684582
+2026-12-24 16:35:57,889 INFO EXECUTION_FINISH worker=3 task=930 attempt=1 elapsed_us=158 mono_ns=43949846095
+2026-12-24 16:35:57,890 INFO TX TASK_RESULT    worker=3 task=930 attempt=1 bytes=37
+2026-12-24 16:35:57,891 INFO RX ACK_RESULT task=915 worker=3 attempt=1 seq=919 frag=1/1 len=5 crc=0xE90FA00B
+2026-12-24 16:35:57,891 INFO ACK task=915 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,893 INFO RX TASK_DISPATCH task=933 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xA83A013B
+2026-12-24 16:35:57,894 INFO EXECUTION_START worker=3 task=933 attempt=1 mono_ns=43954137951 busy_mono_ns=43954132397
+2026-12-24 16:35:57,894 INFO EXECUTION_FINISH worker=3 task=933 attempt=1 elapsed_us=256 mono_ns=43954392727
+2026-12-24 16:35:57,894 INFO TX TASK_RESULT    worker=3 task=933 attempt=1 bytes=37
+2026-12-24 16:35:57,896 INFO RX ACK_RESULT task=918 worker=3 attempt=1 seq=922 frag=1/1 len=5 crc=0x9478544E
+2026-12-24 16:35:57,896 INFO ACK task=918 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,899 INFO RX TASK_DISPATCH task=936 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x679F336A
+2026-12-24 16:35:57,899 INFO EXECUTION_START worker=3 task=936 attempt=1 mono_ns=43959408452 busy_mono_ns=43959403547
+2026-12-24 16:35:57,899 INFO EXECUTION_FINISH worker=3 task=936 attempt=1 elapsed_us=176 mono_ns=43959582872
+2026-12-24 16:35:57,899 INFO TX TASK_RESULT    worker=3 task=936 attempt=1 bytes=37
+2026-12-24 16:35:57,901 INFO RX ACK_RESULT task=921 worker=3 attempt=1 seq=925 frag=1/1 len=5 crc=0x13E04881
+2026-12-24 16:35:57,901 INFO ACK task=921 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,903 INFO RX TASK_DISPATCH task=939 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xE419AC72
+2026-12-24 16:35:57,903 INFO EXECUTION_START worker=3 task=939 attempt=1 mono_ns=43963952946 busy_mono_ns=43963948175
+2026-12-24 16:35:57,904 INFO EXECUTION_FINISH worker=3 task=939 attempt=1 elapsed_us=351 mono_ns=43964302126
+2026-12-24 16:35:57,904 INFO TX TASK_RESULT    worker=3 task=939 attempt=1 bytes=37
+2026-12-24 16:35:57,905 INFO RX ACK_RESULT task=924 worker=3 attempt=1 seq=928 frag=1/1 len=5 crc=0x6E97BCC4
+2026-12-24 16:35:57,905 INFO ACK task=924 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,908 INFO RX TASK_DISPATCH task=942 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xD7C79FF0
+2026-12-24 16:35:57,908 INFO EXECUTION_START worker=3 task=942 attempt=1 mono_ns=43968667708 busy_mono_ns=43968662248
+2026-12-24 16:35:57,908 INFO EXECUTION_FINISH worker=3 task=942 attempt=1 elapsed_us=232 mono_ns=43968897667
+2026-12-24 16:35:57,909 INFO TX TASK_RESULT    worker=3 task=942 attempt=1 bytes=37
+2026-12-24 16:35:57,911 INFO RX ACK_RESULT task=927 worker=3 attempt=1 seq=931 frag=1/1 len=5 crc=0x45BAEF07
+2026-12-24 16:35:57,911 INFO ACK task=927 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,914 INFO RX TASK_DISPATCH task=945 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x3FA0CB54
+2026-12-24 16:35:57,914 INFO EXECUTION_START worker=3 task=945 attempt=1 mono_ns=43974430781 busy_mono_ns=43974425743
+2026-12-24 16:35:57,914 INFO EXECUTION_FINISH worker=3 task=945 attempt=1 elapsed_us=171 mono_ns=43974599928
+2026-12-24 16:35:57,914 INFO TX TASK_RESULT    worker=3 task=945 attempt=1 bytes=37
+2026-12-24 16:35:57,916 INFO RX ACK_RESULT task=930 worker=3 attempt=1 seq=934 frag=1/1 len=5 crc=0x2F52A7B9
+2026-12-24 16:35:57,916 INFO ACK task=930 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,918 INFO RX TASK_DISPATCH task=948 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x90F70705
+2026-12-24 16:35:57,919 INFO EXECUTION_START worker=3 task=948 attempt=1 mono_ns=43979108658 busy_mono_ns=43979103899
+2026-12-24 16:35:57,919 INFO EXECUTION_FINISH worker=3 task=948 attempt=1 elapsed_us=156 mono_ns=43979262861
+2026-12-24 16:35:57,919 INFO TX TASK_RESULT    worker=3 task=948 attempt=1 bytes=37
+2026-12-24 16:35:57,920 INFO RX ACK_RESULT task=933 worker=3 attempt=1 seq=937 frag=1/1 len=5 crc=0x6013317E
+2026-12-24 16:35:57,921 INFO ACK task=933 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,923 INFO RX TASK_DISPATCH task=951 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x93BE6F97
+2026-12-24 16:35:57,923 INFO EXECUTION_START worker=3 task=951 attempt=1 mono_ns=43983268544 busy_mono_ns=43983263692
+2026-12-24 16:35:57,923 INFO EXECUTION_FINISH worker=3 task=951 attempt=1 elapsed_us=159 mono_ns=43983425542
+2026-12-24 16:35:57,923 INFO TX TASK_RESULT    worker=3 task=951 attempt=1 bytes=37
+2026-12-24 16:35:57,925 INFO RX ACK_RESULT task=936 worker=3 attempt=1 seq=940 frag=1/1 len=5 crc=0xD5BD4F33
+2026-12-24 16:35:57,925 INFO ACK task=936 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,928 INFO RX TASK_DISPATCH task=954 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x304A9811
+2026-12-24 16:35:57,928 INFO EXECUTION_START worker=3 task=954 attempt=1 mono_ns=43988871107 busy_mono_ns=43988865745
+2026-12-24 16:35:57,929 INFO EXECUTION_FINISH worker=3 task=954 attempt=1 elapsed_us=180 mono_ns=43989048920
+2026-12-24 16:35:57,929 INFO TX TASK_RESULT    worker=3 task=954 attempt=1 bytes=37
+2026-12-24 16:35:57,930 INFO RX ACK_RESULT task=939 worker=3 attempt=1 seq=943 frag=1/1 len=5 crc=0xFE901CF0
+2026-12-24 16:35:57,931 INFO ACK task=939 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,934 INFO RX TASK_DISPATCH task=957 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x49615582
+2026-12-24 16:35:57,934 INFO EXECUTION_START worker=3 task=957 attempt=1 mono_ns=43994366014 busy_mono_ns=43994360987
+2026-12-24 16:35:57,934 INFO EXECUTION_FINISH worker=3 task=957 attempt=1 elapsed_us=180 mono_ns=43994543538
+2026-12-24 16:35:57,934 INFO TX TASK_RESULT    worker=3 task=957 attempt=1 bytes=37
+2026-12-24 16:35:57,936 INFO RX ACK_RESULT task=942 worker=3 attempt=1 seq=946 frag=1/1 len=5 crc=0x83E7E8B5
+2026-12-24 16:35:57,936 INFO ACK task=942 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,938 INFO RX TASK_DISPATCH task=960 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6C844A99
+2026-12-24 16:35:57,938 INFO EXECUTION_START worker=3 task=960 attempt=1 mono_ns=43998797621 busy_mono_ns=43998792730
+2026-12-24 16:35:57,939 INFO EXECUTION_FINISH worker=3 task=960 attempt=1 elapsed_us=190 mono_ns=43998985327
+2026-12-24 16:35:57,939 INFO TX TASK_RESULT    worker=3 task=960 attempt=1 bytes=37
+2026-12-24 16:35:57,940 INFO RX ACK_RESULT task=945 worker=3 attempt=1 seq=949 frag=1/1 len=5 crc=0x4EBDE62B
+2026-12-24 16:35:57,940 INFO ACK task=945 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,943 INFO RX TASK_DISPATCH task=963 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x459EE89C
+2026-12-24 16:35:57,943 INFO EXECUTION_START worker=3 task=963 attempt=1 mono_ns=44003700331 busy_mono_ns=44003694339
+2026-12-24 16:35:57,943 INFO EXECUTION_FINISH worker=3 task=963 attempt=1 elapsed_us=279 mono_ns=44003977293
+2026-12-24 16:35:57,944 INFO TX TASK_RESULT    worker=3 task=963 attempt=1 bytes=37
+2026-12-24 16:35:57,945 INFO RX ACK_RESULT task=948 worker=3 attempt=1 seq=952 frag=1/1 len=5 crc=0x33CA126E
+2026-12-24 16:35:57,946 INFO ACK task=948 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,948 INFO RX TASK_DISPATCH task=966 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x3F6A88A6
+2026-12-24 16:35:57,948 INFO EXECUTION_START worker=3 task=966 attempt=1 mono_ns=44008670379 busy_mono_ns=44008664803
+2026-12-24 16:35:57,948 INFO EXECUTION_FINISH worker=3 task=966 attempt=1 elapsed_us=155 mono_ns=44008823087
+2026-12-24 16:35:57,949 INFO TX TASK_RESULT    worker=3 task=966 attempt=1 bytes=37
+2026-12-24 16:35:57,950 INFO RX ACK_RESULT task=951 worker=3 attempt=1 seq=955 frag=1/1 len=5 crc=0x18E741AD
+2026-12-24 16:35:57,950 INFO ACK task=951 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,953 INFO RX TASK_DISPATCH task=969 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x250F249D
+2026-12-24 16:35:57,953 INFO EXECUTION_START worker=3 task=969 attempt=1 mono_ns=44013691911 busy_mono_ns=44013687167
+2026-12-24 16:35:57,953 INFO EXECUTION_FINISH worker=3 task=969 attempt=1 elapsed_us=159 mono_ns=44013849321
+2026-12-24 16:35:57,954 INFO TX TASK_RESULT    worker=3 task=969 attempt=1 bytes=37
+2026-12-24 16:35:57,955 INFO RX ACK_RESULT task=954 worker=3 attempt=1 seq=958 frag=1/1 len=5 crc=0xAD493FE0
+2026-12-24 16:35:57,955 INFO ACK task=954 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,957 INFO RX TASK_DISPATCH task=972 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xB3A19871
+2026-12-24 16:35:57,957 INFO EXECUTION_START worker=3 task=972 attempt=1 mono_ns=44017719408 busy_mono_ns=44017714284
+2026-12-24 16:35:57,957 INFO EXECUTION_FINISH worker=3 task=972 attempt=1 elapsed_us=182 mono_ns=44017899286
+2026-12-24 16:35:57,958 INFO TX TASK_RESULT    worker=3 task=972 attempt=1 bytes=37
+2026-12-24 16:35:57,959 INFO RX ACK_RESULT task=957 worker=3 attempt=1 seq=961 frag=1/1 len=5 crc=0xE208A927
+2026-12-24 16:35:57,959 INFO ACK task=957 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,962 INFO RX TASK_DISPATCH task=975 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x4886A03A
+2026-12-24 16:35:57,962 INFO EXECUTION_START worker=3 task=975 attempt=1 mono_ns=44022921708 busy_mono_ns=44022915795
+2026-12-24 16:35:57,963 INFO EXECUTION_FINISH worker=3 task=975 attempt=1 elapsed_us=220 mono_ns=44023138954
+2026-12-24 16:35:57,963 INFO TX TASK_RESULT    worker=3 task=975 attempt=1 bytes=37
+2026-12-24 16:35:57,964 INFO RX ACK_RESULT task=960 worker=3 attempt=1 seq=964 frag=1/1 len=5 crc=0x7899AE9C
+2026-12-24 16:35:57,965 INFO ACK task=960 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,967 INFO RX TASK_DISPATCH task=978 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xACD19E4F
+2026-12-24 16:35:57,967 INFO EXECUTION_START worker=3 task=978 attempt=1 mono_ns=44027748191 busy_mono_ns=44027743226
+2026-12-24 16:35:57,967 INFO EXECUTION_FINISH worker=3 task=978 attempt=1 elapsed_us=172 mono_ns=44027918310
+2026-12-24 16:35:57,968 INFO TX TASK_RESULT    worker=3 task=978 attempt=1 bytes=37
+2026-12-24 16:35:57,969 INFO RX ACK_RESULT task=963 worker=3 attempt=1 seq=967 frag=1/1 len=5 crc=0x53B4FD5F
+2026-12-24 16:35:57,969 INFO ACK task=963 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,972 INFO RX TASK_DISPATCH task=981 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x996452F9
+2026-12-24 16:35:57,972 INFO EXECUTION_START worker=3 task=981 attempt=1 mono_ns=44032220536 busy_mono_ns=44032214958
+2026-12-24 16:35:57,972 INFO EXECUTION_FINISH worker=3 task=981 attempt=1 elapsed_us=172 mono_ns=44032390402
+2026-12-24 16:35:57,972 INFO TX TASK_RESULT    worker=3 task=981 attempt=1 bytes=37
+2026-12-24 16:35:57,974 INFO RX ACK_RESULT task=966 worker=3 attempt=1 seq=970 frag=1/1 len=5 crc=0x2EC3091A
+2026-12-24 16:35:57,974 INFO ACK task=966 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,977 INFO RX TASK_DISPATCH task=984 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x36F221AA
+2026-12-24 16:35:57,977 INFO EXECUTION_START worker=3 task=984 attempt=1 mono_ns=44037704130 busy_mono_ns=44037698910
+2026-12-24 16:35:57,977 INFO EXECUTION_FINISH worker=3 task=984 attempt=1 elapsed_us=174 mono_ns=44037876238
+2026-12-24 16:35:57,978 INFO TX TASK_RESULT    worker=3 task=984 attempt=1 bytes=37
+2026-12-24 16:35:57,979 INFO RX ACK_RESULT task=969 worker=3 attempt=1 seq=973 frag=1/1 len=5 crc=0xA95B15D5
+2026-12-24 16:35:57,980 INFO ACK task=969 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,982 INFO RX TASK_DISPATCH task=987 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x709ACB27
+2026-12-24 16:35:57,982 INFO EXECUTION_START worker=3 task=987 attempt=1 mono_ns=44042831582 busy_mono_ns=44042825401
+2026-12-24 16:35:57,983 INFO EXECUTION_FINISH worker=3 task=987 attempt=1 elapsed_us=160 mono_ns=44042989271
+2026-12-24 16:35:57,983 INFO TX TASK_RESULT    worker=3 task=987 attempt=1 bytes=37
+2026-12-24 16:35:57,984 INFO RX ACK_RESULT task=972 worker=3 attempt=1 seq=976 frag=1/1 len=5 crc=0xD42CE190
+2026-12-24 16:35:57,984 INFO ACK task=972 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,986 INFO RX TASK_DISPATCH task=990 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x6F2F7CD5
+2026-12-24 16:35:57,987 INFO EXECUTION_START worker=3 task=990 attempt=1 mono_ns=44047151912 busy_mono_ns=44047146830
+2026-12-24 16:35:57,987 INFO EXECUTION_FINISH worker=3 task=990 attempt=1 elapsed_us=179 mono_ns=44047328873
+2026-12-24 16:35:57,987 INFO TX TASK_RESULT    worker=3 task=990 attempt=1 bytes=37
+2026-12-24 16:35:57,988 INFO RX ACK_RESULT task=975 worker=3 attempt=1 seq=979 frag=1/1 len=5 crc=0xFF01B253
+2026-12-24 16:35:57,989 INFO ACK task=975 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,991 INFO RX TASK_DISPATCH task=993 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x8CFB75EC
+2026-12-24 16:35:57,991 INFO EXECUTION_START worker=3 task=993 attempt=1 mono_ns=44051633915 busy_mono_ns=44051629022
+2026-12-24 16:35:57,991 INFO EXECUTION_FINISH worker=3 task=993 attempt=1 elapsed_us=190 mono_ns=44051822231
+2026-12-24 16:35:57,992 INFO TX TASK_RESULT    worker=3 task=993 attempt=1 bytes=37
+2026-12-24 16:35:57,993 INFO RX ACK_RESULT task=978 worker=3 attempt=1 seq=982 frag=1/1 len=5 crc=0x006DDE4F
+2026-12-24 16:35:57,993 INFO ACK task=978 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:57,997 INFO RX TASK_DISPATCH task=996 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0x94905F59
+2026-12-24 16:35:57,997 INFO EXECUTION_START worker=3 task=996 attempt=1 mono_ns=44057264674 busy_mono_ns=44057259581
+2026-12-24 16:35:57,997 INFO EXECUTION_FINISH worker=3 task=996 attempt=1 elapsed_us=164 mono_ns=44057427018
+2026-12-24 16:35:57,997 INFO TX TASK_RESULT    worker=3 task=996 attempt=1 bytes=37
+2026-12-24 16:35:57,998 INFO RX ACK_RESULT task=981 worker=3 attempt=1 seq=985 frag=1/1 len=5 crc=0x4F2C4888
+2026-12-24 16:35:57,999 INFO ACK task=981 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:58,001 INFO RX TASK_DISPATCH task=999 worker=3 attempt=1 seq=0 frag=1/1 len=25 crc=0xF6FB898C
+2026-12-24 16:35:58,001 INFO EXECUTION_START worker=3 task=999 attempt=1 mono_ns=44061661884 busy_mono_ns=44061656473
+2026-12-24 16:35:58,001 INFO EXECUTION_FINISH worker=3 task=999 attempt=1 elapsed_us=164 mono_ns=44061823691
+2026-12-24 16:35:58,002 INFO TX TASK_RESULT    worker=3 task=999 attempt=1 bytes=37
+2026-12-24 16:35:58,003 INFO RX ACK_RESULT task=984 worker=3 attempt=1 seq=988 frag=1/1 len=5 crc=0xFA8236C5
+2026-12-24 16:35:58,003 INFO ACK task=984 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:58,006 INFO RX ACK_RESULT task=987 worker=3 attempt=1 seq=991 frag=1/1 len=5 crc=0xD1AF6506
+2026-12-24 16:35:58,006 INFO ACK task=987 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:58,009 INFO RX ACK_RESULT task=990 worker=3 attempt=1 seq=994 frag=1/1 len=5 crc=0xACD89143
+2026-12-24 16:35:58,009 INFO ACK task=990 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:58,012 INFO RX ACK_RESULT task=993 worker=3 attempt=1 seq=997 frag=1/1 len=5 crc=0xF406BB7F
+2026-12-24 16:35:58,013 INFO ACK task=993 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:58,015 INFO RX ACK_RESULT task=996 worker=3 attempt=1 seq=1000 frag=1/1 len=5 crc=0x89714F3A
+2026-12-24 16:35:58,016 INFO ACK task=996 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:58,019 INFO RX ACK_RESULT task=999 worker=3 attempt=1 seq=1003 frag=1/1 len=5 crc=0xA25C1CF9
+2026-12-24 16:35:58,019 INFO ACK task=999 attempt=1 receipt_status=ACCEPTED
+2026-12-24 16:35:58,195 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:58,697 INFO TX HEARTBEAT      worker=3 task=0 attempt=0 bytes=32
+2026-12-24 16:35:58,773 INFO ACK_SHUTDOWN worker=3 pending=0
+2026-12-24 16:35:58,774 INFO WORKER_IDLE_TIME worker=3 idle_ms=4781 mono_ns=44834264734

@@ -96,6 +96,10 @@ class Reassembler:
             self.stats["duplicate_fragments"] += 1
             return None
 
+        if len(msg.payload) > self.max_buffered_bytes:
+            self.stats["rejected"] += 1
+            raise BadLength(f"fragment would exceed max_buffered_bytes={self.max_buffered_bytes}")
+
         metadata = (h.frag_count, h.flags, h.health, h.receipt_status)
         p = self._partial.get(key)
         if p is None:
