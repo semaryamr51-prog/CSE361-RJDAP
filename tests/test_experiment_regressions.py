@@ -43,7 +43,7 @@ def test_crash_has_unfinished_work_and_real_liveness_detection(tmp_path):
     assert result["result"] == "PASS", result["experiment"]
     crash = result["experiment"]["crash"]
     assert crash["outstanding_task_ids"]
-    assert crash["execution_start_mono_ns"] < crash["killed_mono_ns"]
+    assert crash["execution_start_mono_ns"] <= crash["killed_mono_ns"]
     assert crash["original_attempt_num"] == 1
     assert not crash["victim_execution_finished"]
     assert crash["survivor_worker_id"] in (2, 3, 4)

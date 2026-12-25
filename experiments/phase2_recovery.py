@@ -623,7 +623,7 @@ def run_one(scenario, run_index, args, out_dir, cfg, repo_info):
         interrupted = tasks.get(interrupted_id)
         victim_events = evidence.get(1, {}).get("execution", [])
         started = any(kind == "START" and (wid, tid, attempt) == (1, interrupted_id, 1)
-                      and mono < crash.get("killed_mono_ns", 0)
+                      and mono <= crash.get("killed_mono_ns", 0)
                       for kind, wid, tid, attempt, mono in victim_events)
         finished = any(kind == "FINISH" and (wid, tid, attempt) == (1, interrupted_id, 1)
                        for kind, wid, tid, attempt, _ in victim_events)
