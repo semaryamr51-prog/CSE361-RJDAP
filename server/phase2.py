@@ -1,6 +1,3 @@
-import threading
-import time
-
 from protocol.header import MsgType
 from server.worker_registry import OFFLINE
 
@@ -50,30 +47,3 @@ def wire_phase2(server, scheduler, ledger=None, heartbeat_timeout_s=1.5,
         handler = getattr(ledger, "handle_result", ledger)
         server.set_result_handler(handler)
     return server
-
-
-class HeartbeatMonitor(threading.Thread):
-    def __init__(self, registry, scheduler, heartbeat_timeout_s=1.5,
-                 tick_s=None, error_log=None):
-        super().__init__(name="rjdap-heartbeat", daemon=True)
-        self.registry = registry
-        self.scheduler = scheduler
-        self.heartbeat_timeout_s = heartbeat_timeout_s
-        self.tick_s = tick_s or getattr(scheduler.cfg, "tick_s", 0.05)
-        self.error_log = error_log
-        self._stop_event = threading.Event()
-
-    def run(self):
-        while not self._stop_event.is_set():
-            try:
-                check_worker_liveness(self.registry, self.scheduler,
-                                      self.heartbeat_timeout_s)
-            except Exception as exc:
-                if self.error_log is not None:
-                    self.error_log(repr(exc))
-            self._stop_event.wait(self.tick_s)
-
-    def stop(self):
-        self._stop_event.set()
-        if self.is_alive() and self is not threading.current_thread():
-            self.join(timeout=max(0.05, self.tick_s * 4))

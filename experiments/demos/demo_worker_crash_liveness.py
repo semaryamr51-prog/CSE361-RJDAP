@@ -9,7 +9,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -97,7 +97,7 @@ def main(argv=None):
     procs = {}
     for wid in (1, 2, 3, 4):
         fh = open(out / ("worker_%d.log" % wid), "w", encoding="utf-8", buffering=1)
-        cmd = [args.python, "-u", "-m", "experiments.heartbeat_worker", "--worker-id", str(wid),
+        cmd = [args.python, "-u", "-m", "experiments.demos.heartbeat_worker", "--worker-id", str(wid),
                "--server-host", args.host, "--server-port", str(port)]
         procs[wid] = (subprocess.Popen(cmd, cwd=str(REPO_ROOT), stdout=fh,
                                        stderr=subprocess.STDOUT), fh)

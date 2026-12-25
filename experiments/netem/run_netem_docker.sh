@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 EVIDENCE_DIR="${1:-$PROJECT_DIR/results/phase2/netem-$(date -u +%Y%m%dT%H%M%SZ)}"
 if [[ $# -gt 0 ]]; then shift; fi
 mkdir -p "$EVIDENCE_DIR"
@@ -11,7 +11,7 @@ if [[ -n "$(ls -A "$EVIDENCE_DIR")" ]]; then
     exit 2
 fi
 
-docker build -f "$PROJECT_DIR/experiments/Dockerfile.netem" \
+docker build -f "$PROJECT_DIR/experiments/netem/Dockerfile.netem" \
     -t fleetpulse-netem:phase2 "$PROJECT_DIR"
 docker image inspect fleetpulse-netem:phase2 > "$EVIDENCE_DIR/docker-image.json"
 python3 - "$PROJECT_DIR" "$EVIDENCE_DIR" <<'PY'
@@ -31,7 +31,7 @@ for name, args in [('branch', ['rev-parse', '--abbrev-ref', 'HEAD']),
                    ('dirty_status', ['status', '--porcelain=v1'])]:
     repository[name] = subprocess.check_output(['git', *args], cwd=project, text=True).strip()
 (output / 'repository.json').write_text(json.dumps(repository, indent=2) + '\n')
-(output / 'Dockerfile.netem').write_bytes((project / 'experiments/Dockerfile.netem').read_bytes())
+(output / 'Dockerfile.netem').write_bytes((project / 'experiments/netem/Dockerfile.netem').read_bytes())
 PY
 
 docker run --rm --init --network none \

@@ -97,7 +97,7 @@ On Linux, select the installed `dumpcap` path and `--interface lo`. For `tcpdump
 On Linux, run from a checkout that Docker can read:
 
 ```bash
-bash experiments/run_netem_docker.sh
+bash experiments/netem/run_netem_docker.sh
 ```
 
 The wrapper builds the Linux image and runs each scenario five times with seeds 361-365, four workers and 1,000 tasks. Scenario A allows one outstanding task. B, C and D allow up to 16. Each run records a capture with dumpcap. The default output is a new timestamped directory under results/phase2/.
@@ -109,7 +109,7 @@ NETEM_WORK_DIR="$(mktemp -d /tmp/fleetpulse-netem-work.XXXXXX)"
 NETEM_OUT_DIR="$(mktemp -d /tmp/fleetpulse-netem-results.XXXXXX)"
 git clone https://github.com/semaryamr51-prog/CSE361-RJDAP.git "$NETEM_WORK_DIR/project"
 cd "$NETEM_WORK_DIR/project"
-bash experiments/run_netem_docker.sh "$NETEM_OUT_DIR"
+bash experiments/netem/run_netem_docker.sh "$NETEM_OUT_DIR"
 ```
 
 Use the assessment branch when cloning if it differs from the default branch. Keep the completed directory printed as `evidence:`; copy it to persistent storage before temporary folders are cleared.
@@ -174,8 +174,8 @@ Use the campaign directory and seed to distinguish repeated run numbers. Earlier
 To repeat the full campaign, use two new, empty output directories from a Docker-accessible checkout.
 
 ~~~bash
-bash experiments/run_netem_docker.sh results/fresh-main
-bash experiments/run_netem_docker.sh results/fresh-loss --scenario scenario_D_loss_10pct --seed 366 --runs 3
+bash experiments/netem/run_netem_docker.sh results/fresh-main
+bash experiments/netem/run_netem_docker.sh results/fresh-loss --scenario scenario_D_loss_10pct --seed 366 --runs 3
 ~~~
 
 ## Project files
@@ -186,7 +186,8 @@ bash experiments/run_netem_docker.sh results/fresh-loss --scenario scenario_D_lo
 | `server/` | UDP coordinator, worker registry, scheduler, timeouts, recovery, result ledger |
 | `client/` | Task execution, registration, heartbeats and result retries |
 | `common/` | Shared event logging |
-| `experiments/` | Baseline, recovery scenarios, Docker/netem tooling and metric analysis |
+| `demo/` | Local web demo for live scenarios and recorded campaign evidence |
+| `experiments/` | Baseline, recovery scenarios, netem tooling in `netem/`, demonstration scripts in `demos/` and metric analysis |
 | `config/` | Scheduler settings |
 | `tests/` | Protocol, baseline and reliability regression tests |
 | `tools/` | Capture parsing and packet decoding |
@@ -194,8 +195,16 @@ bash experiments/run_netem_docker.sh results/fresh-loss --scenario scenario_D_lo
 
 Course design documents, technical reports and presentation materials are submitted separately through the LMS.
 
+## Interactive demo
+
+The local FleetPulse demo presents the 23 recorded campaign runs and can run the four scenarios live:
+
+```bash
+python3 demo/app.py
+```
+
+Open the URL printed in the terminal. On macOS, `demo/Launch FleetPulse.command` starts the same demo and opens the browser.
+
 ## Demo videos
 
 [Phase 1 demo video folder](https://drive.google.com/drive/folders/1QgLn5jLRmvCg1HSLwY1fgvhS3LumOjAD?usp=drive_link)
-
-For the Phase 3 demo, see the Demo videos section in [README.txt](README.txt).

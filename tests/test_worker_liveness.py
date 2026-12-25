@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from experiments.heartbeat_worker import HeartbeatWorker
+from experiments.demos.heartbeat_worker import HeartbeatWorker
 from protocol.header import MsgType, ReceiptStatus
 from protocol.messages import JOIN_OK, decode_message, encode_message, pack_heartbeat
 from server import worker_registry as wr

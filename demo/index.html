@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FleetPulse · RJDAP Demo</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header><strong>FleetPulse</strong><span>RJDAP / Live Demo</span></header>
+  <nav aria-label="Demo views">
+    <button id="live-tab" aria-pressed="true">Run Live</button>
+    <button id="saved-tab" aria-pressed="false">Saved Results</button>
+  </nav>
+  <p id="error" role="alert" hidden></p>
+  <section id="live">
+    <h1>Choose a scenario</h1>
+    <div id="scenarios" class="four"></div>
+    <div class="panel run-banner">
+      <div><h2 id="scenario-title"></h2><p id="scenario-details"></p></div>
+      <button class="primary" id="run" disabled>Run scenario</button>
+    </div>
+    <section id="live-result" aria-label="Live run result" hidden>
+      <div id="live-stats" class="four"></div>
+      <div class="panel event-panel">
+        <h2>Run events</h2>
+        <p id="progress-description" role="status"></p>
+        <progress id="progress" aria-label="Accepted tasks"></progress>
+        <p id="live-crash"></p>
+        <p id="failed-checks" class="failure"></p>
+        <pre id="console" aria-label="Runner log preview" hidden></pre>
+        <div id="live-files"></div>
+        <p id="output-path" class="path"></p>
+      </div>
+    </section>
+    <footer>Local delay and loss use software simulation. Saved results use Linux netem.</footer>
+  </section>
+  <section id="saved" hidden>
+    <h1>Saved test cases</h1>
+    <p id="saved-count">Loading recorded runs…</p>
+    <div class="saved-layout">
+      <aside class="panel">
+        <div id="filters" aria-label="Filter saved cases"></div>
+        <div id="case-list" aria-label="Saved cases"></div>
+      </aside>
+      <article class="panel" id="saved-detail">
+        <h2 id="case-title"></h2>
+        <p id="case-details"></p>
+        <div id="case-stats" class="three"></div>
+        <p id="case-crash"></p>
+        <div id="saved-files"></div>
+        <button class="primary" id="rerun" disabled>Run this case live</button>
+      </article>
+    </div>
+    <footer>A live rerun uses the saved case’s scenario and seed and writes a fresh local result.</footer>
+  </section>
+</main>
+</body>
+</html>
