@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
 from urllib.parse import urlsplit
@@ -76,7 +77,7 @@ class LiveRun:
                 "--scenario", scenario, "--seed", str(seed), "--runs", "1", "--workers", "4",
                 "--tasks", "1000", "--config", str(cfg), "--out", str(output),
                 "--impairment-mode", "software", "--no-capture",
-            ], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            ], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
 
     def status(self):
         code = self.process.poll()
@@ -105,6 +106,38 @@ class LiveRun:
                          "files": ["runner.log"] + artifacts(self.folder)}
 
 
+def stop_process(process):
+    if process.poll() is not None:
+        return
+    try:
+        if os.name == "nt":
+            process.terminate()
+        else:
+            os.killpg(process.pid, signal.SIGTERM)
+        process.wait(timeout=3)
+    except ProcessLookupError:
+        pass
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            process.kill()
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+
+
+def default_output_dir(platform=None, home=None, env=None):
+    platform = sys.platform if platform is None else platform
+    home = Path.home() if home is None else Path(home)
+    env = os.environ if env is None else env
+    if platform.startswith("win"):
+        base = Path(env.get("LOCALAPPDATA") or home / "AppData" / "Local")
+    elif platform == "darwin":
+        base = home / "Library" / "Application Support"
+    else:
+        base = Path(env.get("XDG_DATA_HOME") or home / ".local" / "share")
+    return base / "FleetPulse" / "live"
+
+
 class App(ThreadingHTTPServer):
     def __init__(self, port, output):
         self.output = output
@@ -118,15 +151,8 @@ class App(ThreadingHTTPServer):
 
     def server_close(self):
         super().server_close()
-        if self.run and self.run.process.poll() is None:
-            try:
-                os.killpg(self.run.process.pid, signal.SIGTERM)
-                self.run.process.wait(timeout=3)
-            except ProcessLookupError:
-                pass
-            except subprocess.TimeoutExpired:
-                os.killpg(self.run.process.pid, signal.SIGKILL)
-                self.run.process.wait()
+        if self.run:
+            stop_process(self.run.process)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -211,14 +237,13 @@ def main():
     parser = argparse.ArgumentParser(description="Serve the local FleetPulse demo")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--open", action="store_true")
-    parser.add_argument("--output", type=Path,
-                        default=Path.home() / "Library" / "Application Support" / "FleetPulse" / "live")
+    parser.add_argument("--output", type=Path, default=default_output_dir())
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with App(args.port, args.output) as app:
         print(f"FleetPulse is ready at {app.url}", flush=True)
         if args.open:
-            subprocess.run(["open", app.url], check=True)
+            webbrowser.open(app.url)
         try:
             app.serve_forever()
         except KeyboardInterrupt:

@@ -59,7 +59,7 @@ These manual commands demonstrate registration and heartbeat monitoring. Use the
 python3 -m pytest -q
 ```
 
-The combined protocol, baseline, scheduling, reliability, recovery, acknowledgement, and result-ledger suite contains 217 tests. No packet capture privileges or Docker engine are required for the automated tests.
+The combined protocol, baseline, scheduling, reliability, recovery, acknowledgement, and result-ledger suite contains 221 tests. No packet capture privileges or Docker engine are required for the automated tests.
 
 ## Reproduce recovery and network experiments
 
