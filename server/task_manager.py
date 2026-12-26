@@ -29,6 +29,7 @@ IN_PROGRESS = TaskState.IN_PROGRESS
 DONE = TaskState.DONE
 
 
+# Holds all data for ONE single task (problem inputs, current state, and full retry history).
 @dataclass
 class Task:
     task_id: int
@@ -53,13 +54,16 @@ class Task:
     attempt_history: Dict[int, int] = field(default_factory=dict)
     arg3: int = 0
 
+    # Converts this task's numbers into 25 raw bytes ready to put inside a UDP packet.
     def encode_payload(self) -> bytes:
         return pack_dispatch(self.op_type, self.start, self.end, self.arg3)
 
+    # Checks if this exact worker was officially given this exact attempt number.
     def was_dispatched(self, worker_id: int, attempt_num: int) -> bool:
         return self.attempt_history.get(attempt_num) == worker_id
 
 
+# [EXTRA - duplicates protocol/messages.py] Unpacks 25 raw bytes back into (op_type, start, end).
 def decode_task_payload(data: bytes):
     if len(data) < TASK_PAYLOAD_SIZE:
         raise ValueError("task payload too short")
@@ -67,12 +71,14 @@ def decode_task_payload(data: bytes):
     return op_type, start, end
 
 
+# Computes the exact ground-truth answer (sum of start..end) in O(1) using Gauss's formula.
 def compute_expected(op_type: int, start: int, end: int) -> int:
     if op_type != OP_SUM_RANGE:
         raise ValueError(f"unknown op_type {op_type}")
     return (start + end) * (end - start + 1) // 2
 
 
+# Generates 1,000 identical tasks every run using a fixed random seed (361).
 def generate_workload(count: int = DEFAULT_TASK_COUNT, seed: int = DEFAULT_SEED) -> List[Task]:
     rng = random.Random(seed)
     tasks = []
@@ -86,6 +92,7 @@ def generate_workload(count: int = DEFAULT_TASK_COUNT, seed: int = DEFAULT_SEED)
 
 class TaskManager:
 
+    # Stores all 1,000 tasks in RAM, sets up the normal queue (_order) and priority retry queue (_retry).
     def __init__(self, tasks: Optional[List[Task]] = None):
         tasks = tasks if tasks is not None else generate_workload()
         ids = [t.task_id for t in tasks]
@@ -100,6 +107,7 @@ class TaskManager:
         self.erroneous = 0
         self.failed = 0
 
+    # Simple lock-safe read helpers (get 1 task, list IDs by state, count DONE/FAILED, check if queues empty).
     def get(self, task_id: int) -> Optional[Task]:
         with self._lock:
             return self._tasks.get(task_id)
@@ -135,6 +143,7 @@ class TaskManager:
         with self._lock:
             return not self._retry and self._cursor >= len(self._order)
 
+    # Picks the next PENDING task: ALWAYS checks _retry (failed tasks) first, then _order (new tasks 1..1000).
     def take_next_pending(self) -> Optional[Task]:
         with self._lock:
             while self._retry:
@@ -149,6 +158,8 @@ class TaskManager:
                     return t
             return None
 
+    # Moves PENDING -> IN_PROGRESS, assigns worker, increments attempt_num, records attempt_history.
+    # Refuses to re-run any DONE or FAILED task (raises RuntimeError).
     def mark_in_progress(self, task_id: int, worker_id: int) -> Task:
         with self._lock:
             t = self._tasks[task_id]
@@ -163,6 +174,7 @@ class TaskManager:
             self.dispatched += 1
             return t
 
+    # Moves IN_PROGRESS -> DONE (locked forever), verifies result == expected; returns False on duplicates.
     def mark_done(self, task_id: int, result: int) -> bool:
         with self._lock:
             t = self._tasks.get(task_id)
@@ -176,6 +188,7 @@ class TaskManager:
                 self.erroneous += 1
             return True
 
+    # Moves IN_PROGRESS -> PENDING (back into priority _retry queue) ONLY if still owned by worker_id.
     def requeue(self, task_id: int, worker_id: int, reason: str = "",
                 now: Optional[float] = None) -> bool:
         with self._lock:
@@ -191,6 +204,7 @@ class TaskManager:
                 self._retry.append(task_id)
             return True
 
+    # Permanently marks a task FAILED after hitting max_attempts (5).
     def mark_failed(self, task_id: int, reason: str = "") -> bool:
         with self._lock:
             t = self._tasks.get(task_id)

@@ -12,6 +12,7 @@ EncodeFn = Callable[[int, int, int, bytes], Union[bytes, List[bytes]]]
 SendFn = Callable[[int, bytes], Optional[bool]]
 
 
+# Turns (task_id, worker_id, attempt, 25B payload) into a full 49B TASK_DISPATCH packet (or fragments).
 def protocol_encoder(fragment_size: int = MAX_BODY) -> EncodeFn:
     def encode(task_id: int, worker_id: int, attempt_num: int, payload: bytes):
         packets = fragment_message(
@@ -28,6 +29,7 @@ def protocol_encoder(fragment_size: int = MAX_BODY) -> EncodeFn:
 
 
 class Scheduler:
+    # Creates TaskManager, ReassignmentManager, shared RLock (used by ResultManager too), and worker sets.
     def __init__(self, tasks: Optional[TaskManager] = None,
                  send: Optional[SendFn] = None,
                  encode: Optional[EncodeFn] = None,
@@ -57,6 +59,7 @@ class Scheduler:
         self.end_time: Optional[float] = None
         self.finished = threading.Event()
 
+    # Called when a worker joins: adds worker_id to _workers and _online, starts idle tracking if running.
     def add_worker(self, worker_id: int) -> None:
         with self._lock:
             if worker_id not in self._workers:
@@ -65,6 +68,7 @@ class Scheduler:
             self._online.add(worker_id)
             self._update_worker_idle(worker_id, self._clock())
 
+    # [EXTRA cross-check metric] Tracks idle time for online workers with 0 tasks in-flight while running.
     def _update_worker_idle(self, worker_id: int, now: float) -> None:
         idle = (self.start_time is not None and self.end_time is None
                 and worker_id in self._online
@@ -83,6 +87,7 @@ class Scheduler:
         with self._lock:
             return sorted(self._online)
 
+    # Picks the next _online worker via Round-Robin, skipping excluded worker (last failed owner) if possible.
     def _pick_worker(self, exclude=()) -> Optional[int]:
         candidates = sorted(w for w in self._online if w not in set(exclude))
         if not candidates:
@@ -93,6 +98,8 @@ class Scheduler:
         self._rr += 1
         return worker
 
+    # PHASE 1 (INSIDE LOCK): Claims pending tasks up to max_outstanding, picks workers, marks IN_PROGRESS,
+    # starts RTO timers, remembers retry context, and returns items to send.
     def _prepare_items(self, limit=None) -> list:
         items = []
         while self.reassignment.inflight_count() < self.cfg.max_outstanding:
@@ -127,11 +134,13 @@ class Scheduler:
             items.append((worker, task.task_id, task.attempt_num, task.encode_payload()))
         return items
 
+    # Lock-safe wrapper that prepares at most 1 item (used by dispatch_next).
     def next_dispatch(self) -> Optional[Tuple[int, int, int, bytes]]:
         with self._lock:
             items = self._prepare_items(limit=1)
         return items[0] if items else None
 
+    # PHASE 2 (OUTSIDE LOCK): Encodes & sends UDP packet(s); calls _record_redispatch if OK, _send_failed if not.
     def _transmit(self, item) -> bool:
         worker, task_id, attempt, payload = item
         encoded = self._encode(task_id, worker, attempt, payload) if self._encode else payload
@@ -145,6 +154,7 @@ class Scheduler:
             self._send_failed(task_id, worker, attempt)
         return ok
 
+    # Re-acquires lock AFTER successful send to count reassignment (different worker) vs same-worker retry.
     def _record_redispatch(self, task_id: int, worker_id: int, attempt: int) -> None:
         with self._lock:
             previous = self._retry_contexts.pop((task_id, attempt), None)
@@ -160,6 +170,7 @@ class Scheduler:
             if not different:
                 self._retried_same_worker += 1
 
+    # Convenience entry point: prepares 1 task and transmits it over UDP.
     def dispatch_next(self) -> bool:
         item = self.next_dispatch()
         if item is None:
@@ -167,6 +178,7 @@ class Scheduler:
         self._transmit(item)
         return True
 
+    # Called if UDP send failed: drops from inflight (no reassignment counted!) and requeues/fails the task.
     def _send_failed(self, task_id: int, worker_id: int, attempt: int) -> None:
         with self._lock:
             now = self._clock()
@@ -180,6 +192,7 @@ class Scheduler:
             self._fail_or_requeue(inf, "send_failed", now)
             self._check_finished(now)
 
+    # Decides fate of a failed attempt: attempt >= 5 -> mark_failed(), else -> requeue() into priority _retry.
     def _fail_or_requeue(self, inf, reason: str, now: float) -> None:
         task = self.tasks.get(inf.task_id)
         if task is None:
@@ -189,6 +202,7 @@ class Scheduler:
         else:
             self.tasks.requeue(inf.task_id, inf.worker_id, reason, now)
 
+    # Finds overdue tasks via reassignment.expired(), requeues/fails them, and immediately sends replacements.
     def check_timeouts(self, now: Optional[float] = None) -> int:
         now = self._clock() if now is None else now
         with self._lock:
@@ -204,6 +218,7 @@ class Scheduler:
             self._transmit(item)
         return len(expired)
 
+    # Called by HeartbeatMonitor on OFFLINE: removes worker from _online, rescues ONLY its tasks onto survivors.
     def worker_offline(self, worker_id: int, last_heartbeat=None) -> int:
         with self._lock:
             now = self._clock()
@@ -220,6 +235,8 @@ class Scheduler:
             self._transmit(item)
         return len(moved)
 
+    # Called by ResultManager (holding the same shared RLock!): validates attempt, marks DONE, releases inflight
+    # (Karn's Rule), checks if all 1,000 tasks finished, and dispatches the next task.
     def mark_completed(self, task_id: int, result: int,
                        worker_id: Optional[int] = None,
                        attempt_num: Optional[int] = None) -> bool:
@@ -258,6 +275,7 @@ class Scheduler:
 
     record_completion = mark_completed
 
+    # When all tasks are DONE or FAILED: records end_time, freezes all idle timers, and sets finished Event.
     def _check_finished(self, now: float) -> None:
         if self.tasks.terminal_count == self.tasks.total and not self.finished.is_set():
             if self.end_time is None:
@@ -266,6 +284,7 @@ class Scheduler:
                 self._update_worker_idle(worker_id, now)
             self.finished.set()
 
+    # Builds one snapshot dictionary of all scheduler, task, RTT, reassignment, and idle-time stats.
     def status(self) -> dict:
         with self._lock:
             idle_until = self.end_time if self.end_time is not None else self._clock()

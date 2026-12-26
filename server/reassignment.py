@@ -25,6 +25,7 @@ METRICS_CSV_FIELDS = [
 ]
 
 
+# All timeout & concurrency knobs (loaded from config/scheduler_config.json or defaults).
 @dataclass
 class TimeoutConfig:
     initial_timeout_s: float = 1.0
@@ -39,6 +40,7 @@ class TimeoutConfig:
     adaptive: bool = True
     max_outstanding: int = 1
 
+    # Helper methods: from_dict(), from_file(), to_dict() load/save JSON safely.
     @classmethod
     def from_dict(cls, values=None) -> "TimeoutConfig":
         values = dict(values or {})
@@ -55,11 +57,13 @@ class TimeoutConfig:
 
 
 class RtoEstimator:
+    # Starts with no RTT data yet (srtt = None, rttvar = None).
     def __init__(self, config: TimeoutConfig):
         self.config = config
         self.srtt: Optional[float] = None
         self.rttvar: Optional[float] = None
 
+    # Feeds 1 new task's round-trip time into the Jacobson/Karels running average (srtt) & jitter (rttvar).
     def sample(self, rtt: float) -> None:
         if rtt < 0:
             raise ValueError("rtt must be non-negative")
@@ -71,6 +75,7 @@ class RtoEstimator:
         self.rttvar = (1 - cfg.beta) * self.rttvar + cfg.beta * abs(self.srtt - rtt)
         self.srtt = (1 - cfg.alpha) * self.srtt + cfg.alpha * rtt
 
+    # Computes Attempt-1 timeout: 1.0s if no samples yet, else SRTT + max(0.65s floor, 4 * jitter).
     def base_timeout(self) -> float:
         if self.srtt is None:
             return self.config.initial_timeout_s
@@ -78,12 +83,14 @@ class RtoEstimator:
             return self.srtt
         return self.srtt + max(self.config.min_timeout_s, self.config.k * self.rttvar)
 
+    # Doubles base_timeout for retries (2^(attempt-1)) and clamps between [0.65s, 8.0s].
     def rto(self, attempt: int) -> float:
         cfg = self.config
         value = self.base_timeout() * (cfg.backoff ** max(0, attempt - 1))
         return max(cfg.min_timeout_s, min(cfg.max_timeout_s, value))
 
 
+# One entry in the live scoreboard of currently running tasks.
 @dataclass
 class InFlight:
     task_id: int
@@ -94,6 +101,7 @@ class InFlight:
 
 
 class ReassignmentManager:
+    # Sets up the estimator, the live inflight dict, and all timeout/reassignment counters.
     def __init__(self, config: Optional[TimeoutConfig] = None,
                  clock: Callable[[], float] = time.monotonic):
         self.config = config or TimeoutConfig()
@@ -120,6 +128,7 @@ class ReassignmentManager:
     def srtt_s(self) -> Optional[float]:
         return self.estimator.srtt
 
+    # Starts the stopwatch for a dispatched task: deadline = now + rto(attempt), saves it in inflight.
     def track(self, task_id: int, worker_id: int, attempt: int,
               now: Optional[float] = None) -> float:
         now = self._clock() if now is None else now
@@ -127,6 +136,7 @@ class ReassignmentManager:
         self.inflight[task_id] = InFlight(task_id, worker_id, attempt, now, deadline)
         return deadline
 
+    # Removes task from inflight. Applies KARN'S RULE: only samples RTT if sample_ok AND attempt == 1!
     def release(self, task_id: int, now: Optional[float] = None,
                 sample_ok: bool = False) -> Optional[InFlight]:
         inf = self.inflight.pop(task_id, None)
@@ -137,19 +147,23 @@ class ReassignmentManager:
             self.estimator.sample(now - inf.dispatched_at)
         return inf
 
+    # Returns how many tasks are currently in-flight.
     def inflight_count(self) -> int:
         return len(self.inflight)
 
+    # Returns all in-flight tasks whose deadline has passed (deadline <= now), sorted earliest first.
     def expired(self, now: Optional[float] = None) -> List[InFlight]:
         now = self._clock() if now is None else now
         return sorted((inf for inf in self.inflight.values() if inf.deadline <= now),
                       key=lambda inf: (inf.deadline, inf.task_id))
 
+    # Returns ONLY the in-flight tasks owned by worker_id (used when a worker crashes or for idle check).
     def for_worker(self, worker_id: int) -> List[InFlight]:
         return sorted((inf for inf in self.inflight.values()
                        if inf.worker_id == worker_id),
                       key=lambda inf: inf.task_id)
 
+    # Counts a successful retry dispatch; if sent to a DIFFERENT worker, adds task_id to unique reassigned set.
     def note_redispatch(self, task_id: int, prev_worker: Optional[int],
                         new_worker: int) -> bool:
         self._redispatch_dispatches += 1
@@ -159,6 +173,7 @@ class ReassignmentManager:
         return different
 
 
+# [EXTRA - UNUSED by experiment runners] Background thread calling tick() every 50ms.
 class SchedulerTimer:
     def __init__(self, tick: Callable[[], None], config: Optional[TimeoutConfig] = None,
                  error_log: Optional[Callable[[str], None]] = None):
@@ -189,6 +204,7 @@ class SchedulerTimer:
             self._stop.wait(self.config.tick_s)
 
 
+# [EXTRA - reporting helpers] Builds/writes tasks.csv and metrics.csv files.
 def metrics_row(run_id: str, scenario: str, **values) -> dict:
     row = {name: "" for name in METRICS_CSV_FIELDS}
     row["run_id"] = run_id
